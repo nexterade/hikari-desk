@@ -18,12 +18,15 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.OpenableColumns;
 import android.system.Os;
 import android.provider.Settings;
 import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -180,6 +183,8 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUserAgentString(s.getUserAgentString() + " HikariApp/1");
 
+        web.addJavascriptInterface(new Haptics(), "hvHaptics");
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -219,6 +224,25 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+    }
+
+    /** A short buzz for the page. It is all the page can do with it, and never for long. */
+    private class Haptics {
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void pulse(int ms) {
+            Vibrator vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator() || ms <= 0) return;
+            int length = Math.min(ms, 80);
+            if (Build.VERSION.SDK_INT >= 26) {
+                int strength = vibrator.hasAmplitudeControl()
+                        ? Math.max(60, Math.min(255, length * 255 / 60))
+                        : VibrationEffect.DEFAULT_AMPLITUDE;
+                vibrator.vibrate(VibrationEffect.createOneShot(length, strength));
+            } else {
+                vibrator.vibrate(length);
+            }
+        }
     }
 
     private void startServer() {

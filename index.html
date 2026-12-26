@@ -364,7 +364,7 @@ label.btn:not(.main){background:var(--card);border-color:var(--bd);color:var(--f
   #bd{bottom:var(--bnh)}
   #toast{bottom:calc(var(--bnh) + 12px)}
   #up{bottom:calc(var(--bnh) + 12px)}
-  body:is(.editing,.zen) #bnav,body:has(:is(input:not([type=checkbox]),textarea):focus) #bnav{display:none}
+  body:is(.editing,.zen) #bnav,body.typing #bnav{display:none}
   body:is(.editing,.zen){--bnh:0px}
 }
 #edsug.fmt button{min-width:38px;min-height:34px}
@@ -402,7 +402,7 @@ body:not(.home) #fx{opacity:.45}
 @keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.emblem *,.hello h1.glow{animation:none!important}}
 /* let the lines show through the Home cards */
-body:has(#fx.on) #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){background:color-mix(in srgb,var(--card) 91%,transparent)}
+body.fxon #empty :is(.card2,.rec,.stats div,.acts2>:not(.main)){background:color-mix(in srgb,var(--card) 91%,transparent)}
 /* Book mode */
 body.booked{overflow:hidden}
 #bk{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
@@ -484,7 +484,7 @@ body:is(.editing,.booked) :is(#fab,#fabs){display:none}
   main{padding-bottom:calc(var(--bnh) + 100px)}
   body.zen #fab{bottom:16px}
   body.sbo #up{display:none!important}
-  body.sbo #fab,body:has(:is(input:not([type=checkbox]),textarea):focus) #fab{display:none}
+  body.sbo #fab,body.typing #fab{display:none}
 }
 .tab.dirty>span::after{content:" ●";color:var(--fill);font-size:10px}
 /* line numbers */
@@ -608,6 +608,18 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #vpad .vm{display:none;position:absolute;left:6px;right:6px;top:34px;bottom:48px;grid-template-columns:repeat(3,1fr);gap:5px;background:color-mix(in srgb,var(--card) 92%,transparent);border-radius:12px;padding:6px}
 #vpad .vm.on{display:grid}
 #vpad .vm button{padding:0;font-size:13px}
+#vpad.dock{position:static;flex:none;width:auto;flex-direction:row;gap:6px;padding:6px 8px;border-radius:0;border-width:1px 0 0;box-shadow:none;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;position:relative}
+#vpad.dock .vh{display:none}
+#vpad.dock .vs{order:1}
+#vpad.dock .vb{display:contents}
+#vpad.dock .vb button{flex:none;width:68px;height:auto;align-self:stretch}
+#vpad.dock .vb button[data-p="R"]{order:2}
+#vpad.dock .vm{top:4px;bottom:4px;left:82px;right:82px;grid-template-columns:repeat(3,1fr);overflow:auto;background:var(--card);z-index:1}
+#padmenu{display:none;position:fixed;z-index:38;flex-direction:column;min-width:190px;padding:6px;gap:2px;border-radius:14px;background:var(--card);border:1px solid var(--bd);box-shadow:0 14px 36px #0008}
+#padmenu.on{display:flex}
+#padmenu button{text-align:left;border:0;background:transparent;padding:10px 12px}
+#padmenu button[aria-checked="true"]{color:var(--fill);font-weight:600}
+#padmenu button[aria-checked="true"]::after{content:"✓";float:right;margin-left:14px}
 #vfab{display:none;position:fixed;z-index:35;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--fill);box-shadow:0 8px 22px #0007;touch-action:none}
 /* settings as a tree of categories */
 #st .cat{border-bottom:1px solid var(--bd)}
@@ -731,6 +743,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o"><input type="checkbox" data-k="smooth"><span>Smooth scrolling<small>Glide to search results, headings, line numbers and the top.</small></span></label>
 <label class="o"><input type="checkbox" data-k="wrap"><span>Wrap long lines<small>Off = scroll sideways. On = long lines continue below.</small></span></label>
 <label class="o"><input type="checkbox" data-k="ln"><span>Line numbers<small>In the editor and in code files, wrapped or not.</small></span></label>
+<label class="o"><input type="checkbox" data-k="crAuto"><span>Auto-rotate cards<small>The cards on Home move on by themselves every few seconds.</small></span></label>
 <label class="o"><input type="checkbox" data-k="ui"><span>Button and card effects<small>Float, sink, shine and the pulsing action button.</small></span></label>
 </div></details>
 <details class="cat"><summary>FILE MANAGER</summary><div class="sgb">
@@ -787,17 +800,18 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:6,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'neon',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:14,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
+const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
   if(!(o.v>=4)){if(S.accent==='ocean')S.accent='neon'}
   if(!(o.v>=5)){if(S.fxstyle==='aurora')S.fxstyle='shapes'}
-  if(!(o.v>=6)){S.padSens='slow';S.padSX=70;S.padSY=50;S.padSize='l';S.padX=S.padY=null;S.v=6}}}catch(e){}
+  if(!(o.v>=6)){S.padSens='slow';S.padSX=70;S.padSY=50;S.padSize='l';S.padX=S.padY=null}
+  if(!(o.v>=7)){S.accent='hikari';S.fxstyle='shapes';S.v=7}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
-const OPTS={get fxstyle(){return FXS},pad:{float:'Floating touchpad',strip:'Invisible strip at the bottom',off:'Off'},padSens:{vslow:'Very slow',slow:'Slow',normal:'Normal',fast:'Fast',vfast:'Very fast',custom:'Custom'},padSize:{s:'Small',m:'Medium',l:'Large'},padAlpha:{glass:'Glass',clear:'Almost clear',solid:'Solid'},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
+const OPTS={get fxstyle(){return FXS},pad:{float:'Floating touchpad',dock:'Docked touchpad',strip:'Invisible strip at the bottom',off:'Off'},padSens:{vslow:'Very slow',slow:'Slow',normal:'Normal',fast:'Fast',vfast:'Very fast',custom:'Custom'},padSize:{s:'Small',m:'Medium',l:'Large'},padAlpha:{glass:'Glass',clear:'Almost clear',solid:'Solid'},paperTone:{own:'The paper\'s own color',theme:'Follow day / night mode'},paperStr:{soft:'Soft',normal:'Normal',strong:'Strong'},fps:{'60':'60 fps (smooth)','30':'30 fps (saves battery)'},sort:SORTS,cs:CSS_NAMES,sug:SUGS,fxlines:{home:'On the Home screen',all:'Everywhere except the editor',off:'Off'}};
 const opts=k=>Object.keys(OPTS[k]).map(v=>'<option value="'+v+'"'+(S[k]===v?' selected':'')+'>'+OPTS[k][v]+'</option>').join('');
 const sortOpts=()=>opts('sort');
 /* accent themes: accent color, plus surface tint used at night [bg,rail,card,border,code] */
@@ -1143,7 +1157,7 @@ const FX=(()=>{
   function sync(){
     const home=$('#empty').style.display!=='none'&&!document.body.classList.contains('editing');
     const on=paperOn()?false:S.fxlines==='all'?!document.body.classList.contains('editing'):S.fxlines!=='off'&&home;
-    cv.classList.toggle('on',on);
+    cv.classList.toggle('on',on);document.body.classList.toggle('fxon',on);
     if(document.body.classList.contains('home')!==home)document.body.classList.toggle('home',home);
     cancelAnimationFrame(raf);raf=0;
     if(!on||document.hidden)return;
@@ -1276,7 +1290,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.19.0';
+const VERSION='1.20.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1302,7 +1316,7 @@ function renderHome(){
   crShow();
 }
 /* one-tap looks: a background effect plus an accent */
-const PRESETS=[['shapes','neon'],['shapes','oled'],['shapes','ocean'],['shapes','hikari'],['circuit','neon'],['circuit','ocean'],['circuit','hikari'],['aurora','neon'],['aurora','ocean'],['aurora','hikari'],['particles','oled'],['particles','ocean'],['waves','neon'],['waves','ocean'],['waves','hikari']];
+const PRESETS=[['shapes','hikari'],['shapes','neon'],['shapes','oled'],['shapes','ocean'],['circuit','neon'],['circuit','ocean'],['circuit','hikari'],['aurora','neon'],['aurora','ocean'],['aurora','hikari'],['particles','oled'],['particles','ocean'],['waves','neon'],['waves','ocean'],['waves','hikari']];
 const FXN={shapes:'Shapes',circuit:'Circuit',aurora:'Aurora',particles:'Particles',waves:'Waves'};
 function thumb(fx,k){
   const c=THEMES[k][1],t=THEMES[k][2],bg=t?t[0]:'#101214';let p='';
@@ -1314,7 +1328,8 @@ function thumb(fx,k){
   return '<svg viewBox="0 0 72 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="72" height="44" fill="'+bg+'"/>'+p+'</svg>';
 }
 function presetHtml(){
-  return '<h2>LOOKS</h2><div class="looks">'+PRESETS.map(([f,k],i)=>'<button type="button" data-a="look" data-v="'+i+'" aria-pressed="'+(S.fxstyle===f&&S.accent===k&&S.paper==='none')+'">'+thumb(f,k)+'<b>'+FXN[f]+'</b><small><i style="background:'+THEMES[k][1]+'"></i>'+(k==='hikari'?'Lime':THEMES[k][0])+(i?'':' · default')+'</small></button>').join('')+'</div>';
+  return '<h2>LOOKS</h2><div class="looks">'+PRESETS.map(([f,k],i)=>'<button type="button" data-a="look" data-v="'+i+'" aria-pressed="'+(S.fxstyle===f&&S.accent===k&&S.paper==='none')+'">'+thumb(f,k)+'<b>'+FXN[f]+'</b><small><i style="background:'+THEMES[k][1]+'"></i>'+(k==='hikari'?'Lime':THEMES[k][0])+(i?'':' · default')+'</small></button>').join('')
+    +'<button type="button" data-a="morelook"><svg viewBox="0 0 72 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="72" height="44" fill="var(--card)"/><g stroke="var(--fill)" stroke-width="1.6" fill="var(--card)"><path d="M16 13H56M16 22H56M16 31H56"/><circle cx="44" cy="13" r="3.5"/><circle cx="28" cy="22" r="3.5"/><circle cx="48" cy="31" r="3.5"/></g></svg><b>More style?</b><small>Open settings</small></button></div>';
 }
 function setLook(i){
   const p=PRESETS[i];if(!p)return;
@@ -2563,6 +2578,7 @@ document.addEventListener('click',e=>{
   else if(k==='wrap'){S.wrap=!S.wrap;saveS();applyS();syncSet()}
   else if(k==='settings'){syncSet();themeList();paperList();$('#st').classList.add('on')}
   else if(k==='accent')setAccent(a.dataset.v)
+  else if(k==='morelook'){syncSet();themeList();paperList();$('#st').classList.add('on');document.querySelectorAll('#st details.cat').forEach((d,i)=>d.open=i<2)}
   else if(k==='look')setLook(+a.dataset.v)
   else if(k==='paper')setPaper(a.dataset.v)
   else if(k==='delfont')delFont(a.dataset.v)
@@ -3350,7 +3366,18 @@ function crShow(){
 }
 const crGo=d=>{CR.i=(CR.i+d+CR.n)%CR.n;crShow()};
 {
-  const E=$('#empty');let x0=null,moved=false;
+  const E=$('#empty');let x0=null,moved=false,held=false,quiet=0;
+  /* a touch on the cards or their arrows pauses it for a while */
+  const touched=e=>{if(e.target.closest&&e.target.closest('.cr,.crn')){quiet=Date.now()+8000;if(e.type==='pointerdown')held=true}};
+  E.addEventListener('pointerdown',touched);E.addEventListener('keydown',touched);
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>held=false);
+  setInterval(()=>{
+    const c=E.querySelector('.cr');
+    if(!S.crAuto||!c||CR.n<2||held||Date.now()<quiet||document.hidden||$('#st').classList.contains('on')||(sbOpen&&innerWidth<900))return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.contains(document.activeElement))return;
+    const r=c.getBoundingClientRect();if(!r.height||r.bottom<0||r.top>innerHeight)return;
+    crGo(1);
+  },3500);
   E.addEventListener('pointerdown',e=>{moved=false;x0=e.target.closest('.cr')?e.clientX:null});
   E.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){moved=true;crGo(dx<0?1:-1)}});
   E.addEventListener('click',e=>{
@@ -3639,8 +3666,13 @@ function ctrlKey(ch){
   ta.addEventListener('click',()=>{if(anchor===null)return;const p=ta.selectionStart;ta.setSelectionRange(Math.min(anchor,p),Math.max(anchor,p),p<anchor?'backward':'forward');anchor=null});
 }
 function padSync(){if(window.hvPad)window.hvPad()}
+/* a text field has the focus: the bottom bar and the action button step aside (a class, because body:has() is slow here) */
+{
+  const mark=()=>{const a=document.activeElement;document.body.classList.toggle('typing',!!a&&a.matches('input:not([type=checkbox]),textarea'))};
+  document.addEventListener('focusin',mark);document.addEventListener('focusout',()=>setTimeout(mark,0));
+}
 /* ===== haptics: a pulse on buttons; the strength is its length, the web offers nothing else ===== */
-function buzz(k){const ms=Math.round((+S.vib||0)*(k||1));if(ms>0&&navigator.vibrate)try{navigator.vibrate(Math.max(5,ms))}catch(e){}}
+function buzz(k){const ms=Math.round((+S.vib||0)*(k||1));if(ms<=0)return;try{if(window.hvHaptics)hvHaptics.pulse(Math.max(8,ms));else if(navigator.vibrate)navigator.vibrate(Math.max(5,ms))}catch(e){}}
 document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest&&!e.target.closest('#vpad,#vfab')&&e.target.closest('button,summary,select,input[type=checkbox],[role=button],[data-a]'))buzz(1)},true);
 for(const id of ['#vpad','#vfab'])$(id).addEventListener('pointerdown',e=>{if(e.target.closest('button'))buzz(1)},true);
 /* the Android app asks for this after you come back to it with the keyboard open */
@@ -3760,7 +3792,8 @@ window.hvKeyboard=()=>{
     const t=ta.value,{a:an,f:p}=read(),[ls,le]=lineAt(t,p),a=Math.max(ls,p-16),b=Math.min(le,p+16),s=Math.min(an,p),en=Math.max(an,p);
     const part=(i,j)=>{const c=Math.max(i,Math.min(j,s)),d=Math.max(i,Math.min(j,en));return esc(t.slice(i,c))+(d>c?'<mark>'+esc(t.slice(c,d))+'</mark>':'')+esc(t.slice(d,j))};
     let line=1;for(let i=t.indexOf('\n');i>=0&&i<ls;i=t.indexOf('\n',i+1))line++;
-    tip.innerHTML=(a>ls?'…':'')+part(a,p)+'<u></u>'+part(p,b)+(b<le?'…':'')+'<small>Ln '+line+', Col '+(p-ls+1)+(en>s?' · '+(en-s)+' selected':'')+'</small>';
+    const html=(a>ls?'…':'')+part(a,p)+'<u></u>'+part(p,b)+(b<le?'…':'')+'<small>Ln '+line+', Col '+(p-ls+1)+(en>s?' · '+(en-s)+' selected':'')+'</small>';
+    if(tip.dataset.html!==html){tip.dataset.html=html;tip.innerHTML=html}
     tip.style.display='block';
     const half=tip.offsetWidth/2+4;
     tip.style.left=Math.max(half,Math.min(innerWidth-half,x))+'px';
@@ -3780,14 +3813,24 @@ window.hvKeyboard=()=>{
   /* ---- floating touchpad ---- */
   const SIZE={s:[200,170],m:[250,210],l:[310,260]};
   const covered=()=>(sbOpen&&innerWidth<900)||$('#pv').classList.contains('on');
-  const shown=()=>!!ed&&box.clientHeight>=100&&S.pad==='float'&&!covered();
+  const docked=()=>S.pad==='dock',isPad=()=>S.pad==='float'||docked();
+  /* docked, the pad takes its height from the editor, so count both or it would blink */
+  const room=()=>box.clientHeight+(docked()&&pad.style.display==='flex'?pad.offsetHeight:0);
+  const shown=()=>!!ed&&isPad()&&!covered()&&room()>=(docked()?170:100);
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
   /* the part of the editor that is on screen: the pad and its button never leave it */
   function area(){
     const b=box.getBoundingClientRect(),vh=(window.visualViewport&&visualViewport.height)||innerHeight;
     return {l:Math.max(0,b.left)+4,t:Math.max(0,b.top)+4,r:Math.min(innerWidth,b.right)-4,b:Math.min(vh,b.bottom)-4,vh};
   }
+  function home(){
+    const want=docked();
+    if(want===pad.classList.contains('dock'))return;
+    pad.classList.toggle('dock',want);
+    if(want){box.after(pad);pad.style.left=pad.style.top=pad.style.width=pad.style.height=''}else document.body.insertBefore(pad,fab);
+  }
   function place(){
+    if(docked()){pad.style.height=(document.body.classList.contains('kb')?92:124)+'px';return}
     const A=area(),[W0,H0]=SIZE[S.padSize]||SIZE.l,kb=document.body.classList.contains('kb');
     /* with the keyboard open the pad gets shorter, so lines stay readable above it */
     const W=Math.min(W0,A.r-A.l),H=Math.round(Math.min(H0,Math.max(120,A.vh*(kb?.3:.46)),A.b-A.t));
@@ -3797,11 +3840,12 @@ window.hvKeyboard=()=>{
     fab.style.left=clamp(x+W-46,A.l,A.r-46)+'px';fab.style.top=clamp(y+H-46,A.t,A.b-46)+'px';
   }
   function sync(){
-    const on=shown()&&S.padOn;
-    pad.style.display=on&&!S.padMin?'flex':'none';
-    fab.style.display=on&&S.padMin?'block':'none';
+    home();
+    const on=shown()&&S.padOn,min=S.padMin&&!docked();
+    pad.style.display=on&&!min?'flex':'none';
+    fab.style.display=on&&min?'block':'none';
     pad.dataset.look=S.padAlpha;
-    const t=bar.querySelector('[data-ed="pad"]');t.hidden=S.pad!=='float';t.setAttribute('aria-pressed',!!S.padOn&&!S.padMin);
+    bar.querySelector('[data-ed="pad"]').setAttribute('aria-pressed',isPad()&&!!S.padOn&&(docked()||!S.padMin));
     if(!on){menu.classList.remove('on');tipHide()}else place();
   }
   const watch=new MutationObserver(sync);
@@ -3923,9 +3967,31 @@ window.hvKeyboard=()=>{
     if(!ed||!k||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||!(MOD.shift||MOD.ctrl||MOD.alt))return;
     e.preventDefault();e.stopImmediatePropagation();arrow(k[0],k[1]);
   },true);
+  const pm=document.createElement('div');pm.id='padmenu';pm.setAttribute('role','menu');document.body.appendChild(pm);
+  const pmClose=()=>pm.classList.remove('on');
+  function pmOpen(b){
+    const on=isPad()&&S.padOn&&(docked()||!S.padMin);
+    const item=(v,t,sel)=>'<button type="button" role="menuitemradio" aria-checked="'+sel+'" data-pm="'+v+'">'+t+'</button>';
+    pm.innerHTML=(on?'':item('show','Show touchpad',false))+item('float','Floating touchpad',S.pad==='float')+item('dock','Docked touchpad',S.pad==='dock')+(on?item('close','Close touchpad',false):'');
+    pm.classList.add('on');
+    const r=b.getBoundingClientRect();
+    pm.style.left=Math.max(6,Math.min(innerWidth-pm.offsetWidth-6,r.left))+'px';pm.style.top=Math.max(6,r.top-pm.offsetHeight-6)+'px';
+  }
   bar.addEventListener('click',e=>{
-    if(e.target.closest('[data-ed="pad"]')){const on=S.padOn&&!S.padMin;S.padOn=!on;S.padMin=false;saveS();sync()}
+    const b=e.target.closest('[data-ed="pad"]');if(b)pm.classList.contains('on')?pmClose():pmOpen(b);
   });
+  /* the menu never takes the focus, so the keyboard stays as it is */
+  for(const n of ['mousedown','pointerdown'])pm.addEventListener(n,e=>e.preventDefault());
+  bar.querySelector('[data-ed="pad"]').addEventListener('mousedown',e=>e.preventDefault());
+  pm.addEventListener('click',e=>{
+    const b=e.target.closest('[data-pm]');if(!b)return;
+    const v=b.dataset.pm;pmClose();
+    if(v==='close')S.padOn=false;
+    else{if(v!=='show')S.pad=v;else if(!isPad())S.pad='float';S.padOn=true;S.padMin=false}
+    saveS();syncSet();sync();
+    if(S.padOn&&!shown())toast('Not enough room for the touchpad here');
+  });
+  addEventListener('pointerdown',e=>{if(!e.target.closest('#padmenu,[data-ed="pad"]'))pmClose()},true);
   /* Ctrl shortcuts as buttons, so they do not depend on what the keyboard sends */
   crow.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;setMod('ctrl',false);ensureFocus();ctrlKey(b.dataset.ck)});
 

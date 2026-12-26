@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.19.0-c5ee34?style=flat-square" alt="version 1.19.0">
+  <img src="https://img.shields.io/badge/version-1.20.0-c5ee34?style=flat-square" alt="version 1.20.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -149,7 +149,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 
 ## Touchpad
 
-The touchpad stays inside the editor. Settings has separate X and Y speed sliders, presets and vibration strength.
+Tap 🖱 to choose a floating pad (stays inside the editor), a docked strip under it, or to close it. Settings has separate X and Y speed sliders, presets and vibration strength.
 
 A floating pad for moving the cursor without covering the text with your finger. The 🖱 button on the key row shows or hides it.
 

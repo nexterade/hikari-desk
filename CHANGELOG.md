@@ -2,6 +2,21 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.20.0] - 2026-12-26
+
+### Added
+- Docked touchpad: a wide, low strip under the editor with Left and Right at its ends.
+- The mouse key opens a menu: show, floating or docked, close.
+- Home cards turn by themselves; a touch pauses them, and Settings, Layout can turn it off.
+- "More style?" card under Looks opens Settings.
+
+### Changed
+- Default look is Hikari Lime with floating shapes; saved looks are moved to it once.
+
+### Fixed
+- Android app: vibration now works, using the phone's vibrator directly.
+- Moving the cursor was jerky, mostly in YAML and other highlighted files: the whole page was restyled on every step.
+
 ## [1.19.0] - 2026-12-26
 
 ### Added
