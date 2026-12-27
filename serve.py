@@ -20,7 +20,7 @@ and your files under /f/. Inside the Android app, root files are under /r/.
 Listens on 127.0.0.1 only (this device).
 """
 import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
-import secrets, tempfile, threading, time, urllib.parse, webbrowser
+import secrets, tempfile, threading, time, urllib.parse, webbrowser, zipfile, zlib
 
 try:
     import rootfs                     # root access, used by the Android app only
@@ -57,6 +57,47 @@ BINARY_EXT = {'.pdf', '.docx', '.xlsx', '.xlsm', '.pptx', '.epub', '.cbz', '.cbr
 
 PREVIEWS = {}                       # key -> (folder, page, unsaved text or None)
 PREVIEW_LOCK = threading.Lock()
+
+
+MAX_MEMBER = 32 * 1024 * 1024       # largest file read out of a zip
+MAX_ENTRIES = 2000
+
+
+def preview_key(value):
+    key = secrets.token_urlsafe(18)
+    with PREVIEW_LOCK:
+        PREVIEWS[key] = value
+        while len(PREVIEWS) > 8:
+            del PREVIEWS[next(iter(PREVIEWS))]
+    return key
+
+
+def zip_info(full):
+    """What is in a zip, and which page and readme to open first."""
+    try:
+        with zipfile.ZipFile(full) as z:
+            files = [(i.filename, i.file_size) for i in z.infolist()
+                     if not i.is_dir() and not i.filename.startswith('__MACOSX/')]
+    except (OSError, ValueError, NotImplementedError, zipfile.BadZipFile):
+        return None
+
+    def depth(name):
+        return name.count('/')
+
+    def pick(pattern, rank):
+        found = [f for f in files if re.search(pattern, f[0], re.I) and 'node_modules/' not in f[0]]
+        return min(found, key=rank)[0] if found else None
+
+    def page_rank(f):
+        folder = os.path.basename(os.path.dirname(f[0])).lower()
+        built = 0 if folder in ('dist', 'build', 'public', '_site', 'docs') else 2 if folder == 'src' else 1
+        return built, depth(f[0]), -f[1]          # the built page before the source one
+
+    pictures = sum(1 for n, _ in files if re.search(r'\.(png|jpe?g|gif|webp|avif|bmp)$', n, re.I))
+    return {'entries': [{'n': n, 's': s} for n, s in sorted(files)[:MAX_ENTRIES]], 'total': len(files),
+            'index': pick(r'(^|/)index\.html?$', page_rank),
+            'readme': pick(r'(^|/)readme(\.(md|markdown|txt))?$', lambda f: (depth(f[0]), f[0])),
+            'comic': bool(files) and pictures >= len(files) * 0.7}
 
 
 def preview_path(rel):
@@ -346,11 +387,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # The folder of the page, plus one level up for "../css" (never the whole root).
         folder = os.path.dirname(rel)
         scope = os.path.dirname(folder) or folder
-        key = secrets.token_urlsafe(18)
-        with PREVIEW_LOCK:
-            PREVIEWS[key] = (scope, rel, text)
-            while len(PREVIEWS) > 8:
-                del PREVIEWS[next(iter(PREVIEWS))]
+        if rel.lower().endswith('.zip'):
+            info = zip_info(full)
+            if info is None:
+                return self.send_json(200, {'error': 'Not a readable zip file'})
+            base = '/p/%s/' % preview_key((None, rel, None))
+            info['base'] = base
+            return self.send_json(200, info)
+        key = preview_key((scope, rel, text))
         inner = rel[len(scope) + 1:] if scope else rel
         return self.send_json(200, {'url': '/p/%s/%s' % (key, urllib.parse.quote(inner))})
 
@@ -362,6 +406,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if host not in LOCAL_HOSTS or not got:
             return self.send_error(404)
         scope, page, text = got
+        if scope is None:
+            return self.zip_member(page, inner, head)
         rel = os.path.normpath(os.path.join(scope, inner)).replace(os.sep, '/')
         if scope and not (rel + '/').startswith(scope + '/'):
             return self.send_error(404)
@@ -382,13 +428,38 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     data = f.read()
             except OSError:
                 return self.send_error(404)
+        self.preview_send(full, ext, data, head)
+
+    def zip_member(self, rel, inner, head):
+        """One file out of a zip, read in memory: nothing is unpacked to the disk."""
+        full = preview_path(rel)
+        name = os.path.normpath(inner or '.').replace(os.sep, '/')
+        if not full or name == '..' or name.startswith(('../', '/')):
+            return self.send_error(404)
+        try:
+            with zipfile.ZipFile(full) as z:
+                names = set(z.namelist())
+                if name not in names:
+                    name = 'index.html' if name == '.' else name + '/index.html'
+                info = z.getinfo(name)
+                if info.is_dir() or info.file_size > MAX_MEMBER:
+                    return self.send_error(404 if info.is_dir() else 413)
+                with z.open(info) as f:
+                    data = f.read(MAX_MEMBER + 1)
+        except (KeyError, OSError, RuntimeError, NotImplementedError, zipfile.BadZipFile, zlib.error):
+            return self.send_error(404)          # missing, damaged or password protected
+        if len(data) > MAX_MEMBER:
+            return self.send_error(413)
+        self.preview_send(name, os.path.splitext(name)[1].lower(), data, head)
+
+    def preview_send(self, name, ext, data, head):
         if ext in ('.html', '.htm', '.php'):
             kind = 'text/html; charset=utf-8'
             if ext == '.php':                          # PHP is never run, only left out
                 data = re.sub(rb'<\?(?:php|=).*?(?:\?>|\Z)', b'', data, flags=re.S | re.I)
             data = preview_inject(data)
         else:
-            kind = self.guess_type(full)
+            kind = self.guess_type(name)
         self.send_response(200)
         self.send_header('Content-Type', kind)
         self.send_header('Content-Length', str(len(data)))

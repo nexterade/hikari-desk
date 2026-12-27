@@ -1,5 +1,5 @@
 """The /p/ web preview."""
-import http.client, http.server, json, os, shutil, sys, tempfile, threading, unittest
+import http.client, http.server, json, os, shutil, sys, tempfile, threading, unittest, zipfile
 
 APP = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, APP)
@@ -66,6 +66,29 @@ class PreviewTest(unittest.TestCase):
         data = self.req('GET', self.make('site/pages/b.php'))[2]
         self.assertIn(b'<h1>x</h1>', data)
         self.assertNotIn(b'secret', data.split(b'</script>')[-1])
+
+    def test_zip_is_read_without_unpacking(self):
+        with zipfile.ZipFile(os.path.join(self.dir, 'w.zip'), 'w') as z:
+            z.writestr('app/src/index.html', '<div></div>')
+            z.writestr('app/dist/index.html', '<head></head><p>built</p>')
+            z.writestr('app/dist/a.css', 'p{}')
+            z.writestr('app/README.md', '# hi')
+        info = json.loads(self.req('POST', '/api/preview?p=w.zip', None,
+                                   {'X-HV': '1', 'Cookie': 'hv=secret'})[2])
+        self.assertEqual((info['index'], info['readme'], info['comic']),
+                         ('app/dist/index.html', 'app/README.md', False))
+        self.assertIn(b'built', self.req('GET', info['base'] + 'app/dist/index.html')[2])
+        self.assertIn(b'built', self.req('GET', info['base'] + 'app/dist/')[2])
+        self.assertEqual(self.req('GET', info['base'] + 'app/dist/a.css')[2], b'p{}')
+        for bad in ('../private.txt', 'app/none', '%2e%2e/private.txt', '/etc/passwd'):
+            self.assertEqual(self.req('GET', info['base'] + bad)[0], 404, bad)
+        self.assertEqual(sorted(os.listdir(self.dir)), ['private.txt', 'site', 'w.zip'])
+
+    def test_broken_zip(self):
+        with open(os.path.join(self.dir, 'bad.zip'), 'w') as f:
+            f.write('not a zip')
+        data = self.req('POST', '/api/preview?p=bad.zip', None, {'X-HV': '1', 'Cookie': 'hv=secret'})[2]
+        self.assertIn('error', json.loads(data))
 
 
 if __name__ == '__main__':

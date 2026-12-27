@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.24.0] - 2026-12-27
+
+### Added
+- A zip with `index.html` or a readme opens as a web preview or the readme, with its file list; nothing is unpacked to the disk.
+- Sidebar: sliding Light / Dark / Auto switch, main places, status card, and an icon rail on wide screens.
+
 ## [1.23.0] - 2026-12-27
 
 ### Added

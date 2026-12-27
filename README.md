@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.23.0-c5ee34?style=flat-square" alt="version 1.23.0">
+  <img src="https://img.shields.io/badge/version-1.24.0-c5ee34?style=flat-square" alt="version 1.24.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -181,6 +181,10 @@ Opening an `.html` file from a folder shows it as a page, with its own CSS, scri
 | ⛶ | Full screen (back, Esc or ✕ leaves) |
 
 The page runs in a sandbox and can read files in its own folder and the one above it, never hidden files. **PHP is not run**: only the HTML around it shows. `.js` files run with 👀 Preview. Files opened with "Open file" preview from their text alone.
+
+### Zip files
+
+A zip from your folders that holds `index.html` opens as a web preview (the built one in `dist` or `build` comes first), a zip with a readme opens the readme, and **Files** lists the rest. Nothing is unpacked to the disk. A zip that is mostly pictures still opens as a comic. Password-protected zips do not open, and pages that use paths starting with `/` will not find their files.
 
 ## Touchpad
 

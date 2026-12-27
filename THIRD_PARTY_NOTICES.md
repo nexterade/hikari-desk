@@ -77,3 +77,9 @@ https://github.com/KaTeX/KaTeX). Notices embedded in the build are kept.
 ## Fonts (lib/fonts)
 
 Roboto, JetBrains Mono, IBM Plex Mono and Source Code Pro, under the SIL Open Font License 1.1. See [lib/fonts/OFL.txt](lib/fonts/OFL.txt). Fonts marked ↓ in Settings are not part of this repository.
+
+## Sidebar Interaction (idea only)
+
+The sidebar's theme switch, icon rail and staggered menu follow the idea of
+[Sidebar Interaction](https://codepen.io/aybukeceylan/pen/wvpBmrq) by Aybüke Ceylan Öncül (MIT License,
+Copyright (c) 2026 Aybüke Ceylan Öncül). It is rewritten here without React.
