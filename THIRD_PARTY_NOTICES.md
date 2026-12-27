@@ -80,6 +80,6 @@ Roboto, JetBrains Mono, IBM Plex Mono and Source Code Pro, under the SIL Open Fo
 
 ## Sidebar Interaction (idea only)
 
-The sidebar's theme switch, icon rail and staggered menu follow the idea of
+The sidebar's theme switch and its opening animation follow the idea of
 [Sidebar Interaction](https://codepen.io/aybukeceylan/pen/wvpBmrq) by Aybüke Ceylan Öncül (MIT License,
 Copyright (c) 2026 Aybüke Ceylan Öncül). It is rewritten here without React.

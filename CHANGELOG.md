@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.25.0] - 2026-12-27
+
+### Changed
+- Sidebar slides open and closed, and its rows follow one by one.
+- Open URL is a button; the folder filter is a Search field with an icon.
+
+### Removed
+- The Home, Search, Files and Settings entries and the icon rail added in 1.24.0.
+
 ## [1.24.0] - 2026-12-27
 
 ### Added

@@ -37,35 +37,39 @@ label.btn,button.p{background:var(--ac);color:#fff;border-color:var(--ac);text-a
 #bd.on{display:block}
 @media (max-width:899px){#sb{position:fixed;left:0;top:var(--hh,90px);bottom:auto;height:calc(var(--vph,100dvh) - var(--hh,90px));z-index:8;width:min(82vw,300px);box-shadow:4px 0 20px #0005}}
 @media (min-width:900px){#bd{display:none!important}}
-/* sidebar: theme switch, main places, status card; an icon rail on wide screens */
+/* sidebar: theme switch on top, files scrolling in the middle, open files and history held below */
 .sbtop{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex:none}
 .thseg{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
 .thseg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--card);box-shadow:0 1px 6px #0004;transition:transform .25s ease}
 .thseg[data-v=dark] i{transform:translateX(100%)}.thseg[data-v=auto] i{transform:translateX(200%)}
 #sb .thseg button{position:relative;border:0;background:transparent;font-size:11px;padding:6px 0;white-space:nowrap}
-.thone,.sbrail{display:none;flex:none}
-.snav{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bd);flex:none}
-#sb .snav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:10px}
-#sb .snav button:hover{background:var(--bg)}
-.snav svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body.home #sb .snav button[data-a=home]{background:var(--bg);color:var(--ac)}
-#sb.on .snav button{animation:sbin .35s ease both}
-#sb.on .snav button:nth-child(2){animation-delay:.05s}#sb.on .snav button:nth-child(3){animation-delay:.1s}#sb.on .snav button:nth-child(4){animation-delay:.15s}
-@keyframes sbin{from{opacity:0;transform:translateX(-14px)}}
-@media (prefers-reduced-motion:reduce){#sb.on .snav button{animation:none}.thseg i{transition:none}}
 #sf{flex-wrap:wrap}#sb #sbcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 14px;border-radius:999px;margin-bottom:4px}
 #sbcard .mk{width:24px;height:18px;flex:none}#sbcard span{min-width:0}#sbcard b{display:block;font-size:12px}#sbcard small{display:block;color:var(--mut);font-size:11px}
-@media (min-width:900px){
-  .sbrail{display:block}
-  #sb{transition:width .25s ease}
-  body.rail #sb{width:64px}
-  body.rail #sb>:not(.sbtop):not(.snav):not(#sf){display:none!important}
-  body.rail #sf>:not(#sbcard){display:none}body.rail #sf{border:0;padding:0}
-  body.rail .sbtop{flex-direction:column}body.rail .thseg{display:none}body.rail .thone{display:block}
-  body.rail .sbrail{transform:rotate(180deg)}
-  body.rail #sb .snav button{justify-content:center;padding:11px 0}body.rail .snav span{display:none}
-  body.rail #sb #sbcard{justify-content:center;padding:10px 0}body.rail #sbcard span{display:none}
+#sb.on{overflow-x:hidden;overflow-y:auto}
+#sb>*{flex-shrink:0}
+.ur[hidden]{display:none}
+#sb .fq input{padding-left:32px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 9px center/16px}
+/* opening and closing: the panel glides, then its rows slide in one after another */
+@media (max-width:899px){
+  #sb{display:flex;flex-direction:column;visibility:hidden;transform:translateX(-105%)}
+  #sb.on{visibility:visible;transform:none}
+  #bd{display:block;visibility:hidden;opacity:0}#bd.on{visibility:visible;opacity:1}
+  body.anim #sb{transition:transform .3s ease-in-out,visibility 0s .3s}body.anim #sb.on{transition:transform .3s ease-in-out}
+  body.anim #bd{transition:opacity .3s,visibility 0s .3s}body.anim #bd.on{transition:opacity .3s}
 }
+@media (min-width:900px){
+  #sb{display:flex;flex-direction:column;visibility:hidden;width:0;padding-left:0;padding-right:0;border-right-width:0;overflow:hidden}
+  #sb.on{visibility:visible;width:270px;padding-left:8px;padding-right:8px;border-right-width:1px}
+  #sb>*{min-width:253px}
+  body.anim #sb{transition:width .3s ease-in-out,padding .3s ease-in-out,visibility 0s .3s}body.anim #sb.on{transition:width .3s ease-in-out,padding .3s ease-in-out}
+}
+body.anim #sb>*{transition:opacity .2s,transform .2s}
+body.anim #sb:not(.on)>*{opacity:0;transform:translateX(-16px)}
+body.anim #sb.on :is(.sbtop,.sg>*,#sFiles,#sOpen,#sOut,#sHist,#sf){animation:sbin .45s ease backwards}
+body.anim #sb.on .sg>:nth-child(1){animation-delay:.05s}body.anim #sb.on .sg>:nth-child(2){animation-delay:.1s}body.anim #sb.on .sg>:nth-child(3){animation-delay:.13s}
+body.anim #sb.on .sg>:nth-child(4){animation-delay:.16s}body.anim #sb.on .sg>:nth-child(5){animation-delay:.19s}
+body.anim #sb.on #sFiles{animation-delay:.23s}body.anim #sb.on #sOpen{animation-delay:.27s}body.anim #sb.on #sOut{animation-delay:.29s}body.anim #sb.on #sHist{animation-delay:.31s}body.anim #sb.on #sf{animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){body.anim #sb,body.anim #sb.on,body.anim #bd,body.anim #bd.on,body.anim #sb>*{transition:none}body.anim #sb.on *{animation:none!important}}
 /* a zip opened as a page */
 .ztabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.ztabs button.on{border-color:var(--fill);color:var(--ac)}
 .zweb{display:flex;flex-direction:column;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
@@ -711,24 +715,17 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <aside id="sb">
 <div class="sbtop">
 <div class="thseg" role="group" aria-label="Theme"><i></i><button type="button" data-a="thset" data-v="light">☀<span> Light</span></button><button type="button" data-a="thset" data-v="dark">☾<span> Dark</span></button><button type="button" data-a="thset" data-v="auto">◐<span> Auto</span></button></div>
-<button type="button" class="thone" data-a="theme" title="Theme" aria-label="Theme">◐</button>
-<button type="button" class="sbrail" data-a="rail" title="Shrink sidebar" aria-label="Shrink sidebar">‹</button>
-</div>
-<div class="snav">
-<button type="button" data-a="home" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4Z"/></svg><span>Home</span></button>
-<button type="button" data-a="srail" data-v="palette" title="Search and commands"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg><span>Search</span></button>
-<button type="button" data-a="srail" data-v="files" title="Files"><svg viewBox="0 0 24 24"><path d="M3.500 6.500h6l2 2.500h9v10h-17Z"/></svg><span>Files</span></button>
-<button type="button" data-a="settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.400l1.8-1.800"/></svg><span>Settings</span></button>
 </div>
 <div class="sg">
 <button class="w newf" data-a="newfile">＋ New file</button>
 <label class="btn" for="f">Open file</label>
 <label class="btn" for="fd">Open folder</label>
 <button data-a="paste">Paste text</button>
+<button data-a="urlopen" aria-expanded="false">Open URL</button>
 </div>
 <input id="f" type="file" multiple hidden>
 <input id="fd" type="file" webkitdirectory multiple hidden>
-<div class="ur"><input id="url" placeholder="Open URL (raw or GitHub link)"><button data-a="url">Go</button></div>
+<div class="ur" hidden><input id="url" placeholder="Raw or GitHub link" aria-label="Link to open" autocapitalize="off" autocomplete="off" inputmode="url"><button data-a="url">Go</button></div>
 <div id="sFiles"></div>
 <div id="sOpen"></div>
 <div id="sOut"></div>
@@ -882,7 +879,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,rail:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
+const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
@@ -1280,8 +1277,6 @@ function applyS(){
   document.querySelectorAll('.wbtn').forEach(b=>b.textContent=S.wrap?'↩ Wrap':'→ Unwrap');
   document.body.dataset.cs=S.cs;
   R.style.setProperty('--tabn',S.tabn);
-  document.body.classList.toggle('rail',!!S.rail);
-  {const b=$('.sbrail'),t=S.rail?'Widen sidebar':'Shrink sidebar';b.title=t;b.setAttribute('aria-label',t)}
   if(ed){edLayout();sugMode();paint();sugRun(false)}
 }
 const byId=id=>hist.find(d=>d.id===id);
@@ -1375,7 +1370,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.24.0';
+const VERSION='1.25.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1486,6 +1481,9 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{if(e.target.id==='rootup')rootLs(ROOT.at.replace(/\/[^\/]*\/?$/,'')||'/')});
 setTimeout(rootCheck,0);setTimeout(sbCard,1500);
+/* no sliding while the page first appears */
+setTimeout(()=>document.body.classList.add('anim'),600);
+$('#sb').addEventListener('transitionend',e=>{if(e.target.id==='sb'&&e.propertyName==='width')dispatchEvent(new Event('resize'))});
 function pathOf(d){
   const rel=srvRel(d);
   if(rel!==null){const r=SRV&&SRV.root||'',w=/^([A-Za-z]:|\\\\)/.test(r);return w?r.replace(/\\$/,'')+'\\'+rel.replace(/\//g,'\\'):r.replace(/\/$/,'')+'/'+rel}
@@ -2180,7 +2178,7 @@ function renderLs(){
   const j=lastLs;if(!j)return;
   let acc='';
   const crumbs=['<a data-a="cdroot">Root</a>'].concat(j.path?j.path.split('/').map(p=>{acc+=(acc?'/':'')+p;return '/ <a data-a="cd" data-p="'+ea(acc)+'">'+esc(p)+'</a>'}):[]).join(' ');
-  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> <button data-a="trash" title="Restore from trash">Trash</button> ':'')+(ROOT.app&&S.root?'<button data-a="rootbrowse" title="Browse the whole device"># Root</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="'+(S.tree?'Filter open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
+  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> <button data-a="trash" title="Restore from trash">Trash</button> ':'')+(ROOT.app&&S.root?'<button data-a="rootbrowse" title="Browse the whole device"># Root</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="Search" aria-label="'+(S.tree?'Search open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
   renderList();
 }
 async function openOther(p){
@@ -2897,6 +2895,7 @@ document.addEventListener('click',e=>{
   else if(k==='go'){const t=document.getElementById(id);if(t){if(innerWidth<900)setSb(false);t.scrollIntoView({behavior:smooth(),block:'start'})}}
   else if(k==='sort'){const i=+a.dataset.c;CS.dir=CS.c===i?-CS.dir:1;CS.c=i;csvRender()}
   else if(k==='url')openUrl($('#url').value);
+  else if(k==='urlopen'){const r=$('.ur');r.hidden=!r.hidden;a.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#url').focus()}
   else if(k==='cd'){if(S.tree&&a.dataset.p){TREE.open.add(a.dataset.p)}ls(a.dataset.p)}
   else if(k==='tdir'){   // closed: open it. open: select it. selected: close it
     const p=a.dataset.p;if(p){if(!TREE.open.has(p))TREE.open.add(p);else if(here()===p)TREE.open.delete(p)}ls(p)}
@@ -2927,11 +2926,6 @@ document.addEventListener('click',e=>{
   else if(k==='clear'){if(hist.length&&confirm('Remove all files from history?')){leave();[...hist].forEach(d=>{delete EDS[d.id];dropDraft(d.id)});[...hist].forEach(d=>safe(del('docs',d.id)));hist=[];open=[];active=null;safe(getA('sets').then(s=>s.forEach(x=>del('sets',x.id))));Object.keys(setCache).forEach(x=>delete setCache[x]);clearView();refresh()}}
   else if(k==='theme'){th={light:'dark',dark:'auto',auto:'light'}[th];applyTh()}
   else if(k==='thset'){th=a.dataset.v;applyTh()}
-  else if(k==='rail'){S.rail=!S.rail;saveS();applyS()}
-  else if(k==='srail'){
-    if(a.dataset.v==='palette'){if(innerWidth<900)setSb(false);palette()}
-    else{if(S.rail&&innerWidth>=900){S.rail=false;saveS();applyS()}$('#sFiles').scrollIntoView({block:'start',behavior:smooth()})}
-  }
   else if(k==='paste'){const p=$('#paste');p.style.display=p.style.display==='block'?'none':'block';if(innerWidth<900)setSb(false)}
   else if(k==='pasteok'){const t=$('#ta').value,ty=$('#pt').value;if(!t.trim())return;
     const n=hist.filter(h=>/^pasted-/.test(h.name)).length+1;$('#paste').style.display='none';$('#ta').value='';{const kd=kind('x.'+ty);commit([{name:'pasted-'+n+'.'+ty,type:kd.type,lang:kd.lang,text:t}],Object.create(null))}}
