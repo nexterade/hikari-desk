@@ -2,6 +2,17 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.23.0] - 2026-12-27
+
+### Added
+- Web preview: pages load their own CSS, scripts, pictures and links; Desktop width, full screen, reload and a console.
+- Run a JavaScript file from the editor and see its console. PHP files show their HTML (PHP is not run).
+- Editor: list dashes shown as •, sentence capitals, invisible characters, current line, tab size, smarter indent.
+
+### Changed
+- New logo `▸_`: the triangle follows the accent color and animation, and the app icon is lime.
+- The apk workflow prints the signing certificate of the APK it built.
+
 ## [1.22.1] - 2026-12-27
 
 ### Changed

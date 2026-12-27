@@ -20,7 +20,7 @@ and your files under /f/. Inside the Android app, root files are under /r/.
 Listens on 127.0.0.1 only (this device).
 """
 import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
-import tempfile, threading, time, urllib.parse, webbrowser
+import secrets, tempfile, threading, time, urllib.parse, webbrowser
 
 try:
     import rootfs                     # root access, used by the Android app only
@@ -53,6 +53,32 @@ MAX_GREP_FILE = 1024 * 1024
 BINARY_EXT = {'.pdf', '.docx', '.xlsx', '.xlsm', '.pptx', '.epub', '.cbz', '.cbr', '.zip', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.avif', '.heic', '.mp3', '.mp4', '.mkv', '.m4a',
               '.wav', '.ogg', '.avi', '.mov', '.zip', '.rar', '.7z', '.gz', '.tar', '.apk', '.pdf', '.docx', '.xlsx',
               '.pptx', '.so', '.bin', '.iso', '.db', '.ttf', '.otf', '.woff', '.woff2', '.jar', '.class', '.exe'}
+
+
+PREVIEWS = {}                       # key -> (folder, page, unsaved text or None)
+PREVIEW_LOCK = threading.Lock()
+
+
+def preview_path(rel):
+    """A path under ROOT that a previewed page may read: nothing hidden, nothing outside."""
+    if any(part.startswith('.') for part in rel.split('/')):
+        return None
+    full = os.path.realpath(os.path.join(ROOT, rel))
+    return full if inside(ROOT, full) else None
+
+
+# Added to every previewed page: console messages go to the app, and storage works in memory.
+PREVIEW_HOOK = b"""<script>(function(){function s(k,a){try{parent.postMessage({hvcon:k,text:Array.prototype.map.call(a,function(x){try{return x instanceof Error?x.stack||x.message:typeof x=='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ').slice(0,2000)},'*')}catch(e){}}
+['log','info','warn','error','debug'].forEach(function(k){var f=console[k];console[k]=function(){s(k,arguments);f.apply(console,arguments)}});
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))s('error',['Not loaded: '+(t.src||t.href)]);else s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])},true);
+addEventListener('unhandledrejection',function(e){s('error',['Unhandled: '+e.reason])});
+['localStorage','sessionStorage'].forEach(function(n){try{window[n].length}catch(e){var m={};Object.defineProperty(window,n,{configurable:true,value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}}})}})})()</script>"""
+
+
+def preview_inject(data):
+    m = re.search(rb'<head(\s[^>]*)?>', data, re.I) or re.search(rb'<!doctype[^>]*>', data, re.I)
+    at = m.end() if m else 0
+    return data[:at] + PREVIEW_HOOK + data[at:]
 
 
 def inside(base, full):
@@ -301,6 +327,80 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return False
         return True
 
+    # ---- web preview ---------------------------------------------------
+    def preview_new(self, u):
+        """Make a short-lived address under /p/ that shows one page with its neighbours."""
+        if not self.host_ok() or self.headers.get('X-HV') != '1':
+            return self.send_json(403, {'error': 'Forbidden'})
+        rel = urllib.parse.parse_qs(u.query).get('p', [''])[0].strip('/')
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > MAX_SAVE:
+            return self.send_json(413, {'error': 'File too large'})
+        text = self.rfile.read(n) if n else None      # unsaved text of the page, if any
+        full = preview_path(rel)
+        if not full or not os.path.isfile(full):
+            return self.send_json(404, {'error': 'Not found'})
+        # The folder of the page, plus one level up for "../css" (never the whole root).
+        folder = os.path.dirname(rel)
+        scope = os.path.dirname(folder) or folder
+        key = secrets.token_urlsafe(18)
+        with PREVIEW_LOCK:
+            PREVIEWS[key] = (scope, rel, text)
+            while len(PREVIEWS) > 8:
+                del PREVIEWS[next(iter(PREVIEWS))]
+        inner = rel[len(scope) + 1:] if scope else rel
+        return self.send_json(200, {'url': '/p/%s/%s' % (key, urllib.parse.quote(inner))})
+
+    def preview_file(self, path, head=False):
+        """GET /p/<key>/<path>. The key stands in for the cookie, which a sandboxed page never sends."""
+        host = self.headers.get('Host', '').rsplit(':', 1)[0].lower()
+        key, _, inner = urllib.parse.unquote(path[3:]).partition('/')
+        got = PREVIEWS.get(key)
+        if host not in LOCAL_HOSTS or not got:
+            return self.send_error(404)
+        scope, page, text = got
+        rel = os.path.normpath(os.path.join(scope, inner)).replace(os.sep, '/')
+        if scope and not (rel + '/').startswith(scope + '/'):
+            return self.send_error(404)
+        full = preview_path(rel)
+        if full and os.path.isdir(full):
+            rel += '/index.html'
+            full = preview_path(rel)
+        if not full or not os.path.isfile(full):
+            return self.send_error(404)
+        ext = os.path.splitext(full)[1].lower()
+        if rel == page and text is not None:
+            data = text
+        else:
+            try:
+                if os.path.getsize(full) > MAX_SAVE:
+                    return self.send_error(413)
+                with open(full, 'rb') as f:
+                    data = f.read()
+            except OSError:
+                return self.send_error(404)
+        if ext in ('.html', '.htm', '.php'):
+            kind = 'text/html; charset=utf-8'
+            if ext == '.php':                          # PHP is never run, only left out
+                data = re.sub(rb'<\?(?:php|=).*?(?:\?>|\Z)', b'', data, flags=re.S | re.I)
+            data = preview_inject(data)
+        else:
+            kind = self.guess_type(full)
+        self.send_response(200)
+        self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Content-Security-Policy', 'sandbox allow-scripts allow-forms allow-popups allow-modals')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        if ext in ('.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf'):
+            self.send_header('Access-Control-Allow-Origin', '*')   # fonts and modules need it
+        self.end_headers()
+        if not head:
+            self.wfile.write(data)
+
     def send_json(self, code, obj):
         body = json.dumps(obj).encode()
         self.send_response(code)
@@ -368,6 +468,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.send_json(400, {'error': 'Bad request'})
 
     def do_GET(self):
+        if self.path.startswith('/p/'):
+            return self.preview_file(self.path.split('?', 1)[0].split('#', 1)[0])
         if not self.host_ok():
             return self.send_error(403)
         u = urllib.parse.urlparse(self.path)
@@ -384,6 +486,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_HEAD(self):
+        if self.path.startswith('/p/'):
+            return self.preview_file(self.path.split('?', 1)[0].split('#', 1)[0], head=True)
         if not self.host_ok():
             return self.send_error(403)
         u = urllib.parse.urlparse(self.path)
@@ -402,6 +506,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(200, {'text': clipboard_get()})
             except Exception:
                 return self.send_json(500, {'error': 'Clipboard unavailable'})
+        if u.path == '/api/preview':
+            return self.preview_new(u)
         if u.path in ('/api/root', '/api/rootsave'):
             return self.root_api(u)
         if u.path not in ('/api/save', '/api/op'):

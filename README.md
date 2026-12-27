@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.22.1-c5ee34?style=flat-square" alt="version 1.22.1">
+  <img src="https://img.shields.io/badge/version-1.23.0-c5ee34?style=flat-square" alt="version 1.23.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -129,6 +129,7 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 - Book mode: turn pages with a flip, slide or fade.
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
+- [Web preview](#web-preview) for HTML, PHP pages (HTML part only) and JavaScript.
 - Tabs with a close menu, outline, reading position, zoom.
 - Words and reading time on top, with reading progress and the current section following you.
 - Zoom pictures, PDF and comic pages with pinch or double tap; swipe to the next picture in the folder.
@@ -151,7 +152,8 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 - Word completion in a docked or floating box.
 - Format buttons for selected text: bold, italic, link, headings, lists and more.
 - Line operations, preview, compare with saved, zen mode, autosave.
-- Lists, task lists and quotes continue on Enter.
+- Lists, task lists, quotes and numbering continue on Enter; Tab indents a list item, Enter on an empty one steps back.
+- List dashes shown as •, sentence capitals, invisible characters, current line, tab size, indent after `{` `[` `(`.
 - On a phone: a [floating touchpad](#touchpad), and Shift, Ctrl, arrow, Alt, F2, Cut, Copy and Paste keys.
 - Line numbers with or without wrapping.
 - Insert pictures from your device into Markdown.
@@ -166,6 +168,19 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 - A new file or folder with a taken name gets the date added.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
 - [Root access](#root-access-android-app) in the Android app, for rooted phones.
+
+## Web preview
+
+Opening an `.html` file from a folder shows it as a page, with its own CSS, scripts, pictures and links to other pages. **👀 Preview** in the editor shows unsaved changes.
+
+| Button | Does |
+|---|---|
+| Desktop | Lay the page out 1280 px wide |
+| ↻ | Reload |
+| Console | Messages and errors from the page |
+| ⛶ | Full screen (back, Esc or ✕ leaves) |
+
+The page runs in a sandbox and can read files in its own folder and the one above it, never hidden files. **PHP is not run**: only the HTML around it shows. `.js` files run with 👀 Preview. Files opened with "Open file" preview from their text alone.
 
 ## Touchpad
 
