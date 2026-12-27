@@ -2,6 +2,13 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.21.0] - 2026-12-26
+
+### Changed
+- A new file or folder whose name is taken gets the date added (untitled-26122026.md) in place of an error.
+- The mouse key steps through floating, docked and closed; the menu is gone.
+- The shift key on the key row is labelled Shift.
+
 ## [1.20.0] - 2026-12-26
 
 ### Added

@@ -615,11 +615,6 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #vpad.dock .vb button{flex:none;width:68px;height:auto;align-self:stretch}
 #vpad.dock .vb button[data-p="R"]{order:2}
 #vpad.dock .vm{top:4px;bottom:4px;left:82px;right:82px;grid-template-columns:repeat(3,1fr);overflow:auto;background:var(--card);z-index:1}
-#padmenu{display:none;position:fixed;z-index:38;flex-direction:column;min-width:190px;padding:6px;gap:2px;border-radius:14px;background:var(--card);border:1px solid var(--bd);box-shadow:0 14px 36px #0008}
-#padmenu.on{display:flex}
-#padmenu button{text-align:left;border:0;background:transparent;padding:10px 12px}
-#padmenu button[aria-checked="true"]{color:var(--fill);font-weight:600}
-#padmenu button[aria-checked="true"]::after{content:"✓";float:right;margin-left:14px}
 #vfab{display:none;position:fixed;z-index:35;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--fill);box-shadow:0 8px 22px #0007;touch-action:none}
 /* settings as a tree of categories */
 #st .cat{border-bottom:1px solid var(--bd)}
@@ -683,7 +678,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="pv"><div class="pvh"><span id="pvt"></span><button data-a="pvclose">✎ Back to editor</button></div><div id="pvb"></div></div>
 <div id="edsug"><div class="hd"><button data-a="symt" title="Words / symbols">#&amp;</button><span class="grip">⠿ drag</span></div><div class="ls"></div></div>
 <div id="ctrlrow"><button type="button" data-ck="a">All <b>A</b></button><button type="button" data-ck="c">Copy <b>C</b></button><button type="button" data-ck="x">Cut <b>X</b></button><button type="button" data-ck="v">Paste <b>V</b></button><button type="button" data-ck="z">Undo <b>Z</b></button><button type="button" data-ck="y">Redo <b>Y</b></button><button type="button" data-ck="s">Save <b>S</b></button><button type="button" data-ck="f">Find <b>F</b></button><button type="button" data-ck="d">Duplicate <b>D</b></button><button type="button" data-ck="g">Go to line <b>G</b></button><button type="button" data-ck="/">Comment <b>/</b></button></div>
-<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad">🖱</button><button type="button" data-mod="shift" aria-pressed="false">⇧</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button></div>
+<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad: floating, docked, closed">🖱</button><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button></div>
 <div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings" aria-label="Settings">⚙</button></div>
 </div>
 </div>
@@ -1290,7 +1285,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.20.0';
+const VERSION='1.21.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -2948,13 +2943,25 @@ function askName(msg,def){
   const v=n.trim();if(!v||v==='.'||v==='..'||/[\\\/]/.test(v)){toast('Invalid name');return null}
   return v;
 }
+/* "notes.md" is taken: try notes-ddmmyyyy.md, then -2, -3 */
+async function freeName(name,make){
+  const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ex=dot>0?name.slice(dot):'';
+  const d=new Date(),two=v=>String(v).padStart(2,'0'),stamp=two(d.getDate())+two(d.getMonth()+1)+d.getFullYear();
+  for(let i=0;i<50;i++){
+    const n=i?base+'-'+stamp+(i>1?'-'+i:'')+ex:name;
+    try{await make(n);if(i)toast('"'+name+'" exists, created "'+n+'"');return n}
+    catch(e){if(e.status!==409&&e.message!=='That name already exists')throw e}
+  }
+  throw new Error('No free name for '+name);
+}
 async function newFile(){
   if(!SRV||!SRV.w){if(ed&&!leave())return;const n=askName('New file name:','untitled.md');if(!n)return;let k=kind(n);if(k&&k.bin)return toast('This type cannot be created here');k=k||{type:'code',lang:'plaintext'};if(innerWidth<900)setSb(false);await commit([{name:n,key:'new:'+uid(),type:k.type,lang:k.lang,text:''}],Object.create(null));return startEdit()}
   if(ed&&!leave())return;
-  const n=askName('New file in /'+here()+':','untitled.md');if(!n)return;
+  let n=askName('New file in /'+here()+':','untitled.md');if(!n)return;
   if(BIN[ext(n)])return toast('This type cannot be created here');
-  const p=joinP(here(),n);
-  try{await post(p,'','new')}catch(e){return toast(e.status===409?'That name already exists':'Failed: '+e.message)}
+  const dir=here();
+  try{n=await freeName(n,x=>post(joinP(dir,x),'','new'))}catch(e){return toast('Failed: '+e.message)}
+  const p=joinP(dir,n);
   const k=kind(n)||{type:'code',lang:'plaintext'},src=fileUrl(p);
   if(innerWidth<900)setSb(false);
   await commit([{name:n,key:new URL(src).pathname,src,type:k.type,lang:k.lang,text:'',baseUrl:src.slice(0,src.lastIndexOf('/')+1)}],Object.create(null));
@@ -2962,7 +2969,8 @@ async function newFile(){
 }
 async function newFolder(){
   const n=askName('New folder in /'+here()+':');if(!n)return;
-  try{await fileOp({op:'mkdir',p:joinP(here(),n)});ls(here(),true)}catch(e){toast(e.message)}
+  const dir=here();
+  try{await freeName(n,x=>fileOp({op:'mkdir',p:joinP(dir,x)}));ls(here(),true)}catch(e){toast(e.message)}
 }
 /* keep tabs and history pointing at the right place after a rename or trash */
 function relink(from,to,isDir){
@@ -3967,31 +3975,15 @@ window.hvKeyboard=()=>{
     if(!ed||!k||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||!(MOD.shift||MOD.ctrl||MOD.alt))return;
     e.preventDefault();e.stopImmediatePropagation();arrow(k[0],k[1]);
   },true);
-  const pm=document.createElement('div');pm.id='padmenu';pm.setAttribute('role','menu');document.body.appendChild(pm);
-  const pmClose=()=>pm.classList.remove('on');
-  function pmOpen(b){
-    const on=isPad()&&S.padOn&&(docked()||!S.padMin);
-    const item=(v,t,sel)=>'<button type="button" role="menuitemradio" aria-checked="'+sel+'" data-pm="'+v+'">'+t+'</button>';
-    pm.innerHTML=(on?'':item('show','Show touchpad',false))+item('float','Floating touchpad',S.pad==='float')+item('dock','Docked touchpad',S.pad==='dock')+(on?item('close','Close touchpad',false):'');
-    pm.classList.add('on');
-    const r=b.getBoundingClientRect();
-    pm.style.left=Math.max(6,Math.min(innerWidth-pm.offsetWidth-6,r.left))+'px';pm.style.top=Math.max(6,r.top-pm.offsetHeight-6)+'px';
-  }
-  bar.addEventListener('click',e=>{
-    const b=e.target.closest('[data-ed="pad"]');if(b)pm.classList.contains('on')?pmClose():pmOpen(b);
-  });
-  /* the menu never takes the focus, so the keyboard stays as it is */
-  for(const n of ['mousedown','pointerdown'])pm.addEventListener(n,e=>e.preventDefault());
-  bar.querySelector('[data-ed="pad"]').addEventListener('mousedown',e=>e.preventDefault());
-  pm.addEventListener('click',e=>{
-    const b=e.target.closest('[data-pm]');if(!b)return;
-    const v=b.dataset.pm;pmClose();
-    if(v==='close')S.padOn=false;
-    else{if(v!=='show')S.pad=v;else if(!isPad())S.pad='float';S.padOn=true;S.padMin=false}
+  const padKey=bar.querySelector('[data-ed="pad"]');
+  padKey.addEventListener('mousedown',e=>e.preventDefault());   /* the keyboard stays as it is */
+  padKey.addEventListener('click',()=>{
+    const on=isPad()&&S.padOn;
+    if(on&&docked())S.padOn=false;
+    else{S.pad=on?'dock':'float';S.padOn=true;S.padMin=false}
     saveS();syncSet();sync();
-    if(S.padOn&&!shown())toast('Not enough room for the touchpad here');
+    toast(!S.padOn?'Touchpad closed':S.padOn&&!shown()?'Not enough room for the touchpad here':docked()?'Docked touchpad':'Floating touchpad');
   });
-  addEventListener('pointerdown',e=>{if(!e.target.closest('#padmenu,[data-ed="pad"]'))pmClose()},true);
   /* Ctrl shortcuts as buttons, so they do not depend on what the keyboard sends */
   crow.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;setMod('ctrl',false);ensureFocus();ctrlKey(b.dataset.ck)});
 
