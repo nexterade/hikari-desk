@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.22.1] - 2026-12-27
+
+### Changed
+- Docs: new banner, all screenshots retaken in Hikari Lime, root access screenshot, update troubleshooting.
+
 ## [1.22.0] - 2026-12-27
 
 ### Added

@@ -55,6 +55,23 @@ Delete `keystore.txt` afterwards. Keep the backup and the password: without them
 that installs over the old one. Never commit the keystore or post it anywhere.
 Run the **apk** workflow again, uninstall the debug app once, and install the new APK.
 
+## "App not installed" when updating
+
+The installed app was signed with a different key, usually because it is a debug build. Save your open edits,
+uninstall it once, then install the new APK. Tabs, history, drafts, settings and imported fonts are cleared;
+files on the phone stay. To see the exact reason on a rooted phone:
+
+```sh
+su -c 'cp /sdcard/Download/hikari-desk-<version>.apk /data/local/tmp/h.apk && pm install -r /data/local/tmp/h.apk'
+```
+
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the key is different.
+
+## Root access
+
+Rooted phones only. Allow HikariDesk in your root manager, then turn on **Settings, File manager, Root access**.
+See [SECURITY.md](../SECURITY.md).
+
 ## Notes
 
 - "Open with" and "Share": files on the phone's storage open in place, and saving changes the original.

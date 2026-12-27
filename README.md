@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.22.0-c5ee34?style=flat-square" alt="version 1.22.0">
+  <img src="https://img.shields.io/badge/version-1.22.1-c5ee34?style=flat-square" alt="version 1.22.1">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -62,6 +62,16 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 ### Wide screen
 
 ![Desktop layout](docs/desktop.png)
+
+<details>
+<summary>Root access (Android app)</summary>
+
+| Root access |
+|:---:|
+| <img src="docs/root.png" alt="Browsing /data/adb/box/clash" width="250"> |
+| Sample files; needs a rooted phone |
+
+</details>
 
 <details>
 <summary>Themes and fonts</summary>
@@ -153,13 +163,13 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 - Browse your folders, search by name or inside files, sort.
 - New file or folder, rename, move, copy, trash.
 - Restore deleted files from the trash.
+- A new file or folder with a taken name gets the date added.
 - Drafts are rescued if the tab closes. Deleting only moves files to `.hikari-trash`.
+- [Root access](#root-access-android-app) in the Android app, for rooted phones.
 
 ## Touchpad
 
-Each tap on 🖱 steps through: floating pad (stays inside the editor), docked strip under it, closed. Settings has separate X and Y speed sliders, presets and vibration strength.
-
-A floating pad for moving the cursor without covering the text with your finger. The 🖱 button on the key row shows or hides it.
+A pad for moving the cursor without covering the text with your finger. Each tap on the 🖱 button steps through: floating pad (stays inside the editor), docked strip under the editor, closed.
 
 | Gesture | Does |
 |---|---|
@@ -172,7 +182,7 @@ A floating pad for moving the cursor without covering the text with your finger.
 | Two fingers left or right | Undo, redo (with wrapping on) |
 | Pinch or spread | Text size |
 
-Speed, size, look, gestures and position are under Settings, Touchpad & keys. An invisible strip at the bottom of the editor can be chosen instead.
+Separate X and Y speed, presets, size, look, gestures, position and vibration strength are under Settings, Touchpad & keys.
 
 ## Supported formats
 
@@ -206,7 +216,7 @@ The server has no password and is meant for your own device only. Read [SECURITY
 
 ## Status
 
-Tested on Linux with Chrome at phone and desktop sizes. The Windows and macOS launchers have not been tried on real machines yet, and devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-desk/issues).
+Tested on Linux with Chrome at phone and desktop sizes; the Android app is also used on a real phone. Root access is newer and has been tested with a stand-in `su` only. The Windows and macOS launchers have not been tried on real machines yet, and devices and browsers vary; please report problems in [Issues](https://github.com/nexterade/hikari-desk/issues).
 
 ## Development
 
