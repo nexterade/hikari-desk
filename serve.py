@@ -16,11 +16,16 @@ After `python serve.py --install` just type `hikari-desk` in a terminal
 
 Serves index.html (next to this script) at /, a JSON folder listing at /api/ls,
 search at /api/find, saving at /api/save, new folder/rename/trash at /api/op
-and your files under /f/.
+and your files under /f/. Inside the Android app, root files are under /r/.
 Listens on 127.0.0.1 only (this device).
 """
 import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
 import tempfile, threading, time, urllib.parse, webbrowser
+
+try:
+    import rootfs                     # root access, used by the Android app only
+except ImportError:
+    rootfs = None
 
 APP = os.path.dirname(os.path.realpath(__file__))
 DEFAULT = os.path.expanduser('~/storage/shared')
@@ -305,10 +310,69 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     # ---- routes --------------------------------------------------------
+    # ---- root (the Android app only) -----------------------------------
+    def root_ok(self):
+        """Root needs the app's token, and a request made by the app's own page: a page
+        opened from your files runs sandboxed and is reported as cross-site."""
+        return bool(rootfs and TOKEN and self.host_ok()
+                    and self.headers.get('Sec-Fetch-Site') in (None, 'none', 'same-origin'))
+
+    def root_file(self, path, head=False):
+        if not self.root_ok():
+            return self.send_error(404 if not TOKEN else 403)
+        name = urllib.parse.unquote(path[2:])
+        try:
+            if head:
+                size, data = rootfs.stat(name)[1], None
+            else:
+                data = rootfs.read(name)
+                size = len(data)
+        except rootfs.RootError as e:
+            return self.send_error(e.status)
+        self.send_response(200)
+        self.send_header('Content-Type', self.guess_type(name))
+        self.send_header('Content-Length', str(size))
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        self.send_header('Content-Security-Policy', 'sandbox')
+        self.end_headers()
+        if data is not None:
+            self.wfile.write(data)
+
+    def root_api(self, u):
+        if not rootfs or not TOKEN:
+            return self.send_error(404)
+        if not self.root_ok() or self.headers.get('X-HV') != '1':
+            return self.send_json(403, {'error': 'Forbidden'})
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > rootfs.MAX_FILE:
+            return self.send_json(413, {'error': 'File too large'})
+        data = self.rfile.read(n)
+        try:
+            if u.path == '/api/rootsave':
+                if READONLY:
+                    return self.send_json(403, {'error': 'Server was started with --readonly'})
+                return self.send_json(200, rootfs.write(urllib.parse.parse_qs(u.query).get('p', [''])[0], data))
+            body = json.loads(data or b'{}')
+            if body.get('op') == 'status':
+                return self.send_json(200, {'granted': rootfs.granted()})
+            if body.get('op') == 'ls':
+                return self.send_json(200, rootfs.ls(body.get('p')))
+        except rootfs.RootError as e:
+            return self.send_json(e.status, {'error': str(e)})
+        except (ValueError, AttributeError):
+            pass
+        return self.send_json(400, {'error': 'Bad request'})
+
     def do_GET(self):
         if not self.host_ok():
             return self.send_error(403)
         u = urllib.parse.urlparse(self.path)
+        if u.path.startswith('/r/'):
+            return self.root_file(u.path)
         if u.path == '/api/ls':
             return self.ls(urllib.parse.parse_qs(u.query).get('p', [''])[0])
         if u.path == '/api/trash':
@@ -322,6 +386,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if not self.host_ok():
             return self.send_error(403)
+        u = urllib.parse.urlparse(self.path)
+        if u.path.startswith('/r/'):
+            return self.root_file(u.path, head=True)
         return super().do_HEAD()
 
     def do_POST(self):
@@ -335,6 +402,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(200, {'text': clipboard_get()})
             except Exception:
                 return self.send_json(500, {'error': 'Clipboard unavailable'})
+        if u.path in ('/api/root', '/api/rootsave'):
+            return self.root_api(u)
         if u.path not in ('/api/save', '/api/op'):
             return self.send_error(404)
         if not self.host_ok() or self.headers.get('X-HV') != '1':

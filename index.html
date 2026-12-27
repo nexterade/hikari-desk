@@ -615,6 +615,17 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #vpad.dock .vb button{flex:none;width:68px;height:auto;align-self:stretch}
 #vpad.dock .vb button[data-p="R"]{order:2}
 #vpad.dock .vm{top:4px;bottom:4px;left:82px;right:82px;grid-template-columns:repeat(3,1fr);overflow:auto;background:var(--card);z-index:1}
+#rootfs{display:none;position:fixed;inset:0;z-index:39;background:#0009;align-items:center;justify-content:center;padding:14px}
+#rootfs.on{display:flex}
+#rootfs .box{display:flex;flex-direction:column;gap:8px;width:min(560px,100%);height:min(720px,100%);padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--bd)}
+#rootfs .rh{display:flex;gap:8px;align-items:center}#rootfs .rh b{flex:1;min-width:0;overflow-wrap:anywhere;font-family:monospace;font-size:13px}
+#rootfs .rq{display:flex;gap:6px;overflow-x:auto;flex:none}#rootfs .rq button{flex:none;font-size:12px;padding:6px 10px}
+#rootfs input{width:100%;flex:none;padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit;font:inherit;font-size:13px}
+#rootl{flex:1;overflow:auto;overscroll-behavior:contain}
+#rootl button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;text-align:left;padding:8px 6px}
+#rootl button span{flex:1;min-width:0;overflow-wrap:anywhere}#rootl button small{color:var(--mut);white-space:nowrap}
+#rootl svg{width:22px;height:22px;flex:none}
+.stats>div[data-a]{cursor:pointer}
 #vfab{display:none;position:fixed;z-index:35;width:46px;height:46px;border-radius:50%;padding:0;font-size:20px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--fill);box-shadow:0 8px 22px #0007;touch-action:none}
 /* settings as a tree of categories */
 #st .cat{border-bottom:1px solid var(--bd)}
@@ -667,6 +678,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <article id="out"></article>
 </main>
 <div id="frw"><div id="hbar"><button data-a="src">View source</button><span>Running in a sandbox</span></div><iframe id="fr" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe><pre id="src"></pre></div>
+<div id="rootfs" role="dialog" aria-label="Root files"><div class="box"><div class="rh"><button type="button" id="rootup" aria-label="Up one folder">↑</button><b id="rootat">/</b><button type="button" data-a="rootclose" aria-label="Close">✕</button></div><div class="rq" id="rootq"></div><input id="rootf" placeholder="Filter this folder" autocapitalize="off" autocomplete="off"><div id="rootl"></div></div></div>
 <div id="edw">
 <div id="edbar"><div class="acts"><button class="p" data-a="esave">Save</button><button data-a="esaveas">Save As</button><button data-a="ereload">Reload</button><button id="edc" data-a="ecancel">Cancel</button><button data-a="preview">👀 Preview</button></div><div class="meta"><span id="edn" data-a="cpath" title="Tap to copy"></span><span id="edst"></span></div></div>
 <div id="find">
@@ -742,6 +754,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o"><input type="checkbox" data-k="ui"><span>Button and card effects<small>Float, sink, shine and the pulsing action button.</small></span></label>
 </div></details>
 <details class="cat"><summary>FILE MANAGER</summary><div class="sgb">
+<label class="o" id="rootopt" hidden><input type="checkbox" id="rootsw"><span>Root access<small>Browse and edit any file on the phone. Saving keeps the previous version as name.hv.bak. No delete or rename.</small></span></label>
 <label class="o"><input type="checkbox" data-k="tree"><span>Tree folders<small>Open folders inside each other in the sidebar. Off = one folder at a time.</small></span></label>
 <label class="o" style="display:block">Sort by<select data-k="sort"></select></label>
 <label class="o"><input type="checkbox" data-k="dirs"><span>Folders first<small>Date sorting always keeps folders on top, A–Z.</small></span></label>
@@ -795,7 +808,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
+const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
@@ -1285,7 +1298,7 @@ function refresh(){
   setHH();saveState();
 }
 /* home dashboard */
-const VERSION='1.21.0';
+const VERSION='1.22.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1300,7 +1313,7 @@ function renderHome(){
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
-   +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],['SERVER',srv,'var(--okc)']].map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
+   +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
    +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,80)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))
@@ -1333,9 +1346,73 @@ function setLook(i){
   document.querySelectorAll('.looks button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
 }
 /* where the open file lives */
+/* ===== root access, offered by the Android app only ===== */
+const ROOT={app:false,granted:false,at:'/'};
+const rootUrl=p=>location.origin+'/r'+p.split('/').map(encodeURIComponent).join('/');
+const rootPath=d=>{const b=location.origin+'/r/';return d.src&&d.src.startsWith(b)?'/'+d.src.slice(b.length).split(/[?#]/)[0].split('/').map(decodeURIComponent).join('/'):null};
+async function rootCall(url,body,type){
+  const r=await fetch(url,{method:'POST',headers:{'X-HV':'1','Content-Type':type||'application/json'},body});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j.error||'HTTP '+r.status),{status:r.status});
+  return j;
+}
+async function rootCheck(){
+  if(!/HikariApp/.test(navigator.userAgent))return;
+  if(!location.protocol.startsWith('http'))return;
+  try{const j=await rootCall('api/root','{"op":"status"}');ROOT.app=true;ROOT.granted=!!j.granted}catch(e){return}
+  $('#rootopt').hidden=false;$('#rootsw').checked=!!S.root;
+  if(lastLs)renderLs();if(!active)renderHome();
+}
+function rootEnable(){
+  if(!ROOT.granted){toast('Root is not granted. Allow HikariDesk in your root manager, then try again.');return false}
+  if(!S.root){
+    if(!confirm('Turn on root access? You can then change system files. A wrong edit can break modules or stop the phone from booting.'))return false;
+    S.root=true;saveS();$('#rootsw').checked=true;if(lastLs)renderLs();
+  }
+  return true;
+}
+async function rootOpen(){
+  try{ROOT.granted=!!(await rootCall('api/root','{"op":"status"}')).granted}catch(e){ROOT.granted=false}
+  if(!active)renderHome();
+  if(!rootEnable())return;
+  if(innerWidth<900)setSb(false);
+  $('#rootfs').classList.add('on');
+  let at='/';try{at=localStorage.getItem('hv-rootdir')||'/'}catch(e){}
+  rootLs(at);
+}
+let rootItems=[],rootSeq=0;
+async function rootLs(p){
+  const seq=++rootSeq;$('#rootat').textContent=p;$('#rootf').value='';$('#rootl').innerHTML='<p>Loading…</p>';
+  $('#rootq').innerHTML=['/','/data/adb','/data/adb/modules','/data/data','/storage/emulated/0','/system'].map(x=>'<button type="button" data-a="rootcd" data-p="'+x+'">'+x+'</button>').join('');
+  try{
+    const j=await rootCall('api/root',JSON.stringify({op:'ls',p}));if(seq!==rootSeq)return;
+    ROOT.at=j.path;rootItems=j.items;$('#rootat').textContent=j.path+(j.truncated?' (first '+j.items.length+')':'');
+    try{localStorage.setItem('hv-rootdir',j.path)}catch(e){}
+    rootList();
+  }catch(e){if(seq!==rootSeq)return;rootItems=[];ROOT.at=p;$('#rootl').innerHTML='<p>'+esc(e.message)+'</p>'}
+}
+function rootList(){
+  const q=$('#rootf').value.trim().toLowerCase(),list=rootItems.filter(x=>x.n.toLowerCase().includes(q));
+  $('#rootl').innerHTML=list.map(x=>'<button type="button" data-a="'+(x.d?'rootcd':'rootpick')+'" data-p="'+ea(x.p)+'">'+(x.d?'📁':fileIc(x.n))+'<span>'+esc(x.n)+'</span><small>'+(x.d?'':kb(x.s))+'</small></button>').join('')||'<p>Nothing here.</p>';
+}
+async function rootSave(p,text){
+  if(!ROOT.app||!S.root)throw new Error('root access is turned off (Settings, File manager)');
+  if(!confirm('Write to the real file\n'+p+' ?\nThe version before this save is kept as .hv.bak'))return false;
+  await rootCall('api/rootsave?p='+encodeURIComponent(p),text,'text/plain;charset=utf-8');
+  return true;
+}
+document.addEventListener('input',e=>{if(e.target.id==='rootf')rootList()});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='rootsw')return;
+  if(!e.target.checked){S.root=false;saveS();if(lastLs)renderLs()}
+  else if(!rootEnable())e.target.checked=false;
+});
+document.addEventListener('click',e=>{if(e.target.id==='rootup')rootLs(ROOT.at.replace(/\/[^\/]*\/?$/,'')||'/')});
+setTimeout(rootCheck,0);
 function pathOf(d){
   const rel=srvRel(d);
   if(rel!==null){const r=SRV&&SRV.root||'',w=/^([A-Za-z]:|\\\\)/.test(r);return w?r.replace(/\\$/,'')+'\\'+rel.replace(/\//g,'\\'):r.replace(/\/$/,'')+'/'+rel}
+  if(rootPath(d))return '# '+rootPath(d);
   if(d.src)return d.src;
   return d.name+' · saved in this browser only';
 }
@@ -1737,7 +1814,7 @@ async function openUrl(u){
   const path=u.split(/[?#]/)[0],parts=path.split('/').filter(Boolean);
   let last=parts[parts.length-1]||'',name=parts.slice(-2).join('/');
   try{last=decodeURIComponent(last);name=decodeURIComponent(name)}catch(_){}
-  if(path.startsWith(location.origin+'/f/'))name=last;
+  if(path.startsWith(location.origin+'/f/')||path.startsWith(location.origin+'/r/'))name=last;
   if(innerWidth<900)setSb(false);
   let jb=null,headSize=0;
   try{
@@ -1755,7 +1832,7 @@ async function openUrl(u){
     }
     const k=kind(last)||{type:'md'};
     if(k.bin){
-      const item=[lastLs,...Object.values(TREE.cache)].flatMap(j=>j?j.items:[]).find(x=>fileUrl(x.p)===u),local=u.startsWith(location.origin+'/f/');
+      const item=[lastLs,...Object.values(TREE.cache)].flatMap(j=>j?j.items:[]).find(x=>fileUrl(x.p)===u),local=u.startsWith(location.origin+'/f/')||u.startsWith(location.origin+'/r/');
       let blob=null,size=item?item.s:headSize;
       if(!local){const r=await fetch(u,{signal:jb.ac.signal});if(!r.ok)throw new Error(r.status);blob=await r.blob();size=blob.size}
       return await commit([{name,key:path,src:u,type:k.type,blob,size}],Object.create(null));
@@ -1898,7 +1975,7 @@ function renderLs(){
   const j=lastLs;if(!j)return;
   let acc='';
   const crumbs=['<a data-a="cdroot">Root</a>'].concat(j.path?j.path.split('/').map(p=>{acc+=(acc?'/':'')+p;return '/ <a data-a="cd" data-p="'+ea(acc)+'">'+esc(p)+'</a>'}):[]).join(' ');
-  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> <button data-a="trash" title="Restore from trash">Trash</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="'+(S.tree?'Filter open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
+  $('#sFiles').innerHTML=head('files','FILES · <span id="fcnt"></span>',(SRV&&SRV.w?'<button data-a="newfile">+ File</button> <button data-a="newdir">+ Folder</button> <button data-a="trash" title="Restore from trash">Trash</button> ':'')+(ROOT.app&&S.root?'<button data-a="rootbrowse" title="Browse the whole device"># Root</button> ':'')+(S.tree?'<button data-a="tclose">Collapse</button>':'<button data-a="cdroot">Root</button>'))+'<div'+fc('files')+'><div class="crumbs">'+crumbs+'</div><div class="fq"><input id="fq" placeholder="'+(S.tree?'Filter open folders':'Search this folder')+'" value="'+ea(lsQ)+'" autocapitalize="off" autocomplete="off"><button data-a="fqx" aria-label="Clear search">×</button></div><div class="srt"><select data-k="sort" aria-label="Sort by">'+sortOpts()+'</select></div><div class="fl" id="fl"></div></div>';
   renderList();
 }
 async function openOther(p){
@@ -2013,11 +2090,13 @@ async function edSave(quiet){
   quiet=quiet===true;
   if(!ed)return;
   const d=byId(ed.id),text=edText(),rel=srvRel(d),v=$('#edta').value;
+  const sys=rootPath(d);
   try{
-    if(rel){if(!SRV||!SRV.w)throw new Error('server is read-only');await post(rel,text,'put')}
+    if(sys){if(!(await rootSave(sys,text)))return}
+    else if(rel){if(!SRV||!SRV.w)throw new Error('server is read-only');await post(rel,text,'put')}
     d.text=text;d.size=text.length;d.time=Date.now();await safe(put('docs',d));
     if(ed){ed.orig=v;ed.dirty=v!==$('#edta').value;edUi();saveDraft()}refresh();
-    if(!quiet)toast(rel?'Saved':'Saved in this browser only. Use Save as to write a file.');
+    if(!quiet)toast(sys?'Saved. Previous version: '+sys.split('/').pop()+'.hv.bak':rel?'Saved':'Saved in this browser only. Use Save as to write a file.');
   }catch(e){toast('Save failed: '+e.message)}
 }
 async function edSaveAs(){
@@ -3464,6 +3543,10 @@ function proClick(k,a){
   else if(k==='zenoff')zen(false);
   else if(k==='newfile')newFile();
   else if(k==='newdir')newFolder();
+  else if(k==='rootbrowse')rootOpen();
+  else if(k==='rootclose')$('#rootfs').classList.remove('on');
+  else if(k==='rootcd')rootLs(a.dataset.p);
+  else if(k==='rootpick'){$('#rootfs').classList.remove('on');openUrl(rootUrl(a.dataset.p))}
   else if(k==='trash')trashList();
   else if(k==='fmenu')fileMenu(a.dataset.p);
   else if(k==='fmt'){const f=ed&&FMT[+a.dataset.i];if(f)f[2]()}

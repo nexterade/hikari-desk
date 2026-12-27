@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.21.0-c5ee34?style=flat-square" alt="version 1.21.0">
+  <img src="https://img.shields.io/badge/version-1.22.0-c5ee34?style=flat-square" alt="version 1.22.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -101,6 +101,14 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 | <img src="docs/papers.png" alt="Paper textures" width="500"> |
 
 </details>
+
+## Root access (Android app)
+
+For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your root manager, then turn on **Settings, File manager, Root access**. The **# Root** button browses the whole device and opens the real file.
+
+- Off by default, and only in the app: the Termux server never offers it.
+- Saving asks first and keeps the previous version as `name.hv.bak`. Owner and permissions stay.
+- No delete, rename, move or new file in root folders.
 
 ## Features
 

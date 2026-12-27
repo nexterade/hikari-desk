@@ -11,3 +11,7 @@ HIKARI ./DESK is a personal, local tool.
 ## Reporting a problem
 
 Open a GitHub issue without private data, or use GitHub's private vulnerability reporting if it is enabled on the repository.
+
+## Root access (Android app)
+
+Root requests are served only when the server has the app's private token, and only to the app's own page (not to pages opened from your files). The setting is off by default. Anything that could run script inside the app's page would gain the same access, so leave it off if you do not need it.

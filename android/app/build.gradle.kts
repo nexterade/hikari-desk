@@ -14,7 +14,7 @@ copy {
     into(webAssets.dir("web"))
 }
 copy {
-    from(repo) { include("serve.py") }
+    from(repo) { include("serve.py", "rootfs.py") }
     into(pySources)
 }
 

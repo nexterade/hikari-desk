@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.22.0] - 2026-12-27
+
+### Added
+- Android app: root access (off by default). Browse the whole device and edit files in place; saving asks first and keeps a .hv.bak copy.
+- Android app: the Home status card shows whether root is granted.
+
 ## [1.21.0] - 2026-12-26
 
 ### Changed
