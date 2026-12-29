@@ -8,6 +8,29 @@ const Menu = (() => {
   const main = q('.mmain'), about = q('.mabout'), box = q('.box');
   const still = () => !S.menuAnim || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let found = null, busy = false;
+  /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
+  const WHATSNEW = {
+    version: '1.30.0',
+    items: [
+      'New scrolling book reader: section index, text size, themes, fonts, full screen and bookmarks',
+      'Search inside the file you are viewing, also in the book reader (Ctrl+F)',
+      'New Home: morphing logo and headline, an endless card stream, live look previews and a wider desktop layout',
+      'Settings open as a half screen panel, so changes show right away',
+      'Optional auto correction from your own words (off by default)',
+      'Save lights up only when there are changes; the touchpad button has a label and lights up again',
+      'Paper backgrounds are now No paper, Paper, Sepia and Night',
+      'Fixed: a source code zip could open as a comic after restarting the app'
+    ]
+  };
+  const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
+  /* release notes come from GitHub as Markdown: keep the text, drop the marks, never treat it as HTML */
+  const plain = body => String(body || '').split('\n').map(l => l.replace(/^\s*(#{1,6}|[-*+])\s+/, '').replace(/\*\*|`/g, '').trim()).filter(Boolean).slice(0, 30);
+  function notes(tag, body) {
+    const lines = tag ? plain(body) : [];
+    q('.unotes').hidden = !lines.length;
+    q('.unotes h3').textContent = 'New in ' + tag;
+    list(q('.unotes ul'), lines);
+  }
 
   function sizes() { q('[data-mn=freset]').title = 'Reset text size (now ' + fs + 'px)'; }
   function page(name) {
@@ -45,6 +68,7 @@ const Menu = (() => {
     if (busy) return;
     busy = true; found = null;
     say('Checking…');
+    notes();
     try {
       const r = await fetch(API, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
       if (r.status === 404) return say('No published release yet.');
@@ -52,6 +76,7 @@ const Menu = (() => {
       const j = await r.json(), tag = String(j.tag_name || '');
       if (!/^v?\d+\.\d+\.\d+$/.test(tag)) return say('The latest release has no version number.');
       if (!newer(tag, VERSION)) return say('You are up to date (v' + VERSION + ').');
+      notes('v' + tag.replace(/^v/, ''), j.body);
       const apk = (j.assets || []).find(a => /\.apk$/i.test(a.name));
       const app = /HikariApp/.test(navigator.userAgent);
       found = { tag, apk: apk && apk.browser_download_url };
@@ -106,6 +131,14 @@ const Menu = (() => {
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && close()) e.stopImmediatePropagation(); }, true);
   q('.mver').textContent = 'v' + VERSION;
+  q('.wnew h3').textContent = 'What is new in v' + WHATSNEW.version;
+  list(q('.wnew ul'), WHATSNEW.items);
+  /* after an update, show the list once; a first install has no history and is left alone */
+  setTimeout(() => {
+    let seen = null;
+    try { seen = localStorage.getItem('hv-seen'); localStorage.setItem('hv-seen', VERSION); } catch (e) { return; }
+    if (seen !== VERSION && hist.length && !ed && !document.querySelector('#bk')) toast('Updated to v' + VERSION + ' · see What is new in About');
+  }, 1800);
   return { open, close, check, newer, get isOpen() { return el.classList.contains('on'); } };
 })();
 window.Menu = Menu;

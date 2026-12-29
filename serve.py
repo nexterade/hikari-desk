@@ -62,6 +62,8 @@ PREVIEW_LOCK = threading.Lock()
 
 MAX_MEMBER = 32 * 1024 * 1024       # largest file read out of a zip
 MAX_ENTRIES = 2000
+# a zip holding any of these is a project, never a comic, however many pictures it has
+SOURCE_FILE = r'(\.(html?|css|m?js|jsx|tsx?|php|py|java|kt|go|rs|sh|c|h|cpp|vue|svelte)|(^|/)package\.json)$'
 
 
 def preview_key(value):
@@ -98,7 +100,8 @@ def zip_info(full):
     return {'entries': [{'n': n, 's': s} for n, s in sorted(files)[:MAX_ENTRIES]], 'total': len(files),
             'index': pick(r'(^|/)index\.html?$', page_rank),
             'readme': pick(r'(^|/)readme(\.(md|markdown|txt))?$', lambda f: (depth(f[0]), f[0])),
-            'comic': bool(files) and pictures >= len(files) * 0.7}
+            'comic': bool(files) and pictures >= len(files) * 0.7
+                     and not any(re.search(SOURCE_FILE, n, re.I) for n, _ in files)}
 
 
 def preview_path(rel):

@@ -228,8 +228,11 @@ class ServerTest(unittest.TestCase):
             shown = re.search(r"const VERSION='([^']+)'", f.read()).group(1)
         with open(os.path.join(APP, 'CHANGELOG.md'), encoding='utf-8') as f:
             latest = re.search(r'^## \[([^\]]+)\]', f.read(), re.M).group(1)
+        with open(os.path.join(APP, 'menu.js'), encoding='utf-8') as f:
+            noted = re.search(r"const WHATSNEW = \{\s*version: '([^']+)'", f.read()).group(1)
         self.assertEqual(serve.VERSION, shown)
         self.assertEqual(serve.VERSION, latest)
+        self.assertEqual(serve.VERSION, noted)
 
 
 if __name__ == '__main__':

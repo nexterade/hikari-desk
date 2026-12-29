@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.29.0-c5ee34?style=flat-square" alt="version 1.29.0">
+  <img src="https://img.shields.io/badge/version-1.30.0-c5ee34?style=flat-square" alt="version 1.30.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -103,15 +103,6 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 
 </details>
 
-<details>
-<summary>Paper textures</summary>
-
-| Paper textures |
-|:---:|
-| <img src="docs/papers.png" alt="Paper textures" width="500"> |
-
-</details>
-
 ## Root access (Android app)
 
 For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your root manager, then turn on **Settings, File manager, Root access**. The **# Root** button browses the whole device and opens the real file.
@@ -126,7 +117,8 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 
 - Markdown with Mermaid, CSV/TSV, JSON, HTML, YAML, XML, text, code and images.
 - PDF, Office, EPUB and comics, see [Supported formats](#supported-formats).
-- Book mode: turn pages with a flip, slide or fade.
+- Book mode: a scrolling reader with a section index, text size, themes, fonts, full screen and bookmarks, or pages that flip, slide or fade.
+- Search inside the file you are viewing (Ctrl+F).
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
 - [Web preview](#web-preview) for HTML, PHP pages (HTML part only) and JavaScript.
@@ -139,10 +131,10 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 ### Personalize
 
 - Night, light or auto mode, accent themes and a custom color.
-- Paper textures: cream, parchment, kraft, washi, linen, notebook and more.
+- Paper backgrounds: paper, sepia and night (black paper).
 - Pick the app font and the editor font, or add your own font file.
 - Background effects in the theme color: floating shapes (default), aurora, particles, circuit lines, waves, snow, rain, matrix, fog and stars. Show them everywhere, on Home only, or not at all.
-- An animated Home header with parallax, a 3D carousel of recent files, and one-tap looks (effect and accent pairs).
+- An animated Home with a morphing logo and headline, an endless stream of recent files, and one-tap looks with live previews.
 - Settings grouped by category.
 - Popups and button effects that can be switched off.
 

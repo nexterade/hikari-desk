@@ -89,3 +89,11 @@ The idea follows "Mobile navigation animation" by Karlo Videk (MIT, https://code
 
 ## Arimo
 Downloaded on first use from Fontsource (SIL Open Font License 1.1). Not included in this package.
+
+## Ideas used in 1.30
+These were written again in plain JavaScript and CSS; no code or assets are copied. All are MIT licensed.
+
+- Reading view: "Paper & Ink Aesthetic Reader" by Toc, https://codepen.io/editor/ol-ivier/pen/01a23c8d-4a46-7a5a-9a1c-021900baa715
+- Morphing mark: "Geometrical birds slideshow" by Mikael Ainalem, https://codepen.io/ainalem/pen/rGvaaO
+- Morphing headline: "Three image transition" by Sandy Galabada (fork of work by zadvorsky), https://codepen.io/iamsandy/pen/GGKKLG
+- Card stream: "Carousel with drag and wheel" by Fabio Ottaviani, https://codepen.io/supah/pen/xxJMbbg

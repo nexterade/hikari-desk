@@ -2,6 +2,28 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.30.0] - 2026-12-30
+
+### Added
+- A scrolling book reader with a section index, text size, Auto/Paper/Sepia/Night themes, fonts, full screen, bookmarks and a remembered position. The page-turning mode stays as "Pages".
+- Search inside the view (rendered documents, code and the book reader), with Ctrl+F.
+- Auto correction of one-letter typos from the words in your open files, off by default, Markdown and plain text only.
+- What is new in the About page, and release notes when an update is found.
+- A Cursor preview setting.
+
+### Changed
+- Home: a logo that morphs between the two marks, a headline that shatters and reassembles, an endless drifting card stream with image and text previews, animated look previews, a header without a frame and a wider layout on large screens.
+- Settings open as a half screen sheet on phones and a side panel on wide screens.
+- Paper backgrounds are limited to No paper, Paper, Sepia and Night; removed papers map to the closest one.
+- "Tick while the cursor moves" is on by default.
+- Save is highlighted only when the file has changes. The "Back to editor" button was removed (it remains in zen mode, where the toolbar is hidden).
+- The touchpad button has a text label and lights up while the pad is open.
+- The cursor preview stays in one place in the editor instead of following the finger over the suggestions.
+- The selected suggestion is marked with an outline instead of a solid fill.
+
+### Fixed
+- A source code zip could open as a comic, for example when it was restored at startup.
+
 ## [1.29.0] - 2026-12-29
 
 ### Fixed

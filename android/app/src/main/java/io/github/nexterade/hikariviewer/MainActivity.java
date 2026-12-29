@@ -23,6 +23,7 @@ import android.os.Vibrator;
 import android.provider.OpenableColumns;
 import android.system.Os;
 import android.provider.Settings;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -232,6 +233,15 @@ public class MainActivity extends Activity {
 
     /** A short buzz for the page. It is all the page can do with it, and never for long. */
     private class Haptics {
+        /** Book mode full screen: hide the status and navigation bars, or bring them back. */
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void immersive(boolean on) {
+            runOnUiThread(() -> getWindow().getDecorView().setSystemUiVisibility(on
+                    ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    : View.SYSTEM_UI_FLAG_VISIBLE));
+        }
+
         @JavascriptInterface
         @SuppressWarnings("deprecation")
         public void pulse(int ms) {
