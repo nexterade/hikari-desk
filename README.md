@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.26.0-c5ee34?style=flat-square" alt="version 1.26.0">
+  <img src="https://img.shields.io/badge/version-1.27.0-c5ee34?style=flat-square" alt="version 1.27.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -202,6 +202,12 @@ A pad for moving the cursor without covering the text with your finger. It is do
 | Pinch or spread | Text size |
 
 Separate X and Y speed, presets, size, look, gestures, position and vibration strength are under Settings, Touchpad & keys.
+
+## Text expander, color schemes and background play
+
+- Type `;d`, `;t` or `;dt` and press Space, Enter or Tab to insert the date (`📆 MM/DD/YYYY`), the time (`⏰ HH:MM`) or both. Markdown and HTML files get italics. Turn it off in Settings → Editor.
+- Color schemes for the editor and code blocks: Default (GitHub), Hikari Night Bloom (dark and light), Tokyo (Night and Light), IntelliJ (Light, Night, High Contrast), VS Code (Light and Dark) and Nord.
+- Music keeps playing while the app is in the background. Turn this off in Settings → Music. A browser or Android may still stop a background app to save battery.
 
 ## Split view, brightness and music
 

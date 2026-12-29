@@ -2,6 +2,23 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.27.0] - 2026-12-29
+
+### Added
+- Text expander: `;d`, `;t`, `;dt`, plus "Insert: Date / Time" in the command palette.
+- Color schemes: Hikari Night Bloom (dark and light), Tokyo Night and Light, IntelliJ Light, Night and High Contrast, VS Code Light and Dark.
+- Background play setting for the music player.
+- Audio MIME types on the local server (`.opus`, `.aac`, `.ogg` and others).
+
+### Changed
+- Supported formats on the dashboard are grouped by category and include audio.
+- The preview button reads "Close preview" while a preview is open.
+- The MD key sits at the end of the key row, after F2.
+- The sidebar status card is flat, without the rounded border.
+
+### Removed
+- Monokai, Dracula and Solarized light. Saved choices move to the Hikari schemes.
+
 ## [1.26.0] - 2026-12-29
 
 ### Added

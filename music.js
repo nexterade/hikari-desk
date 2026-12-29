@@ -2,6 +2,9 @@
 'use strict';
 const Music = (() => {
   const RX = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i;
+  /* some pickers give no type for these, and a typed blob plays more reliably */
+  const TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', weba: 'audio/webm' };
+  const typed = t => { const k = TYPES[t.name.split('.').pop().toLowerCase()]; return k && !(t.blob.type || '').startsWith('audio/') ? t.blob.slice(0, t.blob.size, k) : t.blob; };
   const css = document.createElement('style');
   css.textContent = `
 #mp{display:none;position:fixed;inset:0;z-index:45;background:#0008;align-items:flex-end;justify-content:center}
@@ -37,7 +40,7 @@ const Music = (() => {
   <div class="r"><small class="at">0:00</small><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><small class="len">0:00</small></div>
   <div class="r ctl"><button data-m="shuffle" aria-pressed="false">🔀 Shuffle</button><button data-m="prev" aria-label="Previous">⏮</button><button data-m="play" aria-label="Play or pause">▶</button><button data-m="next" aria-label="Next">⏭</button><button data-m="repeat">🔁 Off</button></div>
   <div class="r"><small>Volume</small><input class="vol" type="range" min="0" max="100" aria-label="Volume"></div>
-  <input type="file" accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.flac" multiple hidden>
+  <input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.weba" multiple hidden>
 </div></div>`);
   const mini = el('<div id="mpm"><button class="t" data-m="open"></button><button data-m="prev" aria-label="Previous">⏮</button><button data-m="play" aria-label="Play or pause">▶</button><button data-m="next" aria-label="Next">⏭</button><button data-m="stop" aria-label="Stop">×</button></div>');
   document.body.append(panel);
@@ -114,7 +117,7 @@ const Music = (() => {
     if (!t) return;
     cur = t;
     if (url) URL.revokeObjectURL(url);
-    url = t.blob ? URL.createObjectURL(t.blob) : '';
+    url = t.blob ? URL.createObjectURL(typed(t)) : '';
     audio.src = url || fileUrl(t.path);
     draw();
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.name.replace(RX, ''), artist: 'HIKARI ./DESK' });
@@ -156,6 +159,12 @@ const Music = (() => {
   q('.seek').addEventListener('change', e => { seeking = false; if (audio.duration && isFinite(audio.duration)) audio.currentTime = e.target.value / 1000 * audio.duration; });
   q('.vol').value = pref.vol; audio.volume = pref.vol / 100;
   q('.vol').addEventListener('input', e => { pref.vol = +e.target.value; audio.volume = pref.vol / 100; keep(); });
+  /* Background play off: pause when the app is hidden, carry on when it comes back */
+  let held = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (!S.bgplay && !audio.paused) { held = true; audio.pause(); } }
+    else if (held) { held = false; if (cur) audio.play().catch(() => {}); }
+  });
   if ('mediaSession' in navigator) {
     for (const [name, fn] of [['play', () => audio.play()], ['pause', () => audio.pause()], ['previoustrack', () => step(-1)], ['nexttrack', () => step(1)]]) {
       try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {}
