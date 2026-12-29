@@ -109,10 +109,27 @@ const Music = (() => {
     q('[data-m=shuffle]').setAttribute('aria-pressed', pref.shuffle);
     q('[data-m=repeat]').textContent = { off: '🔁 Off', all: '🔁 All', one: '🔂 One' }[pref.repeat];
     q('[data-m=repeat]').setAttribute('aria-pressed', pref.repeat !== 'off');
+    tell();
     const was = mini.classList.contains('on');
     mini.classList.toggle('on', !!cur);
     if (was !== !!cur) { setHH(); if (ed) edSize(); }
   }
+
+  /* The Android app holds a notification and keeps itself awake while this says so. */
+  function tell() {
+    if (!window.hvMedia) return;
+    if (cur && S.bgplay) window.hvMedia.update(cur.name.replace(RX, ''), !audio.paused);
+    else window.hvMedia.stop();
+  }
+  window.hvMediaKey = k => {
+    if (k === 'stop') return stop();
+    if (!cur) return;
+    if (k === 'play') audio.play().catch(() => {});
+    else if (k === 'pause') audio.pause();
+    else if (k === 'next') step(1);
+    else if (k === 'prev') step(-1);
+  };
+  document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.k === 'bgplay') setTimeout(tell, 0); });
 
   async function play(t) {
     if (!t) return;

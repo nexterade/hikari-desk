@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.29.0] - 2026-12-29
+
+### Fixed
+- Android app: music stopped a few seconds after leaving the app or turning the screen off. It now runs a media playback service with a notification and controls.
+
+### Changed
+- Settings open as a full page, with a page per category.
+- The touchpad button moved to the bottom toolbar, in place of the gear.
+
 ## [1.28.0] - 2026-12-29
 
 ### Added

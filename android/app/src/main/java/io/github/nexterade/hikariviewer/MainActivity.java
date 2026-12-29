@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
     private static final int PICK_FILES = 1;
     private static final int ASK_STORAGE = 2;
 
-    private WebView web;
+    private PlayerWebView web;
     private ValueCallback<Uri[]> picking;
     private boolean started;
     private boolean asking;
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        web = new WebView(this);
+        web = new PlayerWebView(this);
         web.setBackgroundColor(0xFF0D0F14);
         setContentView(web);
         setUpWebView();
@@ -179,11 +179,14 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(false);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);   // the notification's Play button
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setUserAgentString(s.getUserAgentString() + " HikariApp/1");
 
         web.addJavascriptInterface(new Haptics(), "hvHaptics");
+        web.addJavascriptInterface(web.new Bridge(), "hvMedia");
         web.addJavascriptInterface(new Updater(this, web), "hvUpdate");
 
         web.setWebViewClient(new WebViewClient() {
@@ -455,6 +458,13 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         if (request == ASK_STORAGE && !hasStorage()) finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        MediaService.keys = null;
+        MediaService.hide();
+        super.onDestroy();
     }
 
     /** Back closes menus and panels first, then leaves the app without losing the page. */

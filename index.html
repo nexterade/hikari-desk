@@ -739,6 +739,21 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .mabout h2{font-size:18px;margin:12px 0 6px}.mabout h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
 .mabout p,.mabout li,.mabout dl{font-size:13.5px;line-height:1.5}.mabout ul{padding-left:18px;margin:0}.mabout dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}.mabout dt{color:var(--mut)}.mabout dd{margin:0;overflow-wrap:anywhere}
 .mvbtn{display:block;width:100%;text-align:left;padding:10px 14px}.mvbtn small{display:block;color:var(--mut)}
+
+/* settings: a page with one sub-page per category */
+#st{background:var(--bg);padding:0;align-items:stretch}
+#st .box{width:100%;max-width:none;max-height:none;height:100%;border:0;border-radius:0;background:var(--bg);padding:0 max(16px,calc((100% - 560px)/2)) calc(24px + env(safe-area-inset-bottom,0px))}
+#st.on .box{animation:stin .22s ease}
+@keyframes stin{from{transform:translateX(24px);opacity:0}}
+.sthead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--bd);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;margin-bottom:6px}
+.sthead button{width:42px;height:42px;font-size:20px;padding:0}.sthead h2{margin:0;font-size:18px;text-transform:capitalize}
+#st .cat>summary{padding:17px 4px;font-size:13px}
+#st .cat>summary::before{order:2;margin-left:auto;margin-right:4px}
+#st .cat[open]>summary::before{transform:rotate(45deg);border-color:var(--mut)}
+#st .cat[open]>summary{color:inherit}
+#st.sub .cat:not(.cur),#st.sub .cat.cur>summary{display:none}
+#st.sub .cat{border:0}#st.sub .sgb{border:0;margin:0;padding:6px 0 0}
+@media (prefers-reduced-motion:reduce){#st.on .box{animation:none}}
 </style>
 </head>
 <body>
@@ -830,13 +845,13 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="edsug"><div class="hd"><button data-a="symt" title="Words / symbols">#&amp;</button><span class="grip">⠿ drag</span></div><div class="ls"></div></div>
 <div id="fmtbar" role="toolbar" aria-label="Markdown tools"><div class="ls"></div></div>
 <div id="ctrlrow"><button type="button" data-ck="a">All <b>A</b></button><button type="button" data-ck="c">Copy <b>C</b></button><button type="button" data-ck="x">Cut <b>X</b></button><button type="button" data-ck="v">Paste <b>V</b></button><button type="button" data-ck="z">Undo <b>Z</b></button><button type="button" data-ck="y">Redo <b>Y</b></button><button type="button" data-ck="s">Save <b>S</b></button><button type="button" data-ck="f">Find <b>F</b></button><button type="button" data-ck="d">Duplicate <b>D</b></button><button type="button" data-ck="g">Go to line <b>G</b></button><button type="button" data-ck="/">Comment <b>/</b></button></div>
-<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad: floating, docked, closed">🖱</button><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button><button type="button" data-ed="md" aria-pressed="true" title="Markdown / format tools">MD</button></div>
-<div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings" aria-label="Settings">⚙</button></div>
+<div id="modbar"><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button><button type="button" data-ed="md" aria-pressed="true" title="Markdown / format tools">MD</button></div>
+<div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button type="button" data-ed="pad" aria-pressed="false" aria-label="Touchpad" title="Touchpad: floating, docked, closed">🖱</button></div>
 </div>
 </div>
 </div>
 <div id="st"><div class="box">
-<div class="sh" style="margin:0 0 4px"><span>SETTINGS</span><button data-a="stclose">Done</button></div>
+<div class="sthead"><button type="button" data-a="stback" aria-label="Back">←</button><h2 id="sttitle">Settings</h2></div>
 <details class="cat"><summary>THEME</summary><div class="sgb">
 <label class="o" style="display:block">Mode<select id="mode"><option value="dark">Night</option><option value="light">Light</option><option value="auto">Auto (follow system)</option></select></label>
 <div class="themes" id="themes" role="radiogroup" aria-label="Accent theme"></div>
@@ -1462,7 +1477,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.28.0';
+const VERSION='1.29.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -3089,9 +3104,10 @@ document.addEventListener('click',e=>{
   else if(k==='ereload')edReload();
   else if(k==='ecancel')edCancel();
   else if(k==='wrap'){S.wrap=!S.wrap;saveS();applyS();syncSet()}
-  else if(k==='settings'){syncSet();themeList();paperList();$('#st').classList.add('on')}
+  else if(k==='settings'){syncSet();themeList();paperList();stPage(null);$('#st').classList.add('on')}
+  else if(k==='stback')stBack();
   else if(k==='accent')setAccent(a.dataset.v)
-  else if(k==='morelook'){syncSet();themeList();paperList();$('#st').classList.add('on');document.querySelectorAll('#st details.cat').forEach((d,i)=>d.open=i<2)}
+  else if(k==='morelook'){syncSet();themeList();paperList();$('#st').classList.add('on');stPage(document.querySelector('#st details.cat'))}
   else if(k==='look')setLook(+a.dataset.v)
   else if(k==='paper')setPaper(a.dataset.v)
   else if(k==='delfont')delFont(a.dataset.v)
@@ -3682,6 +3698,15 @@ async function jExpandAll(){
 }
 /* ===== back button: home first, twice to leave ===== */
 let lastBack=0;
+/* settings: the list of categories, or one of them */
+function stPage(cat){
+  document.querySelectorAll('#st details.cat').forEach(d=>{d.open=d===cat;d.classList.toggle('cur',d===cat)});
+  $('#st').classList.toggle('sub',!!cat);
+  $('#sttitle').textContent=cat?cat.querySelector('summary').textContent.toLowerCase():'Settings';
+  $('#st .box').scrollTop=0;
+}
+function stBack(){if($('#st').classList.contains('sub'))stPage(null);else $('#st').classList.remove('on')}
+$('#st').addEventListener('click',e=>{const h=e.target.closest('details.cat>summary');if(h){e.preventDefault();stPage(h.parentNode)}});
 function backNav(){
   if(jobStop(true))return true;
   const on=id=>$(id).classList.contains('on');
@@ -3693,7 +3718,7 @@ function backNav(){
   if(on('#tmenu')){closeTabMenu();return true}
   if(on('#lb')){zoomClose();return true}
   if(on('#pal')){closePal();return true}
-  if(on('#st')){$('#st').classList.remove('on');return true}
+  if(on('#st')){stBack();return true}
   if(document.body.classList.contains('booked'))return false;
   if(document.body.classList.contains('zen')){zen(false);return true}
   if(ed&&$('#edw').classList.contains('pv')){panelClose();return true}
@@ -4427,7 +4452,7 @@ window.hvKeyboard=()=>{
     pad.style.display=on&&!min?'flex':'none';
     fab.style.display=on&&min?'block':'none';
     pad.dataset.look=S.padAlpha;
-    bar.querySelector('[data-ed="pad"]').setAttribute('aria-pressed',isPad()&&!!S.padOn&&(docked()||!S.padMin));
+    document.querySelector('[data-ed="pad"]').setAttribute('aria-pressed',isPad()&&!!S.padOn&&(docked()||!S.padMin));
     if(!on){menu.classList.remove('on');tipHide()}else place();
     floatPlace();
   }
@@ -4550,7 +4575,7 @@ window.hvKeyboard=()=>{
     if(!ed||!k||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||!(MOD.shift||MOD.ctrl||MOD.alt))return;
     e.preventDefault();e.stopImmediatePropagation();arrow(k[0],k[1]);
   },true);
-  const padKey=bar.querySelector('[data-ed="pad"]');
+  const padKey=document.querySelector('[data-ed="pad"]');
   padKey.addEventListener('mousedown',e=>e.preventDefault());   /* the keyboard stays as it is */
   padKey.addEventListener('click',()=>{
     const on=isPad()&&S.padOn;
