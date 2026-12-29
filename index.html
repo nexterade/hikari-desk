@@ -234,6 +234,14 @@ body.editing.kb #top{display:none}
 #edsug.float{position:absolute;width:min(250px,80%);flex-direction:column;align-items:stretch;border:1px solid var(--bd);border-radius:12px;box-shadow:0 8px 28px #0004;z-index:6;background:var(--card)}
 #edsug.float .grip{display:block}
 #edsug.float .ls{flex-wrap:wrap;align-content:flex-start;overflow-y:auto;max-height:104px;min-height:104px}
+/* format bar */
+#fmtbar{display:none;flex:none;border-top:1px solid var(--bd);background:var(--code)}
+#fmtbar.on{display:block}
+#fmtbar .ls{display:flex;gap:6px;overflow-x:auto;padding:5px 8px;scrollbar-width:none;overscroll-behavior:contain}
+#fmtbar button{flex:none;min-width:38px;min-height:32px;padding:3px 10px;font:13px var(--mono);background:var(--card);white-space:nowrap}
+body.kb #fmtbar .ls{padding:3px 8px}
+/* a tab being dragged */
+#tabs .tab.drag{outline:2px solid var(--ac);outline-offset:-2px;opacity:.85;cursor:grabbing}
 /* settings */
 #st{display:none;position:fixed;inset:0;z-index:40;background:#0008;align-items:center;justify-content:center;padding:12px}
 #st.on{display:flex}
@@ -323,7 +331,7 @@ body[data-cs=solar] :is(#edbox,:is(#out,.bk-flow) pre:not(.mermaid),:is(#out,.bk
 .pi kbd{font:10.5px var(--mono);color:var(--mut);white-space:nowrap}
 #pv{display:none;flex:1;min-height:0;flex-direction:column}
 #pv.on{display:flex}
-#edw.pv :is(#edbox,#edsug,#edbar2,#modbar,#ctrlrow,#find){display:none}
+#edw.pv :is(#edbox,#edsug,#fmtbar,#edbar2,#modbar,#ctrlrow,#find){display:none}
 .pvh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut)}
 #pvb{flex:1;overflow:auto;padding:12px 16px}
 #pvb iframe{width:100%;height:100%;border:0;background:#fff}
@@ -332,7 +340,7 @@ body[data-cs=solar] :is(#edbox,:is(#out,.bk-flow) pre:not(.mermaid),:is(#out,.bk
 .diff .add{background:#22c55e26}.diff .del{background:#ef444426}.diff .gap{color:var(--mut);text-align:center}
 ::highlight(hv-br){background:#3b82f655}
 #zx{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:20;opacity:.6;font-size:11px;padding:4px 8px}
-body.zen :is(#top,#edbar,#edbar2,#edsug .hd){display:none}
+body.zen :is(#top,#edbar,#edbar2,#fmtbar,#edsug .hd){display:none}
 body.zen #zx{display:block}
 body.zen #edsug.off{display:none}
 body.zen main{padding-top:40px}
@@ -721,7 +729,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="btn" for="f">Open file</label>
 <label class="btn" for="fd">Open folder</label>
 <button data-a="paste">Paste text</button>
-<button data-a="urlopen" aria-expanded="false">Open URL</button>
+<button data-a="urlopen" aria-expanded="false">Open URL</button><button data-a="music">♫ Music</button>
 </div>
 <input id="f" type="file" multiple hidden>
 <input id="fd" type="file" webkitdirectory multiple hidden>
@@ -755,8 +763,9 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="edbox"><div id="edcanvas"><pre id="edgut"></pre><div id="edwrap"><pre id="edhl" aria-hidden="true"><div id="edhlc"></div></pre><textarea id="edta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Editor"></textarea></div></div></div>
 <div id="pv"><div class="pvh"><span id="pvt"></span><button data-a="pvclose">✎ Back to editor</button></div><div id="pvb"></div></div>
 <div id="edsug"><div class="hd"><button data-a="symt" title="Words / symbols">#&amp;</button><span class="grip">⠿ drag</span></div><div class="ls"></div></div>
+<div id="fmtbar" role="toolbar" aria-label="Markdown tools"><div class="ls"></div></div>
 <div id="ctrlrow"><button type="button" data-ck="a">All <b>A</b></button><button type="button" data-ck="c">Copy <b>C</b></button><button type="button" data-ck="x">Cut <b>X</b></button><button type="button" data-ck="v">Paste <b>V</b></button><button type="button" data-ck="z">Undo <b>Z</b></button><button type="button" data-ck="y">Redo <b>Y</b></button><button type="button" data-ck="s">Save <b>S</b></button><button type="button" data-ck="f">Find <b>F</b></button><button type="button" data-ck="d">Duplicate <b>D</b></button><button type="button" data-ck="g">Go to line <b>G</b></button><button type="button" data-ck="/">Comment <b>/</b></button></div>
-<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad: floating, docked, closed">🖱</button><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button></div>
+<div id="modbar"><button type="button" data-ed="pad" aria-pressed="false" title="Touchpad: floating, docked, closed">🖱</button><button type="button" data-ed="md" aria-pressed="true" title="Markdown / format tools">MD</button><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button></div>
 <div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button data-a="settings" aria-label="Settings">⚙</button></div>
 </div>
 </div>
@@ -815,6 +824,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <button type="button" id="padreset">Reset touchpad position</button>
 <label class="o rg"><span>Vibration strength <output></output></span><input type="range" data-rg="vib" min="0" max="60" step="2" data-unit=" ms"><small>Buttons and touchpad. 0 turns it off.</small></label>
 <label class="o"><input type="checkbox" data-k="vibMove"><span>Tick while the cursor moves<small>A very short pulse for every step on the touchpad.</small></span></label>
+<label class="o"><input type="checkbox" data-k="mdbar"><span>Format bar<small>Markdown and code tools below the touchpad, when the suggestion box is not floating.</small></span></label>
 <label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
 </div></details>
 <details class="cat"><summary>LAYOUT</summary><div class="sgb">
@@ -879,14 +889,15 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:7,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'float',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
+const DEF={v:8,mdbar:true,bright:0,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'dock',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
   if(!(o.v>=3)){if(S.fxstyle==='particles')S.fxstyle='aurora'}
   if(!(o.v>=4)){if(S.accent==='ocean')S.accent='neon'}
   if(!(o.v>=5)){if(S.fxstyle==='aurora')S.fxstyle='shapes'}
   if(!(o.v>=6)){S.padSens='slow';S.padSX=70;S.padSY=50;S.padSize='l';S.padX=S.padY=null}
-  if(!(o.v>=7)){S.accent='hikari';S.fxstyle='shapes';S.v=7}}}catch(e){}
+  if(!(o.v>=7)){S.accent='hikari';S.fxstyle='shapes';S.v=7}
+  if(!(o.v>=8)){if(S.pad==='float')S.pad='dock';S.v=8}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',monokai:'Monokai',dracula:'Dracula',nord:'Nord',solar:'Solarized light'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
@@ -1307,6 +1318,7 @@ async function commit(ds,a){
   await show(first);
 }
 async function addFiles(files){
+  if(window.Music){const au=files.filter(f=>Music.isAudio(f.name));if(au.length){await Music.add(au,true);files=files.filter(f=>!au.includes(f));if(!files.length)return}}
   const a=Object.create(null),ds=[],imgs=[],unk=[];
   const hasHtml=files.some(f=>EXT[ext(f.name)]==='html');
   const big=files.filter(f=>{const k=kind(f.name);return k&&tooBig(k.type,f.size)});
@@ -1367,10 +1379,10 @@ function refresh(){
   $('#sOpen').innerHTML=docs.length?head('open','OPEN FILES')+'<div'+fc('open')+'>'+docs.map(d=>row(d,'','close')).join('')+'</div>':'';
   $('#sHist').innerHTML=head('hist','HISTORY','<button data-a="clear">Clear</button>')+'<div'+fc('hist')+'>'+(hist.length?hist.map(d=>row(d,ago(d.time)+' · '+kb(d.size),'del')).join(''):'<div class="none">No files yet</div>')+'</div>';
   if(!active)renderHome();
-  setHH();saveState();
+  setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.25.0';
+const VERSION='1.26.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1554,7 +1566,7 @@ function tabMenu(id,el){
   const i=open.indexOf(id);if(i<0)return;
   const others=open.filter(x=>x!==id),acts=[['Close',()=>closeTab(id),true],['Close Others',()=>closeMany(others,id),others.length],
     ['Close to the Left',()=>closeMany(open.slice(0,i),id),i],['Close to the Right',()=>closeMany(open.slice(i+1),id),open.length-1-i],
-    ['Close All',()=>closeMany([...open]),true],['Copy path',()=>{const d=byId(id);if(d)copyText(pathOf(d)).then(ok=>toast(ok?'Path copied':'Copy failed'))},true]];
+    ['Close All',()=>closeMany([...open]),true],...splitActs(id),['Copy path',()=>{const d=byId(id);if(d)copyText(pathOf(d)).then(ok=>toast(ok?'Path copied':'Copy failed'))},true]];
   const m=$('#tmenu');
   m.replaceChildren(...acts.map(([label,run,on])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('role','menuitem');b.disabled=!on;b.onclick=e=>{e.stopPropagation();closeTabMenu();run()};return b}));
   m.classList.add('on');
@@ -1563,16 +1575,36 @@ function tabMenu(id,el){
 }
 const closeTabMenu=()=>$('#tmenu').classList.remove('on');
 {
-  const T=$('#tabs'),tabOf=e=>e.target.closest('.tab');let timer=0,held=0,at=null;
+  const T=$('#tabs'),tabOf=e=>e.target.closest('.tab');let timer=0,held=0,g=null;
   const stop=()=>{clearTimeout(timer);timer=0};
-  T.addEventListener('contextmenu',e=>{const t=tabOf(e);if(!t)return;e.preventDefault();stop();tabMenu(t.dataset.id,t);if(at)held=Date.now()});
-  T.addEventListener('pointerdown',e=>{const t=tabOf(e);at=null;if(!t||e.pointerType==='mouse'||e.target.closest('b'))return;
-    at=[e.clientX,e.clientY];held=0;timer=setTimeout(()=>{timer=0;held=Date.now();tabMenu(t.dataset.id,t)},550)});
-  T.addEventListener('pointermove',e=>{if(timer&&at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)stop()});
-  ['pointerup','pointercancel','scroll'].forEach(n=>T.addEventListener(n,stop));
+  const drop=()=>{
+    stop();if(!g)return;
+    const {t,armed,moved,mouse}=g;g=null;t.classList.remove('drag');
+    if(moved){held=Date.now();open=[...T.querySelectorAll('.tab')].map(e=>e.dataset.id);refresh()}
+    else if(armed&&!mouse){held=Date.now();tabMenu(t.dataset.id,t)}
+  };
+  T.addEventListener('contextmenu',e=>{const t=tabOf(e);if(!t)return;e.preventDefault();if(!g||g.mouse){g=null;stop();tabMenu(t.dataset.id,t)}});
+  T.addEventListener('pointerdown',e=>{
+    const t=tabOf(e);g=null;stop();if(!t||e.button>0||e.target.closest('b'))return;
+    held=0;g={t,x:e.clientX,y:e.clientY,id:e.pointerId,mouse:e.pointerType==='mouse',armed:false,moved:false};
+    if(!g.mouse)timer=setTimeout(()=>{if(!g)return;g.armed=true;g.t.classList.add('drag');closeTabMenu();buzz(.6)},400);
+  });
+  T.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const far=Math.hypot(e.clientX-g.x,e.clientY-g.y)>8;
+    if(!g.armed){if(!far)return;if(g.mouse&&e.buttons){g.armed=true;g.t.classList.add('drag')}else{stop();g=null;return}}
+    if(!g.moved){if(!far)return;g.moved=true;closeTabMenu();try{T.setPointerCapture(g.id)}catch(x){}}
+    const r=T.getBoundingClientRect();
+    if(e.clientX>r.right-36)T.scrollLeft+=12;else if(e.clientX<r.left+36)T.scrollLeft-=12;
+    const next=[...T.querySelectorAll('.tab')].filter(o=>o!==g.t).find(o=>{const b=o.getBoundingClientRect();return e.clientX<b.left+b.width/2});
+    if(next){if(g.t.nextElementSibling!==next)T.insertBefore(g.t,next)}else if(T.lastElementChild!==g.t)T.appendChild(g.t);
+  });
+  T.addEventListener('touchmove',e=>{if(g&&g.armed&&e.cancelable)e.preventDefault()},{passive:false});
+  T.addEventListener('pointerup',drop);
+  T.addEventListener('pointercancel',()=>{if(g&&!g.moved){stop();g.t.classList.remove('drag');g=null}else drop()});
   T.addEventListener('click',e=>{   // runs before the general click handler
     const t=tabOf(e);if(!t||e.target.closest('b'))return;
-    if(held&&Date.now()-held<1500){held=0;e.stopPropagation();return}
+    if(held&&Date.now()-held<700){held=0;e.stopPropagation();return}
     if(t.dataset.id===active){e.stopPropagation();$('#tmenu').classList.contains('on')?closeTabMenu():tabMenu(active,t)}
   });
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tmenu,#tabs'))closeTabMenu()});
@@ -2137,7 +2169,7 @@ function markOpen(){
 const rowMenu=x=>SRV&&SRV.w?'<b data-a="fmenu" data-p="'+ea(x.p)+'" aria-label="File actions">⋮</b>':'';
 const whenM=x=>x.m?ago(x.m*1000):'';
 function fileRow(x,q,pre){
-  const ok=supported(x.n);
+  const ok=supported(x.n)||(!!window.Music&&Music.isAudio(x.n));
   return item({x:rowMenu(x),a:ok?'of':'ofx',attr:'data-p="'+ea(x.p)+'"',cls:' fi'+(ok?'':' no'),icon:(pre||'')+fileIc(x.n),name:mark(x.n,q),meta:whenM(x)+' · '+kb(x.s)+(ok?'':' · unsupported')});
 }
 const arrow=(p,open)=>'<i class="tar'+(open?' op':'')+'" data-a="tarr" data-p="'+ea(p)+'" aria-label="'+(open?'Close':'Open')+' folder"></i>';
@@ -2182,6 +2214,7 @@ function renderLs(){
   renderList();
 }
 async function openOther(p){
+  if(window.Music&&Music.isAudio(p))return Music.playPath(p);
   const name=p.split('/').pop();
   if(/\.(zip|rar|7z|gz|tar|apk|exe|bin|iso|mp3|mp4|mkv|avi|mov|wav|ogg|m4a|pdf|docx?|xlsx?|pptx?|db|so|jar|class|ttf|otf|woff2?|heic)$/i.test(name))return toast('This file type is not supported');
   const it=findItem(p);
@@ -2231,7 +2264,7 @@ function edSize(){
   const typing=/^(edta|fnd|rpl)$/.test((document.activeElement||{}).id||'');
   document.body.classList.toggle('kb',typing&&innerWidth<900&&h<screen.height*.62);
   setHH();
-  $('#edw').style.setProperty('--eh',Math.max(160,h-(parseInt(cs.getPropertyValue('--hh'))||0)-(parseInt(cs.paddingBottom)||0))+'px');
+  $('#edw').style.setProperty('--eh',Math.max(160,h-(parseInt(cs.getPropertyValue('--hh'))||0)-(parseInt(cs.paddingBottom)||0)-(window.hvSplitRoom?hvSplitRoom():0))+'px');
   syncScroll();floatPlace();revealCaret();padSync();
 }
 function applyFs(){
@@ -2680,13 +2713,23 @@ function candidates(){
 function sugMode(){
   const b=$('#edsug');b.classList.toggle('float',S.sug==='float');b.classList.toggle('off',S.sug==='off');
   $('#sgm').textContent=S.sug==='float'?'⤓ Dock':'⧉ Float';
+  b.classList.remove('fmt');b.querySelector('.ls').innerHTML='';
   if(S.sug!=='float'){b.style.left=b.style.top=''}else floatPlace();
 }
 function floatPlace(x,y){
   const b=$('#edsug');if(!ed||!b.classList.contains('float'))return;
   const W=$('#edw').clientWidth,H=$('#edw').clientHeight;
-  x=x??S.fx??W-b.offsetWidth-10;y=y??S.fy??H-b.offsetHeight-10;
-  b.style.left=Math.max(0,Math.min(x,W-b.offsetWidth))+'px';b.style.top=Math.max(0,Math.min(y,H-b.offsetHeight))+'px';
+  const auto=x===undefined,box=$('#edbox'),top=box.offsetTop,low=Math.max(top,box.offsetTop+box.offsetHeight-b.offsetHeight-6);
+  x=x??S.fx??W-b.offsetWidth-10;y=y??S.fy??low;
+  x=Math.max(0,Math.min(x,W-b.offsetWidth));y=Math.max(0,Math.min(y,low,H-b.offsetHeight));
+  const pad=$('#vpad');
+  if(auto&&pad&&!pad.classList.contains('dock')&&pad.style.display==='flex'){
+    const w=$('#edw').getBoundingClientRect(),p=pad.getBoundingClientRect(),pl=p.left-w.left,pt=p.top-w.top;
+    if(x<pl+p.width&&x+b.offsetWidth>pl&&y<pt+p.height&&y+b.offsetHeight>pt){
+      if(pt-b.offsetHeight-8>=top)y=pt-b.offsetHeight-8;else if(pl-b.offsetWidth-8>=0)x=pl-b.offsetWidth-8;else y=top;
+    }
+  }
+  b.style.left=x+'px';b.style.top=y+'px';
 }
 /* ===== format buttons for selected text ===== */
 /* trims the spaces Android likes to include at either end of a selection */
@@ -2709,6 +2752,7 @@ function emph(x,mark){
   return {has,text:ch.repeat(Math.max(0,L+d))+core+ch.repeat(Math.max(0,Rn+d)),lead:Math.max(0,L+d),tail:Math.max(0,Rn+d)};
 }
 function fmtMark(mark){
+  if(fmtEmpty(mark,mark))return;
   let [s,e,t]=selCore();if(s===e)return;
   const ch=mark[0];
   while(s>0&&t[s-1]===ch)s--;
@@ -2722,6 +2766,7 @@ function fmtMark(mark){
   fmtPut(s,e,out,s,s+out.length);
 }
 function fmtWrap(o,c){
+  if(fmtEmpty(o,c))return;
   const [s,e,t]=selCore();if(s===e)return;
   const x=t.slice(s,e);
   if(x.length>=o.length+c.length&&x.startsWith(o)&&x.endsWith(c)){const y=x.slice(o.length,x.length-c.length);return fmtPut(s,e,y,s,s+y.length)}
@@ -2735,6 +2780,7 @@ function fmtCode(){
   fmtPut(a,b,out,a+4,a+4+x.length);
 }
 function fmtLink(open,mid,close){
+  if(fmtEmpty(open,mid+'https://'+close))return;
   const [s,e,t]=selCore();if(s===e)return;
   const x=t.slice(s,e);
   if(/^(https?:\/\/|mailto:)\S+$/i.test(x)){const out=open+mid+x+close;return fmtPut(s,e,out,s+open.length,s+open.length)}
@@ -2744,7 +2790,7 @@ function fmtLink(open,mid,close){
 const PREFIX=/^(\s*)(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)?/;
 function fmtLines(kind){
   const [a,b,x]=lineSpan(),lines=x.split('\n'),used=lines.filter(l=>l.trim());
-  if(!used.length)return;
+  if(!used.length){if(x.trim()||lines.length>1)return;const p=(kind==='-'?'- ':kind==='1'?'1. ':kind==='['?'- [ ] ':kind+' ');return fmtPut(a,b,p,a+p.length,a+p.length)}
   const test={'>':/^>/,'-':/^[-*+]\s+(?!\[[ xX]\])/,'1':/^\d+[.)]\s+/,'[':/^[-*+]\s+\[[ xX]\]/}[kind]||new RegExp('^'+kind+'\\s');
   const off=used.every(l=>test.test(l.trim()));
   let n=0;
@@ -2757,6 +2803,7 @@ function fmtLines(kind){
   fmtPut(a,b,out,a,a+out.length);
 }
 function fmtHref(){
+  if(fmtEmpty('<a href="https://">','</a>'))return;
   const [s,e,t]=selCore();if(s===e)return;
   const x=t.slice(s,e),url='https://',out='<a href="'+url+'">'+x+'</a>';
   fmtPut(s,e,out,s+9,s+9+url.length);
@@ -2788,13 +2835,35 @@ function fmtButtons(){
     ['[ ]','Brackets',()=>fmtWrap('[',']')],['{ }','Braces',()=>fmtWrap('{','}')],...cases];
 }
 let FMT=[],SELSYM=false;
+/* the bar below the touchpad: always there while switched on, selection or not */
+function fmtBar(){
+  const bar=$('#fmtbar'),on=!!ed&&S.sug!=='float'&&!!S.mdbar;
+  bar.classList.toggle('on',on);
+  const key=$('#modbar [data-ed=md]');if(key){key.setAttribute('aria-pressed',!!S.mdbar);key.hidden=S.sug==='float'}
+  if(!on)return;
+  const d=byId(ed.id),sig=ed.id+'|'+(hlLang(d)||'')+'|'+d.type;
+  if(bar.dataset.sig===sig)return;
+  bar.dataset.sig=sig;FMT=fmtButtons();
+  const ls=bar.firstElementChild;ls.scrollLeft=0;
+  ls.innerHTML=FMT.map((f,i)=>'<button type="button" data-a="fmt" data-i="'+i+'" title="'+f[1]+'" aria-label="'+f[1]+'">'+f[0]+'</button>').join('');
+}
+/* with nothing selected, put the pair down and leave the cursor inside it */
+function fmtEmpty(open,close){
+  const ta=$('#edta'),p=ta.selectionStart;
+  if(ta.selectionEnd!==p)return false;
+  fmtPut(p,p,open+close,p+open.length,p+open.length);return true;
+}
 function sugRun(manual){
   if(!ed)return;
   {
     const box=$('#edsug'),ta=$('#edta'),sel=ta.selectionEnd!==ta.selectionStart;
     if(!sel)SELSYM=false;
-    box.classList.toggle('fmt',sel&&!SELSYM);
-    box.classList.toggle('off',S.sug==='off'&&!sel);
+    const float=S.sug==='float';
+    fmtBar();
+    box.classList.toggle('fmt',float&&sel&&!SELSYM);
+    box.classList.toggle('off',S.sug==='off');
+    if(float)box.classList.toggle('off',false);
+    if(!float&&sel&&!SELSYM){ed.sug=null;ed.typed=false;return}
     if(sel){
       $('#edsug [data-a=symt]').textContent=SELSYM?'Aa':'#&';
       if(SELSYM){ed.sug=null;$('#edsug .ls').innerHTML=SYMS.map(c=>'<button data-a="sym">'+esc(c)+'</button>').join('');floatPlace();return}
@@ -2902,6 +2971,7 @@ document.addEventListener('click',e=>{
   else if(k==='tarr'){const p=a.dataset.p;TREE.open.has(p)?TREE.open.delete(p):TREE.open.add(p);ls(here())}
   else if(k==='tclose'){TREE.open.clear();ls('')}
   else if(k==='cdroot')ls('');
+  else if(k==='of'&&window.Music&&Music.isAudio(a.dataset.p))Music.playPath(a.dataset.p);
   else if(k==='of')openUrl(new URL('f/'+a.dataset.p.split('/').map(encodeURIComponent).join('/'),location.href).href);
   else if(k==='reload')reloadDoc();
   else if(k==='edit')editDoc();
@@ -2951,7 +3021,7 @@ document.addEventListener('change',e=>{
   document.addEventListener('selectionchange',()=>{const at=ta.selectionStart+':'+ta.selectionEnd;if(ed&&document.activeElement===ta&&ed.sel!==at){ed.sel=at;sugLater()}});
   ta.addEventListener('scroll',syncScroll);
   /* keep the keyboard open when tapping toolbar or suggestion buttons */
-  ['#edbar','#edbar2','#modbar','#ctrlrow','#edsug','#find'].forEach(s=>$(s).addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
+  ['#edbar','#edbar2','#modbar','#ctrlrow','#edsug','#fmtbar','#find'].forEach(s=>$(s).addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}));
   const kb=()=>setTimeout(edSize,60);
   ['#edta','#fnd','#rpl'].forEach(s=>{$(s).addEventListener('focus',kb);$(s).addEventListener('blur',kb)});
   if(window.visualViewport)visualViewport.addEventListener('resize',edSize);
@@ -3017,6 +3087,7 @@ function fuzzy(q,s){
 const rank=(q,a,key)=>a.map(x=>[fuzzy(q,key(x)),x]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
 const fileUrl=p=>new URL('f/'+p.split('/').map(encodeURIComponent).join('/'),location.href).href;
 async function openPath(p,line){
+  if(window.Music&&Music.isAudio(p))return Music.playPath(p);
   if(ed&&!leave())return;
   if(supported(p.split('/').pop()))await openUrl(fileUrl(p));else await openOther(p);
   const d=byId(active);
@@ -3785,6 +3856,7 @@ function commands(){
   }
   add('File: Quick open…',quickOpen,'Ctrl+P');add('File: Search inside files…',searchAll,'Ctrl+Shift+F');add('File: New file',newFile);
   if(SRV&&SRV.w)add('File: New folder',newFolder);
+  add('Music: Open player',()=>Music.show(true));
   add('View: Zen mode',()=>zen(),'Esc exits');add('View: Home',goHome);add('View: Sidebar',()=>setSb(!sbOpen),'Ctrl+B');
   add('View: Wrap lines',()=>{S.wrap=!S.wrap;saveS();applyS();syncSet()},'Alt+Z');
   add('View: Theme light / dark / auto',()=>{th={light:'dark',dark:'auto',auto:'light'}[th];applyTh()});
@@ -4179,7 +4251,7 @@ window.hvKeyboard=()=>{
   const docked=()=>S.pad==='dock',isPad=()=>S.pad==='float'||docked();
   /* docked, the pad takes its height from the editor, so count both or it would blink */
   const room=()=>box.clientHeight+(docked()&&pad.style.display==='flex'?pad.offsetHeight:0);
-  const shown=()=>!!ed&&isPad()&&!covered()&&room()>=(docked()?170:100);
+  const shown=()=>!!ed&&isPad()&&!covered()&&room()>=(docked()?(window.hvSplitRoom&&hvSplitRoom()?300:170):100);
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
   /* the part of the editor that is on screen: the pad and its button never leave it */
   function area(){
@@ -4190,7 +4262,7 @@ window.hvKeyboard=()=>{
     const want=docked();
     if(want===pad.classList.contains('dock'))return;
     pad.classList.toggle('dock',want);
-    if(want){box.after(pad);pad.style.left=pad.style.top=pad.style.width=pad.style.height=''}else document.body.insertBefore(pad,fab);
+    if(want){$('#fmtbar').before(pad);pad.style.left=pad.style.top=pad.style.width=pad.style.height=''}else document.body.insertBefore(pad,fab);
   }
   function place(){
     if(docked()){pad.style.height=(document.body.classList.contains('kb')?92:124)+'px';return}
@@ -4210,6 +4282,7 @@ window.hvKeyboard=()=>{
     pad.dataset.look=S.padAlpha;
     bar.querySelector('[data-ed="pad"]').setAttribute('aria-pressed',isPad()&&!!S.padOn&&(docked()||!S.padMin));
     if(!on){menu.classList.remove('on');tipHide()}else place();
+    floatPlace();
   }
   const watch=new MutationObserver(sync);
   for(const el of [document.body,$('#pv')])watch.observe(el,{attributes:true,attributeFilter:['class']});
@@ -4392,5 +4465,7 @@ window.hvKeyboard=()=>{
 })();
 </script>
 <script src="extras.js"></script>
+<script src="panes.js"></script>
+<script src="music.js"></script>
 </body>
 </html>

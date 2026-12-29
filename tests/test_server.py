@@ -98,10 +98,20 @@ class ServerTest(unittest.TestCase):
             serve.clipboard_get, serve.TOKEN = None, ''
 
     def test_viewer_files_have_script_types(self):
-        for path in ('/reader.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
+        for path in ('/reader.js', '/panes.js', '/music.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
             status, r, _ = self.req('GET', path)
             self.assertEqual(status, 200)
             self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
+
+    def test_byte_ranges_for_audio(self):
+        with open(os.path.join(self.root, 'a.mp3'), 'wb') as f:
+            f.write(bytes(range(100)))
+        for head, body in (('bytes=10-19', bytes(range(10, 20))), ('bytes=90-', bytes(range(90, 100))),
+                           ('bytes=-5', bytes(range(95, 100)))):
+            status, r, data = self.req('GET', '/f/a.mp3', headers={'Range': head})
+            self.assertEqual((status, data), (206, body), head)
+        self.assertEqual(self.req('GET', '/f/a.mp3', headers={'Range': 'bytes=500-'})[0], 416)
+        self.assertEqual(self.req('GET', '/f/../serve.py', headers={'Range': 'bytes=0-5'})[0], 404)
 
     def test_root_folder_of_a_drive_still_contains_files(self):
         top = os.path.abspath(os.sep)

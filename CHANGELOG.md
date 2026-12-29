@@ -2,6 +2,23 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.26.0] - 2026-12-29
+
+### Added
+- Tabs: hold and drag to reorder (mouse: just drag). Hold and release still opens the tab menu.
+- Split view from the tab menu: a second file, read only, below (phone) or beside (wide screen), with Swap.
+- Brightness slider in the sidebar and Settings, -80 to +50; the number resets it to 0.
+- Music player: local audio files, playlists, shuffle, repeat, seek, mini player in the header. Audio in the served folder plays on tap.
+- Format bar with an MD switch: it stays visible and also works with nothing selected.
+
+### Changed
+- The touchpad is docked by default (a floating choice made earlier is moved to docked once).
+- Docked suggestions sit above the touchpad, the format bar below it.
+
+### Fixed
+- The floating suggestion and format box no longer opens behind the touchpad or the bottom bars.
+- The server answers byte ranges, so audio can be seeked.
+
 ## [1.25.0] - 2026-12-27
 
 ### Changed

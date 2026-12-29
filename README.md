@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.25.0-c5ee34?style=flat-square" alt="version 1.25.0">
+  <img src="https://img.shields.io/badge/version-1.26.0-c5ee34?style=flat-square" alt="version 1.26.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -188,7 +188,7 @@ A zip from your folders that holds `index.html` opens as a web preview (the buil
 
 ## Touchpad
 
-A pad for moving the cursor without covering the text with your finger. Each tap on the 🖱 button steps through: floating pad (stays inside the editor), docked strip under the editor, closed.
+A pad for moving the cursor without covering the text with your finger. It is docked under the editor by default. The 🖱 button closes it and opens it again; Settings offers a floating pad instead.
 
 | Gesture | Does |
 |---|---|
@@ -202,6 +202,12 @@ A pad for moving the cursor without covering the text with your finger. Each tap
 | Pinch or spread | Text size |
 
 Separate X and Y speed, presets, size, look, gestures, position and vibration strength are under Settings, Touchpad & keys.
+
+## Split view, brightness and music
+
+- **Split view:** tap the open tab, then Split view. The second file is read only; PDF and Office files are not supported there.
+- **Brightness:** the slider under the theme switch. It dims or lightens the app only, not the phone screen.
+- **Music:** Music button in the sidebar. Added files are copied into the app's own storage on this device; nothing is uploaded.
 
 ## Supported formats
 

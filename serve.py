@@ -554,7 +554,48 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             res = find(q.get('p', [''])[0], q.get('q', [''])[0][:200], q.get('mode', [''])[0] == 'text')
             return self.send_error(404) if res is None else self.send_json(200, res)
+        if u.path.startswith('/f/') and self.headers.get('Range'):
+            return self.send_range()
         return super().do_GET()
+
+    def send_range(self):
+        """One byte range of a browsed file, so audio can be seeked."""
+        m = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range', '').strip())
+        path = self.translate_path(self.path)
+        if not m or not any(m.groups()) or not os.path.isfile(path):
+            return super().do_GET()
+        try:
+            f = open(path, 'rb')
+        except OSError:
+            return self.send_error(404)
+        with f:
+            size = os.fstat(f.fileno()).st_size
+            a, b = m.groups()
+            start = int(a) if a else max(0, size - int(b))
+            end = min(int(b), size - 1) if a and b else size - 1
+            if start >= size or start > end:
+                self.send_response(416)
+                self.send_header('Content-Range', 'bytes */%d' % size)
+                self.send_header('Content-Length', '0')
+                return self.end_headers()
+            self.send_response(206)
+            self.send_header('Content-Type', self.guess_type(path))
+            self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, size))
+            self.send_header('Content-Length', str(end - start + 1))
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            f.seek(start)
+            left = end - start + 1
+            try:
+                while left > 0:
+                    chunk = f.read(min(65536, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # the player moved on
 
     def do_HEAD(self):
         if self.path.startswith('/p/'):
