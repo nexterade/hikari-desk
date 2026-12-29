@@ -2,6 +2,23 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.28.0] - 2026-12-29
+
+### Added
+- Main menu with a slanted open and close animation, in place of the theme button: theme, brightness, text size (with reset), wrap, actions and About.
+- Check for updates, and updating from inside the app (Android APK and Python server).
+- Folder play, automatic queueing of the songs next to the one you play, and a music file icon.
+- Arimo font, the new default for the editor and code.
+
+### Changed
+- The sidebar holds file management only.
+- Closing a folder in the tree also closes its subfolders; the root can be closed too.
+- The file tree refreshes by itself.
+- The Markdown format bar (MD) is off by default.
+
+### Security
+- The Android app now asks for permission to install packages, used only for official releases and confirmed by the system.
+
 ## [1.27.0] - 2026-12-29
 
 ### Added

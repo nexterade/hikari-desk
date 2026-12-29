@@ -49,6 +49,7 @@ const Music = (() => {
   const audio = new Audio();
   audio.preload = 'metadata';
 
+  let folder = null;                 // ids of the folder being played, if any
   let tracks = [], lists = [], view = '', cur = null, queue = [], url = '', fails = 0;
   let pref = { shuffle: false, repeat: 'off', vol: 100 };
   try { Object.assign(pref, JSON.parse(localStorage.getItem('hv-music')) || {}); } catch (e) {}
@@ -79,7 +80,7 @@ const Music = (() => {
   const clock = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
   const shuffled = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const order = first => {
-    let ids = inView().map(t => t.id);
+    let ids = folder ? folder.filter(byTrack) : inView().map(t => t.id);
     if (pref.shuffle) { ids = shuffled(ids.filter(x => x !== first)); if (first) ids.unshift(first); }
     queue = ids;
   };
@@ -190,16 +191,39 @@ const Music = (() => {
     if (n) toast(n + (n > 1 ? ' tracks added' : ' track added'));
     if (start && first) { order(first.id); play(first); }
   }
-  /* a file inside the served folder: remembered by its path, not copied */
-  async function playPath(p) {
-    await ready;
+  /* files inside the served folder are remembered by their path, not copied */
+  async function byPath(p) {
     let t = tracks.find(x => x.path === p);
     if (!t) {
       t = { id: newId(), name: p.split('/').pop(), path: p, size: 0 };
       tracks.push(t);
       try { await save('tracks', t); } catch (e) {}
     }
+    return t;
+  }
+  /* every song in one folder, in name order */
+  async function songs(dir) {
+    try {
+      const r = await fetch('api/ls?p=' + encodeURIComponent(dir), { cache: 'no-store' });
+      if (!r.ok) return [];
+      return (await r.json()).items.filter(x => !x.d && RX.test(x.n)).sort((a, b) => a.n.localeCompare(b.n, undefined, { numeric: true })).map(x => x.p);
+    } catch (e) { return []; }
+  }
+  async function playPath(p) {
+    await ready;
+    const t = await byPath(p), ids = [];
+    for (const x of await songs(p.split('/').slice(0, -1).join('/'))) ids.push((await byPath(x)).id);
+    folder = ids.includes(t.id) ? ids : null;
     view = ''; order(t.id); play(t);
+  }
+  async function playFolder(dir) {
+    await ready;
+    const ids = [];
+    for (const x of await songs(dir)) ids.push((await byPath(x)).id);
+    if (!ids.length) return toast('No music in this folder');
+    folder = ids; view = ''; order();
+    play(byTrack(queue[0]));
+    toast('Playing ' + ids.length + (ids.length > 1 ? ' tracks' : ' track'));
   }
   const show = on => { panel.classList.toggle('on', on); if (on) ready.then(draw); };
   async function newList(seed) {
@@ -226,7 +250,7 @@ const Music = (() => {
     else if (k === 'stop') stop();
     else if (k === 'shuffle') { pref.shuffle = !pref.shuffle; keep(); order(cur && cur.id); state(); }
     else if (k === 'repeat') { pref.repeat = { off: 'all', all: 'one', one: 'off' }[pref.repeat]; keep(); state(); }
-    else if (k === 'pick') { order(id); play(byTrack(id)); }
+    else if (k === 'pick') { folder = null; order(id); play(byTrack(id)); }
     else if (k === 'new') newList();
     else if (k === 'rename' && l) { const n = ((await nameAsk('Rename playlist', l.name)) || '').trim(); if (n) { l.name = n.slice(0, 60); await save('lists', l); draw(); } }
     else if (k === 'drop' && l) { if (await ask('Delete the playlist "' + l.name + '"? The tracks stay in All tracks.', 'Delete')) { lists = lists.filter(x => x !== l); await remove('lists', l.id); view = ''; draw(); } }
@@ -259,11 +283,11 @@ const Music = (() => {
   }
   panel.addEventListener('click', act);
   mini.addEventListener('click', act);
-  sel.addEventListener('change', () => { view = sel.value; queue = []; draw(); });
+  sel.addEventListener('change', () => { folder = null; view = sel.value; queue = []; draw(); });
   file.addEventListener('change', () => { add([...file.files]); file.value = ''; });
   addEventListener('keydown', e => { if (e.key === 'Escape') show(false); });
   document.addEventListener('click', e => { if (e.target.closest('[data-a="music"]')) { if (innerWidth < 900) setSb(false); show(true); } });
 
-  return { add, playPath, show, isAudio: n => RX.test(n), get current() { return cur; }, audio };
+  return { add, playPath, playFolder, show, isAudio: n => RX.test(n), get current() { return cur; }, audio };
 })();
 window.Music = Music;

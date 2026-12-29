@@ -83,3 +83,9 @@ Roboto, JetBrains Mono, IBM Plex Mono and Source Code Pro, under the SIL Open Fo
 The sidebar's theme switch and its opening animation follow the idea of
 [Sidebar Interaction](https://codepen.io/aybukeceylan/pen/wvpBmrq) by Aybüke Ceylan Öncül (MIT License,
 Copyright (c) 2026 Aybüke Ceylan Öncül). It is rewritten here without React.
+
+## Main menu animation
+The idea follows "Mobile navigation animation" by Karlo Videk (MIT, https://codepen.io/karlovidek/pen/aNYWKE). It was written again in plain CSS; no code is copied.
+
+## Arimo
+Downloaded on first use from Fontsource (SIL Open Font License 1.1). Not included in this package.

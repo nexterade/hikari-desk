@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.27.0-c5ee34?style=flat-square" alt="version 1.27.0">
+  <img src="https://img.shields.io/badge/version-1.28.0-c5ee34?style=flat-square" alt="version 1.28.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -202,6 +202,14 @@ A pad for moving the cursor without covering the text with your finger. It is do
 | Pinch or spread | Text size |
 
 Separate X and Y speed, presets, size, look, gestures, position and vibration strength are under Settings, Touchpad & keys.
+
+## Menu, music folders and updates
+
+- The button at the top right opens the main menu: theme, brightness, text size, wrap, app actions and About. The sidebar is for files only.
+- The file tree forgets what was open inside a folder when you close it, and shows new files by itself.
+- Playing a song also queues the other songs in its folder. A folder's ⋮ menu has "Play folder".
+- The default editor font is Arimo, downloaded once on first use (a proportional font; pick a monospace font in Settings → Font if you want aligned columns). Until it is downloaded a similar system font is used.
+- "Check for updates" (menu, About or Settings → Updates) compares with the latest GitHub release. The Android app downloads the APK and hands it to the system installer. The Python server replaces its own files and keeps the old ones in `.update-backup/`; restart it afterwards. A git checkout is left alone: use `git pull`.
 
 ## Text expander, color schemes and background play
 

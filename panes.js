@@ -24,7 +24,7 @@ body.split #fab,body.split #up{display:none}
 }
 @media (max-width:899px){body.kb #split{display:none}}
 #dim{position:fixed;inset:0;z-index:2147483646;pointer-events:none;display:none}
-#sb>.brt{padding:6px 14px}
+#menu .brt{padding:6px 0}
 .brt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding:6px 0}
 .brt input{width:100%;accent-color:var(--ac);min-width:0}
 .brt button{min-width:44px;padding:2px 6px;font:12px var(--mono)}`;
@@ -53,7 +53,7 @@ body.split #fab,body.split #up{display:none}
     rows.push(r);
     return r;
   };
-  const theme = document.querySelector('#sb .sbtop');
+  const theme = document.querySelector('#menu .sbtop');
   theme.after(slider());
   const mode = document.querySelector('#mode');
   if (mode) (mode.closest('label') || mode).after(slider());

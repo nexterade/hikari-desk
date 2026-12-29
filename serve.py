@@ -21,6 +21,7 @@ Listens on 127.0.0.1 only (this device).
 """
 import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
 import secrets, tempfile, threading, time, urllib.parse, webbrowser, zipfile, zlib
+import io, urllib.request
 
 try:
     import rootfs                     # root access, used by the Android app only
@@ -307,6 +308,71 @@ def media_scan(*paths):
             pass
 
     threading.Thread(target=run, daemon=True).start()
+
+
+# ---- self update ----------------------------------------------------
+# Only the official repository, and only when the page asks for it.
+REPO = 'nexterade/hikari-desk'
+MAX_UPDATE = 60 * 1024 * 1024
+
+
+def fetch_url(url, limit):
+    req = urllib.request.Request(url, headers={'User-Agent': 'hikari-desk'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError('Download is larger than expected')
+    return data
+
+
+def self_update():
+    """Replace the app files with the latest release. The old ones are kept in .update-backup."""
+    if os.path.exists(os.path.join(APP, '.git')):
+        raise ValueError('This folder is a git checkout. Run "git pull" instead.')
+    tag = str(json.loads(fetch_url('https://api.github.com/repos/%s/releases/latest' % REPO, 1 << 20)).get('tag_name', ''))
+    m = re.fullmatch(r'v?(\d+)\.(\d+)\.(\d+)', tag)
+    if not m:
+        raise ValueError('The latest release has no version number')
+    new = tuple(int(x) for x in m.groups())
+    if new <= tuple(int(x) for x in re.findall(r'\d+', VERSION)[:3]):
+        return {'updated': False, 'version': VERSION}
+    z = zipfile.ZipFile(io.BytesIO(fetch_url('https://github.com/%s/archive/refs/tags/%s.zip' % (REPO, tag), MAX_UPDATE)))
+    files = {}
+    total = 0
+    for i in z.infolist():
+        rel = i.filename.partition('/')[2]
+        parts = rel.split('/')
+        if not rel or i.is_dir():
+            continue
+        if '\\' in rel or ':' in rel or '' in parts or '..' in parts or '.' in parts:
+            raise ValueError('Unsafe path in the release archive')
+        if parts[0] in ('.git', '.update-backup'):
+            continue
+        total += i.file_size
+        if total > 4 * MAX_UPDATE:
+            raise ValueError('The release archive is too large')
+        files[rel] = i
+    if not {'serve.py', 'index.html', 'VERSION'} <= set(files):
+        raise ValueError('The release archive does not look like HIKARI ./DESK')
+    if z.read(files['VERSION']).decode('ascii', 'replace').strip() != '%d.%d.%d' % new:
+        raise ValueError('The release version does not match its tag')
+    data = {rel: z.read(i) for rel, i in files.items()}   # read everything before changing anything
+    backup = os.path.join(APP, '.update-backup', VERSION)
+    for rel in data:
+        old = os.path.join(APP, *rel.split('/'))
+        if os.path.isfile(old):
+            keep = os.path.join(backup, *rel.split('/'))
+            os.makedirs(os.path.dirname(keep), exist_ok=True)
+            shutil.copy2(old, keep)
+    for rel in sorted(data, key=lambda r: r == 'VERSION'):   # VERSION last
+        full = os.path.join(APP, *rel.split('/'))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full + '.new', 'wb') as f:
+            f.write(data[rel])
+        if os.path.isfile(full):
+            shutil.copymode(full, full + '.new')
+        os.replace(full + '.new', full)
+    return {'updated': True, 'version': '%d.%d.%d' % new}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -621,6 +687,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(200, {'text': clipboard_get()})
             except Exception:
                 return self.send_json(500, {'error': 'Clipboard unavailable'})
+        if u.path == '/api/update':
+            if TOKEN:                       # the Android app updates through its APK
+                return self.send_error(404)
+            if not self.host_ok() or self.headers.get('X-HV') != '1':
+                return self.send_json(403, {'error': 'Forbidden'})
+            if READONLY:
+                return self.send_json(403, {'error': 'Server was started with --readonly'})
+            try:
+                return self.send_json(200, self_update())
+            except ValueError as e:
+                return self.send_json(409, {'error': str(e)})
+            except OSError as e:
+                return self.send_json(502, {'error': getattr(e, 'strerror', None) or str(getattr(e, 'reason', e))})
         if u.path == '/api/preview':
             return self.preview_new(u)
         if u.path in ('/api/root', '/api/rootsave'):

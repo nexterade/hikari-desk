@@ -184,6 +184,7 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " HikariApp/1");
 
         web.addJavascriptInterface(new Haptics(), "hvHaptics");
+        web.addJavascriptInterface(new Updater(this, web), "hvUpdate");
 
         web.setWebViewClient(new WebViewClient() {
             @Override

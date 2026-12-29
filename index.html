@@ -42,7 +42,7 @@ label.btn,button.p{background:var(--ac);color:#fff;border-color:var(--ac);text-a
 .thseg{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
 .thseg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--card);box-shadow:0 1px 6px #0004;transition:transform .25s ease}
 .thseg[data-v=dark] i{transform:translateX(100%)}.thseg[data-v=auto] i{transform:translateX(200%)}
-#sb .thseg button{position:relative;border:0;background:transparent;font-size:11px;padding:6px 0;white-space:nowrap}
+:is(#sb,#menu) .thseg button{position:relative;border:0;background:transparent;font-size:11px;padding:6px 0;white-space:nowrap}
 #sf{flex-wrap:wrap}#sb #sbcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 8px;border:0;border-radius:6px;background:none;margin-bottom:2px}#sb #sbcard:hover{background:var(--code)}
 #sbcard .mk{width:24px;height:18px;flex:none}#sbcard span{min-width:0}#sbcard b{display:block;font-size:12px}#sbcard small{display:block;color:var(--mut);font-size:11px}
 #sb.on{overflow-x:hidden;overflow-y:auto}
@@ -712,6 +712,33 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #st .cat[open]>summary{color:var(--ac)}
 #st .cat[open]>summary::before{transform:rotate(135deg);border-color:var(--ac)}
 #st .sgb{margin:0 0 10px 5px;padding-left:14px;border-left:1px solid var(--bd)}
+
+/* main menu: three slanted bands close over the page, then the items rise */
+.ic.aud{color:var(--b,#7c3aed)}
+.slant{display:flex;flex-direction:column;gap:3px;width:18px;transform:rotate(-45deg);margin:auto}
+.slant i{display:block;height:2px;background:currentColor;width:100%}.slant i:first-child{width:55%}.slant i:last-child{width:55%;margin-left:45%}
+#menu{position:fixed;inset:0;z-index:50;overflow:hidden;visibility:hidden;transition:visibility 0s .6s}
+#menu.on{visibility:visible;transition:none}
+#menu .bg{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;transform:rotate(-45deg)}
+#menu .bg i{position:absolute;left:0;width:100%;height:33.6%;background:var(--card);transition:transform .5s cubic-bezier(.77,0,.18,1) .1s,background-color .15s}
+#menu .bg i:nth-child(1){top:0;transform:translateX(-101%)}
+#menu .bg i:nth-child(2){top:33.2%;transform:scaleY(0)}
+#menu .bg i:nth-child(3){top:66.4%;transform:translateX(101%)}
+#menu:not(.on) .bg i{background:var(--fill)}
+#menu.on .bg i{transform:none;transition-delay:0s}
+#menu .box{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;width:min(440px,100%);margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#menu .mhead,#menu .mmain>*,#menu .mlist>*,#menu .mabout>*{transition:opacity .15s,transform .25s;opacity:0;transform:translateY(26px)}
+#menu.on .mhead,#menu.on .mmain>*,#menu.on .mlist>*,#menu.on .mabout>*{opacity:1;transform:none;transition:opacity .35s .3s,transform .45s cubic-bezier(.2,.8,.2,1) .3s}
+#menu.on .mlist>:nth-child(2){transition-delay:.34s}#menu.on .mlist>:nth-child(3){transition-delay:.38s}#menu.on .mlist>:nth-child(4){transition-delay:.42s}#menu.on .mlist>:nth-child(5){transition-delay:.46s}#menu.on .mlist>:nth-child(6){transition-delay:.5s}#menu.on .mlist>:nth-child(7){transition-delay:.54s}
+#menu [data-mn=close]{width:42px;height:42px;font-size:24px;line-height:1;padding:0;transition:transform .5s cubic-bezier(.2,.8,.2,1) .35s}
+#menu:not(.on) [data-mn=close]{transform:translate(90px,-90px) rotate(90deg);transition-delay:0s}
+#menu.still,#menu.still *{transition:none!important}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mbrand{font:700 18px var(--ui);letter-spacing:.06em}.mbrand b{color:var(--ac)}
+.mrow{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}.mrow>span{flex:1;color:var(--mut)}.mrow button{min-width:52px;min-height:36px}
+#menu .mlist{margin-top:10px}#menu .mlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:12px 4px;font-size:18px;font-weight:600}
+.mabout h2{font-size:18px;margin:12px 0 6px}.mabout h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
+.mabout p,.mabout li,.mabout dl{font-size:13.5px;line-height:1.5}.mabout ul{padding-left:18px;margin:0}.mabout dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}.mabout dt{color:var(--mut)}.mabout dd{margin:0;overflow-wrap:anywhere}
+.mvbtn{display:block;width:100%;text-align:left;padding:10px 14px}.mvbtn small{display:block;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -721,23 +748,54 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <button data-a="menu" aria-label="Sidebar">☰</button>
 <div class="brand" data-a="home" role="button" tabindex="0"><svg class="mk" viewBox="0 0 132 96" aria-hidden="true"><path class="lm" d="M76 72h48v16H76z"/><path class="lt" d="M8 8l60 40-60 40z"/></svg>HIKARI <span>./DESK</span></div>
 <button data-a="newfile" aria-label="New file" title="New file">＋</button><button data-a="quick" aria-label="Open file by name" title="Search files and commands (Ctrl+P)">🔍</button>
-<button data-a="home" aria-label="Home" title="Home">⌂</button><button data-a="theme" aria-label="Light or dark theme" title="Theme">◐</button>
+<button data-a="home" aria-label="Home" title="Home">⌂</button><button id="menubtn" data-a="mainmenu" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" title="Menu"><span class="slant"><i></i><i></i><i></i></span></button>
 </div>
 <div id="tabs"></div>
 </div>
 <div id="bd" data-a="menu"></div>
 <nav id="bnav" aria-label="Main"><button data-a="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.500v-5h-5v5H4Z"/></svg><span>Home</span></button><button data-a="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg><span>Files</span></button><button data-a="newfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>New</span></button><button data-a="quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/></svg><span>Search</span></button><button data-a="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.500M18.500 12H21M5.600 5.600l1.8 1.8M16.600 16.600l1.8 1.8M18.400 5.600l-1.8 1.8M7.400 16.600l-1.8 1.8"/><circle cx="12" cy="12" r="6.600"/></svg><span>Settings</span></button></nav>
-<div id="wrap">
-<aside id="sb">
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="box">
+<div class="mhead"><span class="mbrand">HIKARI <b>./DESK</b></span><button type="button" data-mn="close" aria-label="Close menu">×</button></div>
+<div class="mmain">
 <div class="sbtop">
 <div class="thseg" role="group" aria-label="Theme"><i></i><button type="button" data-a="thset" data-v="light">☀<span> Light</span></button><button type="button" data-a="thset" data-v="dark">☾<span> Dark</span></button><button type="button" data-a="thset" data-v="auto">◐<span> Auto</span></button></div>
 </div>
+<div class="mrow"><span>Text size</span><button type="button" data-a="f-" aria-label="Smaller text">A−</button><button type="button" data-mn="freset" aria-label="Reset text size">R</button><button type="button" data-a="f+" aria-label="Larger text">A+</button></div>
+<div class="mrow"><span>Line wrap</span><button type="button" class="wbtn" data-a="wrap">→ Unwrap</button></div>
+<nav class="mlist" aria-label="App">
+<button type="button" data-a="newfile">New file</button>
+<button type="button" data-a="palette">Search and commands</button>
+<button type="button" data-a="music">Music player</button>
+<button type="button" data-mn="full">Full screen</button>
+<button type="button" data-a="settings">Settings</button>
+<button type="button" data-mn="check">Check for updates</button>
+<button type="button" data-mn="about">About</button>
+</nav>
+<button id="th" data-a="theme" hidden></button>
+</div>
+<div class="mabout" hidden>
+<button type="button" class="mback" data-mn="back">← Menu</button>
+<h2>About HIKARI ./DESK</h2>
+<p>Open anything, view everything. A viewer, editor and file manager that runs on your own device, with no account and no third-party server.</p>
+<button type="button" class="mvbtn" data-mn="check">Version <b class="mver"></b><small>Tap to check for updates</small></button>
+<p class="ustat" role="status" aria-live="polite"></p>
+<button type="button" class="p" data-mn="install" hidden></button>
+<h3>Highlights</h3>
+<ul><li>Edit code and Markdown with a touchpad, live preview and split view</li><li>Read PDF, Office, EPUB and comic archives</li><li>Manage files, with a trash instead of permanent delete</li><li>Local music player with playlists and folder play</li></ul>
+<h3>Project</h3>
+<dl><dt>Author</dt><dd>nexterade</dd><dt>Repository</dt><dd><a href="https://github.com/nexterade/hikari-desk" target="_blank" rel="noopener">github.com/nexterade/hikari-desk</a></dd><dt>Contribute</dt><dd><a href="https://github.com/nexterade/hikari-desk/issues" target="_blank" rel="noopener">Report a bug or suggest a feature</a>. Pull requests are welcome.</dd><dt>License</dt><dd>MIT. Third-party parts are listed in THIRD_PARTY_NOTICES.md.</dd></dl>
+</div>
+</div></div>
+<div id="wrap">
+<aside id="sb">
 <div class="sg">
 <button class="w newf" data-a="newfile">＋ New file</button>
 <label class="btn" for="f">Open file</label>
 <label class="btn" for="fd">Open folder</label>
 <button data-a="paste">Paste text</button>
-<button data-a="urlopen" aria-expanded="false">Open URL</button><button data-a="music">♫ Music</button>
+<button data-a="urlopen" aria-expanded="false">Open URL</button>
 </div>
 <input id="f" type="file" multiple hidden>
 <input id="fd" type="file" webkitdirectory multiple hidden>
@@ -748,7 +806,6 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <div id="sHist"></div>
 <div id="sf">
 <button type="button" id="sbcard" data-a="home"><svg class="mk" viewBox="0 0 132 96" aria-hidden="true"><path class="lm" d="M76 72h48v16H76z"/><path class="lt" d="M8 8l60 40-60 40z"/></svg><span><b>HIKARI ./DESK</b><small></small></span></button>
-<button data-a="f-" aria-label="Smaller text">A−</button><button data-a="f+" aria-label="Larger text">A+</button><button id="th" data-a="theme" hidden>☾ Dark</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button data-a="settings" aria-label="Settings" title="Editor and more">⚙</button>
 </div>
 </aside>
 <div id="content">
@@ -837,6 +894,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
 </div></details>
 <details class="cat"><summary>LAYOUT</summary><div class="sgb">
+<label class="o"><input type="checkbox" data-k="menuAnim"><span>Menu animation<small>The slanted open and close effect of the main menu.</small></span></label>
 <label class="o"><input type="checkbox" data-k="smooth"><span>Smooth scrolling<small>Glide to search results, headings, line numbers and the top.</small></span></label>
 <label class="o"><input type="checkbox" data-k="wrap"><span>Wrap long lines<small>Off = scroll sideways. On = long lines continue below.</small></span></label>
 <label class="o"><input type="checkbox" data-k="ln"><span>Line numbers<small>In the editor and in code files, wrapped or not.</small></span></label>
@@ -852,6 +910,9 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o" style="display:block">Sort by<select data-k="sort"></select></label>
 <label class="o"><input type="checkbox" data-k="dirs"><span>Folders first<small>Date sorting always keeps folders on top, A–Z.</small></span></label>
 <label class="o"><input type="checkbox" data-k="unk"><span>Show unsupported files</span></label>
+</div></details>
+<details class="cat"><summary>UPDATES</summary><div class="sgb">
+<button type="button" data-a="update">Check for updates</button>
 </div></details>
 </div></div>
 <div id="tmenu" role="menu"></div>
@@ -902,7 +963,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null;
 /* settings */
-const DEF={v:8,mdbar:true,bright:0,expand:true,bgplay:true,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'dock',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'system',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
+const DEF={v:9,menuAnim:true,mdbar:false,bright:0,expand:true,bgplay:true,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'dock',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:false,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'arimo',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(S.cs==='monokai'||S.cs==='dracula')S.cs='hikari';else if(S.cs==='solar')S.cs='hikari-light';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
@@ -911,7 +972,8 @@ let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={.
   if(!(o.v>=5)){if(S.fxstyle==='aurora')S.fxstyle='shapes'}
   if(!(o.v>=6)){S.padSens='slow';S.padSX=70;S.padSY=50;S.padSize='l';S.padX=S.padY=null}
   if(!(o.v>=7)){S.accent='hikari';S.fxstyle='shapes';S.v=7}
-  if(!(o.v>=8)){if(S.pad==='float')S.pad='dock';S.v=8}}}catch(e){}
+  if(!(o.v>=8)){if(S.pad==='float')S.pad='dock';S.v=8}
+  if(!(o.v>=9)){S.mdbar=false;if(!o.codefont||o.codefont==='system')S.codefont='arimo';S.v=9}}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hv-set',JSON.stringify(S))}catch(e){}};
 const SORTS={name:'Name (A–Z)',name_d:'Name (Z–A)',mod_d:'Date modified (newest)',mod_a:'Date modified (oldest)',ext:'Extension',size_d:'Size (largest)',size_a:'Size (smallest)'};
 const CSS_NAMES={default:'Default (GitHub)',hikari:'Hikari Night Bloom','hikari-light':'Hikari Night Bloom Light',tokyo:'Tokyo Night','tokyo-light':'Tokyo Light','ij-light':'IntelliJ Light','ij-night':'IntelliJ Night','ij-hc':'IntelliJ High Contrast','vsc-light':'VS Code Light','vsc':'VS Code Dark',nord:'Nord'},SUGS={dock:'Docked at the bottom',float:'Floating (draggable)',off:'Off'};
@@ -1050,6 +1112,7 @@ const FONTS={
   cascadia:{n:'Cascadia Code',web:'cascadia-code',mono:1},
   victor:{n:'Victor Mono',web:'victor-mono',mono:1},
   ubuntumono:{n:'Ubuntu Mono',web:'ubuntu-mono',mono:1},
+  arimo:{n:'Arimo',web:'arimo',keep:'Arimo,"Liberation Sans",Arial,sans-serif'},
   inter:{n:'Inter',web:'inter'},
   lora:{n:'Lora (serif)',web:'lora'}};
 let myFonts=[],fdbP=null;const loaded={};
@@ -1076,8 +1139,9 @@ async function applyFonts(){
   for(const [key,v,fb] of[['uifont','--ui','system-ui,sans-serif'],['codefont','--mono','ui-monospace,monospace']]){
     const k=S[key];
     if(k==='system'||!FONTS[k]){R.style.removeProperty(v);continue}
-    try{await loadFont(k);if(S[key]===k)R.style.setProperty(v,'"HV '+k+'",'+fb)}
-    catch(e){R.style.removeProperty(v);if(S[key]===k){S[key]='system';saveS();syncSet();toast('Could not load '+FONTS[k].n+'. Check your connection and pick it again.')}}
+    const own=FONTS[k].keep;
+    try{await loadFont(k);if(S[key]===k)R.style.setProperty(v,'"HV '+k+'",'+(own||fb))}
+    catch(e){if(own){R.style.setProperty(v,own);continue}R.style.removeProperty(v);if(S[key]===k){S[key]='system';saveS();syncSet();toast('Could not load '+FONTS[k].n+'. Check your connection and pick it again.')}}
   }
   if(ed){edLayout();paint()}
 }
@@ -1366,8 +1430,10 @@ const pageIc=(label,c,dash)=>svg('<path d="'+PAGE+'" fill="currentColor" fill-op
 const IC_DIR=svg('<path fill="currentColor" d="M2.5 6A2 2 0 0 1 4.500 4h4.900l2.100 2.500h8A2 2 0 0 1 21.5 8.5V18a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z"/>','dir');
 const IC_UP=svg('<path fill="none" stroke="currentColor" stroke-width="2" d="M12 19V6M6 11l6-6 6 6"/>','');
 const IC_PIC=svg('<rect x="3" y="4" width="18" height="16" rx="2" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m4 18 5-5 3.500 3.500L16 13l4.500 4.500" fill="none" stroke="currentColor" stroke-width="1.5"/>','pic');
+const IC_SONG=svg('<path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/>','aud');
 function fileIc(n){
   const e=ext(n),k=kind(n);
+  if(window.Music&&Music.isAudio(n))return IC_SONG;
   if(IMG.test(e))return IC_PIC;
   if(!k)return pageIc('?','no',1);
   const c=k.bin?(k.type==='pdf'?'pdf':k.type==='xlsx'?'data':k.type==='comic'?'pic':k.type==='pptx'?'web':'doc'):k.type==='md'||k.lang==='plaintext'?'doc':k.type==='html'||k.lang==='xml'?'web':k.type==='json'||k.type==='csv'||/^(yaml|ini|properties|sql)$/.test(k.lang||'')?'data':'src';
@@ -1396,7 +1462,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.27.0';
+const VERSION='1.28.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1637,7 +1703,7 @@ function sbCard(){
   const s=$('#sbcard small');if(!s)return;
   s.textContent='v'+VERSION+' · '+(ROOT.app&&ROOT.granted?'Root granted':SRV?(SRV.w?'Read/write':'Read only'):'In this browser');
 }
-function setSb(v){sbOpen=v;if(v)sbCard();document.body.classList.toggle('sbo',v);$('#sb').classList.toggle('on',v);$('#bd').classList.toggle('on',v);saveState()}
+function setSb(v){sbOpen=v;if(v){sbCard();setTimeout(pollTree,0)}document.body.classList.toggle('sbo',v);$('#sb').classList.toggle('on',v);$('#bd').classList.toggle('on',v);saveState()}
 function applyTh(){
   /* paper in "follow day/night" mode is redrawn for the new mode */
   if(paperOn()&&S.paperTone==='theme')applyPaper();
@@ -2138,6 +2204,8 @@ async function detectSrv(){
 }
 /* tree folders: which ones are open, and their latest listings */
 const TREE={cache:{},seq:0,open:new Set((()=>{try{return JSON.parse(localStorage.getItem('hv-tree'))||[]}catch(e){return[]}})())};
+/* closing a folder also closes everything inside it; '' is the root */
+function shutDir(p){for(const o of [...TREE.open])if(!p||o===p||o.startsWith(p+'/'))TREE.open.delete(o);return !p||here()===p||here().startsWith(p+'/')?p:here()}
 const saveTree=()=>{try{localStorage.setItem('hv-tree',JSON.stringify([...TREE.open]))}catch(e){}};
 const dirOf=p=>p.split('/').slice(0,-1).join('/');
 async function fetchDir(p){const r=await fetch('api/ls?p='+encodeURIComponent(p),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -2159,6 +2227,28 @@ async function ls(p,quiet){
   }catch(e){if(!quiet)toast('Could not open that folder');else if(p&&!lastLs)return ls('',true)}
 }
 let lsQ='';
+let polling=false;
+async function pollTree(){
+  if(polling||!SRV||!lastLs||document.hidden||!$('#fl')||!(sbOpen||innerWidth>=900))return;
+  const seq=TREE.seq,paths=[...new Set([lastLs.path,...(S.tree&&!TREE.shut?['',...TREE.open]:[])])];
+  polling=true;
+  try{
+    const got=await Promise.all(paths.map(p=>fetchDir(p).catch(()=>null)));
+    if(seq!==TREE.seq)return;
+    let changed=false;
+    paths.forEach((p,i)=>{
+      const j=got[i];if(!j)return;
+      const old=p===lastLs.path?lastLs:TREE.cache[p];
+      if(old&&JSON.stringify(old.items)===JSON.stringify(j.items))return;
+      changed=true;TREE.cache[p]=j;if(p===lastLs.path)lastLs=j;
+    });
+    if(!changed||document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fl'))return;
+    const top=$('#fl').scrollTop,side=$('#sb').scrollTop;
+    renderList();$('#fl').scrollTop=top;$('#sb').scrollTop=side;
+  }finally{polling=false}
+}
+setInterval(pollTree,4000);
+addEventListener('focus',pollTree);document.addEventListener('visibilitychange',pollTree);
 function sortItems(a){
   const nm=(x,y)=>x.n.localeCompare(y.n,undefined,{numeric:true,sensitivity:'base'}),
     ex=x=>x.d||!x.n.includes('.')?'':ext(x.n),m=x=>x.m||0;
@@ -2202,8 +2292,9 @@ function treeRows(path,q,words,n){
 function renderTree(box){
   const q=lsQ.trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean),n={c:0},rows=treeRows('',q,words,n);
   const name=String(SRV&&SRV.root||'').split(/[\\/]/).filter(Boolean).pop()||'Root';
-  box.innerHTML=item({a:'tdir',attr:'data-p=""',cls:lastLs.path?'':' cur',icon:IC_DIR,name:esc(name)})
-    +'<div class="tk">'+(rows||'<div class="none">'+(q?'No match in open folders for “'+esc(q)+'”':'This folder is empty')+'</div>')+'</div>';
+  const shut=TREE.shut&&!q;
+  box.innerHTML=item({a:'tdir',attr:'data-p=""',cls:lastLs.path?'':' cur',icon:arrow('',!shut)+IC_DIR,name:esc(name)})
+    +(shut?'':'<div class="tk">'+(rows||'<div class="none">'+(q?'No match in open folders for “'+esc(q)+'”':'This folder is empty')+'</div>')+'</div>');
   const c=$('#fcnt');if(c)c.textContent=n.c;
   markOpen();
 }
@@ -2981,9 +3072,13 @@ document.addEventListener('click',e=>{
   else if(k==='urlopen'){const r=$('.ur');r.hidden=!r.hidden;a.setAttribute('aria-expanded',!r.hidden);if(!r.hidden)$('#url').focus()}
   else if(k==='cd'){if(S.tree&&a.dataset.p){TREE.open.add(a.dataset.p)}ls(a.dataset.p)}
   else if(k==='tdir'){   // closed: open it. open: select it. selected: close it
-    const p=a.dataset.p;if(p){if(!TREE.open.has(p))TREE.open.add(p);else if(here()===p)TREE.open.delete(p)}ls(p)}
-  else if(k==='tarr'){const p=a.dataset.p;TREE.open.has(p)?TREE.open.delete(p):TREE.open.add(p);ls(here())}
-  else if(k==='tclose'){TREE.open.clear();ls('')}
+    const p=a.dataset.p;
+    if(!p){if(TREE.shut)TREE.shut=false;else if(!here()){TREE.shut=true;shutDir('')}ls('')}
+    else{TREE.shut=false;if(!TREE.open.has(p))TREE.open.add(p);else if(here()===p)shutDir(p);ls(p)}}
+  else if(k==='tarr'){const p=a.dataset.p;
+    if(!p){TREE.shut=!TREE.shut;if(TREE.shut)shutDir('');ls('')}
+    else if(TREE.open.has(p))ls(shutDir(p));else{TREE.open.add(p);ls(here())}}
+  else if(k==='tclose'){shutDir('');ls('')}
   else if(k==='cdroot')ls('');
   else if(k==='of'&&window.Music&&Music.isAudio(a.dataset.p))Music.playPath(a.dataset.p);
   else if(k==='of')openUrl(new URL('f/'+a.dataset.p.split('/').map(encodeURIComponent).join('/'),location.href).href);
@@ -3474,6 +3569,7 @@ function fileMenu(p){
       const q=await fetch('api/save?mode=new&p='+encodeURIComponent(joinP(dir,n)),{method:'POST',headers:{'X-HV':'1'},body:await r.blob()});
       if(!q.ok)throw new Error(q.status===409?'That name already exists':q.status);ls(here(),true);toast('Copied');
     }catch(e){toast('Copy failed: '+e.message)}}});
+  if(it.d&&window.Music)acts.unshift({label:'Play folder',run:()=>Music.playFolder(p)});
   if(it.d){const go=fn=>async()=>{if(S.tree)TREE.open.add(p);await ls(p);if(here()===p)fn()};
     acts.unshift({label:'New file here',run:go(newFile)},{label:'New folder here',run:go(newFolder)})}
   openPal(it.n,q=>rank(q,acts,x=>x.label));$('#palq').blur();
@@ -3590,6 +3686,8 @@ function backNav(){
   if(jobStop(true))return true;
   const on=id=>$(id).classList.contains('on');
   if(on('#md')){mdClose(false);return true}
+  if(window.Menu&&Menu.close())return true;
+  if(window.Music&&on('#mp')){Music.show(false);return true}
   if($('.webui.full')){webFull($('.webui.full'),false);return true}
   if(on('#fab')){fabSet(false);return true}
   if(on('#tmenu')){closeTabMenu();return true}
@@ -4516,5 +4614,6 @@ window.hvKeyboard=()=>{
 <script src="extras.js"></script>
 <script src="panes.js"></script>
 <script src="music.js"></script>
+<script src="menu.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 """Server tests (stdlib only):  python -m unittest discover -s tests -v"""
-import json, os, re, shutil, sys, tempfile, threading, unittest
+import io, json, os, re, shutil, sys, tempfile, threading, unittest, zipfile
 import http.client, http.server
 
 APP = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -98,7 +98,7 @@ class ServerTest(unittest.TestCase):
             serve.clipboard_get, serve.TOKEN = None, ''
 
     def test_viewer_files_have_script_types(self):
-        for path in ('/reader.js', '/panes.js', '/music.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
+        for path in ('/reader.js', '/panes.js', '/music.js', '/menu.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
             status, r, _ = self.req('GET', path)
             self.assertEqual(status, 200)
             self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
@@ -167,6 +167,61 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(self.save('a.md', b'x'), 403)
         finally:
             serve.TOKEN = None
+
+    # ---- self update, with GitHub replaced by a stand-in ----------------
+    def fake_release(self, extra=(), tag='v999.0.0', version='999.0.0'):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            for name, text in [('VERSION', version), ('serve.py', '# new'), ('index.html', 'new'), *extra]:
+                z.writestr('hikari-desk-999/' + name, text)
+        app = tempfile.mkdtemp()
+        with open(os.path.join(app, 'index.html'), 'w') as f:
+            f.write('old')
+        old = serve.APP, serve.fetch_url
+        serve.APP = app
+        serve.fetch_url = lambda url, limit: json.dumps({'tag_name': tag}).encode() if 'api.github' in url else buf.getvalue()
+        self.addCleanup(shutil.rmtree, app)
+        self.addCleanup(lambda: (setattr(serve, 'APP', old[0]), setattr(serve, 'fetch_url', old[1])))
+        return app
+
+    def update(self, headers=None):
+        status, _, data = self.req('POST', '/api/update', b'', {'X-HV': '1'} if headers is None else headers)
+        return status, json.loads(data) if status != 404 else None
+
+    def text(self, *parts):
+        with open(os.path.join(*parts)) as f:
+            return f.read()
+
+    def test_update_replaces_files_and_keeps_a_backup(self):
+        app = self.fake_release()
+        self.assertEqual(self.update(), (200, {'updated': True, 'version': '999.0.0'}))
+        self.assertEqual(self.text(app, 'index.html'), 'new')
+        self.assertEqual(self.text(app, '.update-backup', serve.VERSION, 'index.html'), 'old')
+
+    def test_update_refusals_change_nothing(self):
+        for extra in ([('../evil.txt', 'x')], [('a/../../evil.txt', 'x')]):
+            app = self.fake_release(extra)
+            self.assertEqual(self.update()[0], 409)
+            self.assertEqual(self.text(app, 'index.html'), 'old')
+        app = self.fake_release(version='1.0.0')
+        self.assertEqual(self.update()[0], 409)
+        os.mkdir(os.path.join(app, '.git'))
+        self.assertEqual(self.update()[0], 409)
+        self.assertEqual(self.text(app, 'index.html'), 'old')
+
+    def test_update_is_guarded(self):
+        app = self.fake_release(tag='v0.0.1', version='0.0.1')
+        self.assertEqual(self.update(), (200, {'updated': False, 'version': serve.VERSION}))
+        self.assertEqual(self.update(headers={})[0], 403)
+        serve.READONLY = True
+        self.assertEqual(self.update()[0], 403)
+        serve.READONLY = False
+        serve.TOKEN = 'secret'
+        try:
+            self.assertEqual(self.update({'X-HV': '1', 'Cookie': 'hv=secret'})[0], 404)
+        finally:
+            serve.TOKEN = None
+        self.assertEqual(self.text(app, 'index.html'), 'old')
 
     def test_version_matches_everywhere(self):
         with open(os.path.join(APP, 'index.html'), encoding='utf-8') as f:
