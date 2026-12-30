@@ -837,6 +837,33 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #st.sub .cat:not(.cur),#st.sub .cat.cur>summary{display:none}
 #st.sub .cat{border:0}#st.sub .sgb{border:0;margin:0;padding:6px 0 0}
 @media (prefers-reduced-motion:reduce){#st.on .box{animation:none}}
+.gpt{display:flex;flex-direction:column;min-height:60vh}
+.gpt-head h2{margin:4px 0 0;font-size:1.25em;overflow-wrap:anywhere}.gpt-head p{margin:2px 0 14px;color:var(--mut);font-size:12px}
+.gpt-body{flex:1;min-width:0}
+.gpt-list h3,#out .gpt-list h3{margin:16px 4px 6px;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.gpt-list button,.gpt-hits button{display:block;width:100%;text-align:left;margin:0 0 6px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);font:14px/1.45 var(--ui);cursor:pointer;overflow-wrap:anywhere}
+.gpt-list button:hover,.gpt-hits button:hover{border-color:var(--ac)}
+.gpt-list small,.gpt-hits small{display:block;margin-top:2px;color:var(--mut);font-size:11px}
+.gpt-hits b,.gpt-hits span{display:block}.gpt-hits span{color:var(--mut);font-size:13px}.gpt-hits mark{background:color-mix(in srgb,var(--ac) 30%,transparent);color:var(--fg);border-radius:3px}
+.gpt-day{text-align:center;margin:18px 0 8px;color:var(--mut);font-size:11px}
+.gpt-msg{display:flex;gap:8px;margin:0 0 12px;scroll-margin-top:140px}.gpt-msg.me{justify-content:flex-end}
+.gpt-col{min-width:0;max-width:100%}.gpt-msg.me .gpt-col{max-width:86%;display:flex;flex-direction:column;align-items:flex-end}
+.gpt-ava{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--bd);background:var(--card);color:var(--ac);font:700 11px var(--mono)}
+.gpt-msg.ai .gpt-col{flex:1}
+.gpt-bub{padding:2px 14px;border-radius:16px;border:1px solid var(--bd);background:var(--card);overflow-wrap:anywhere;max-width:100%}
+.gpt-msg.ai .gpt-bub{border-top-left-radius:4px}
+.gpt-msg.me .gpt-bub{border-bottom-right-radius:4px;background:color-mix(in srgb,var(--ac) 14%,var(--card));border-color:color-mix(in srgb,var(--ac) 30%,var(--bd))}
+.gpt-bub>*{margin-block:8px}.gpt-msg.hit .gpt-bub{outline:2px solid var(--ac)}
+.gpt-time{margin:3px 6px 0;color:var(--mut);font-size:10px}.gpt-time button{border:0;background:none;color:inherit;font:inherit;padding:2px 6px;cursor:pointer;text-decoration:underline}
+.gpt-files{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin-bottom:6px}.gpt-msg.me .gpt-files{justify-content:flex-end}
+.gpt-img{max-width:min(100%,320px);max-height:320px;border-radius:12px;border:1px solid var(--bd);cursor:zoom-in}
+.gpt-files audio{max-width:100%}
+.gpt-file{display:inline-block;padding:7px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font-size:12px;text-decoration:none;overflow-wrap:anywhere}.gpt-file small{color:var(--mut)}.gpt-file.off{opacity:.6}
+.gpt-ask{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:6px;align-items:center;margin-top:14px;padding:6px;border:1px solid var(--bd);border-radius:999px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 6px 24px #0004}
+.gpt-ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font:15px var(--ui);padding:6px 8px}
+.gpt-ask button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ac);color:var(--card);font:700 17px/1 var(--ui);cursor:pointer}
+.gpt-ask .gpt-back{background:var(--code);color:var(--fg)}.gpt-ask [hidden]{display:none}
+@media (max-width:899px){.gpt-ask{margin-right:62px}}
 </style>
 </head>
 <body>
@@ -1044,7 +1071,9 @@ const IC_OK='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"
 const EXT={md:'md',markdown:'md',mdx:'md',csv:'csv',tsv:'csv',json:'json',html:'html',htm:'html'};
 const CODE={yaml:'yaml',yml:'yaml',toml:'ini',ini:'ini',cfg:'ini',conf:'ini',properties:'properties',env:'bash',xml:'xml',plist:'xml',vue:'xml',log:'plaintext',txt:'plaintext',text:'plaintext',srt:'plaintext',rst:'plaintext',jsonl:'json',ndjson:'json',js:'javascript',mjs:'javascript',cjs:'javascript',jsx:'javascript',ts:'typescript',tsx:'typescript',py:'python',sh:'bash',bash:'bash',zsh:'bash',css:'css',scss:'scss',less:'less',java:'java',kt:'kotlin',c:'c',h:'c',cpp:'cpp',hpp:'cpp',cs:'csharp',go:'go',rs:'rust',php:'php',rb:'ruby',sql:'sql',lua:'lua',swift:'swift',dart:'dart',r:'r',tex:'latex',diff:'diff',patch:'diff',dockerfile:'dockerfile',makefile:'makefile',gradle:'gradle',gitignore:'plaintext',lock:'plaintext'};
 const BIN={pdf:'pdf',docx:'docx',xlsx:'xlsx',xlsm:'xlsx',pptx:'pptx',epub:'epub',cbz:'comic',zip:'comic'};
-const isBin=t=>Object.values(BIN).includes(t);
+/* 'chats' is a ChatGPT export read by the server: its text never comes into the page */
+const isBin=t=>t==='chats'||Object.values(BIN).includes(t);
+const EXPORT_NAME=/^conversations(-\d+)?\.json$/i;
 const kind=n=>{const e=ext(n);return BIN[e]?{type:BIN[e],bin:true}:EXT[e]?{type:EXT[e]}:CODE[e]?{type:'code',lang:CODE[e]}:null};
 const bdg=n=>(ext(n)||'TXT').toUpperCase().slice(0,4);
 const SUPPORTED=[['Documents','md pdf docx xlsx xlsm pptx epub'],['Archives and comics','zip cbz'],['Data and config','csv tsv json jsonl xml yaml toml ini env'],['Code','html css js ts py sh java kt go rs php sql'],['Text','txt log srt rst'],['Images','png jpg jpeg gif webp svg bmp avif'],['Audio','mp3 m4a aac ogg oga opus wav flac weba']];
@@ -1554,7 +1583,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.30.0';
+const VERSION='1.31.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1712,7 +1741,7 @@ function uiClick(k,a,id){
   return true;
 }
 function clearView(){
-  VF.close();
+  VF.close();Chats.forget();
   Reader.close();
   $('#path').textContent='';$('#mtx').textContent='';$('#msec').textContent='';window.hvBook=null;window.hvZoom=null;jobStop();
   frHide();$('main').style.display='';$('main').className='';
@@ -2125,6 +2154,8 @@ function zipView(d,z){
     if(t)open(t.dataset.zip);
     else if(f){const n=z.entries[+f.dataset.zi].n;open(/\.html?$/i.test(n)&&z.index?'web':'file',n)}
   };
+  /* a chat export: the way back from its file list */
+  if(z.chats){$('#tools').innerHTML='<button type="button">Chats</button>';$('#tools').firstChild.onclick=()=>show(d.id)}
   open(tabs[0][0]);
 }
 async function show(id){
@@ -2133,7 +2164,7 @@ async function show(id){
     if(ed.id===id){if(!ed.dirty&&d.text.replace(/\r\n?/g,'\n')!==ed.orig)edSet(d.text);refresh();return}
     park();
   }
-  jobStop();VF.close();window.hvBook=null;window.hvZoom=null;
+  jobStop();VF.close();Chats.forget();window.hvBook=null;window.hvZoom=null;
   if(shown&&shown===active&&shown!==id)pos[shown]=scrollY;
   shown=null;Extras.close();Reader.close();
   active=id;if(!open.includes(id))open.push(id);
@@ -2152,8 +2183,16 @@ async function show(id){
       if(active!==id||ed)return;
       const z=await zipInfo(d);
       if(active!==id||ed)return;
+      if(z&&z.chats&&await showChats(d,z))return;
+      if(active!==id||ed)return;
       /* a folder of pictures is still read as a comic */
       if(z&&(z.index||z.readme||!z.comic)){zipView(d,z);scrollTo(0,0);shown=id;return}
+    }
+    if(d.type==='chats'){
+      await srvReady;
+      if(active!==id||ed)return;
+      if(!await showChats(d)&&active===id){toast(Chats.error()||'Not a chat export');await rawJson(d)}
+      return;
     }
     const jb=jobStart();jb.onStop=()=>Reader.close();
     try{await Reader.show(d,$('#out'),$('#tools'))}finally{jobEnd(jb)}
@@ -2178,6 +2217,29 @@ async function show(id){
   if(d.type==='md')runMM();
   if(d.type==='md'||d.type==='code')runHL();
   Extras.after(d);
+}
+async function showChats(d,z){
+  const rel=srvRel(d);if(!rel)return false;
+  $('main').className='';
+  const extra=z?[['Files in the zip',()=>{Chats.forget();$('#tools').innerHTML='';zipView(d,z);scrollTo(0,0)}]]
+    :[['Raw JSON',()=>rawJson(d)]];
+  const jb=jobStart();
+  try{
+    if(!await Chats.show(d,$('#out'),$('#tools'),rel,extra))return false;
+  }finally{jobEnd(jb)}
+  if(active===d.id){shown=d.id;restoreY=0;showPath();updInfo(d)}
+  return true;
+}
+/* the export as the plain JSON file it is */
+async function rawJson(d){
+  try{
+    const r=await fetch(d.src,{cache:'no-store'});if(!r.ok)throw 0;
+    const size=+r.headers.get('content-length')||0;
+    if(size>BIG&&!await askBig(d.name,size))return;
+    d.text=await r.text();
+  }catch(e){return toast('Could not read the file')}
+  d.type='json';d.blob=null;d.size=d.text.length;safe(put('docs',d));
+  if(active===d.id){Chats.forget();await show(d.id)}
 }
 /* tables, copy, diagrams */
 function adapt(){}
@@ -2232,7 +2294,11 @@ async function openUrl(u){
       const type=(kind(last)||{type:'md'}).type;
       let size=0;try{const h=await fetch(u,{method:'HEAD',cache:'no-store'});size=+h.headers.get('content-length')||0}catch(e){}
       headSize=size;
-      if(tooBig(type,size)&&!await askBig(last,size))return;
+      if(EXPORT_NAME.test(last)&&u.startsWith(location.origin+'/f/'))
+        return await commit([{name,key:path,src:u,type:'chats',blob:null,size}],Object.create(null));
+      /* an export zip is read by the server, so its size does not matter here */
+      const chats=()=>ext(last)==='zip'&&zipInfo({src:u}).then(z=>z&&z.chats);
+      if(tooBig(type,size)&&!await chats()&&!await askBig(last,size))return;
     }
     jb=jobStart();
     if(IMG.test(ext(last))){
@@ -3829,6 +3895,7 @@ function backNav(){
   if(on('#md')){mdClose(false);return true}
   if(window.Menu&&Menu.close())return true;
   if(window.Music&&on('#mp')){Music.show(false);return true}
+  if(window.Chats&&!['#md','#tmenu','#lb','#pal','#st','#fab'].some(on)&&!(sbOpen&&innerWidth<900)&&Chats.back())return true;
   if($('.webui.full')){webFull($('.webui.full'),false);return true}
   if(on('#fab')){fabSet(false);return true}
   if(on('#tmenu')){closeTabMenu();return true}
@@ -4979,5 +5046,6 @@ window.hvKeyboard=()=>{
 <script src="panes.js"></script>
 <script src="music.js"></script>
 <script src="menu.js"></script>
+<script src="chats.js"></script>
 </body>
 </html>

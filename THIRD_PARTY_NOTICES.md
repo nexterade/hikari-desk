@@ -97,3 +97,7 @@ These were written again in plain JavaScript and CSS; no code or assets are copi
 - Morphing mark: "Geometrical birds slideshow" by Mikael Ainalem, https://codepen.io/ainalem/pen/rGvaaO
 - Morphing headline: "Three image transition" by Sandy Galabada (fork of work by zadvorsky), https://codepen.io/iamsandy/pen/GGKKLG
 - Card stream: "Carousel with drag and wheel" by Fabio Ottaviani, https://codepen.io/supah/pen/xxJMbbg
+
+## Ideas used in 1.31
+
+- The chat bubbles with an input bar at the bottom are inspired by the "automatic chatbot" CodePen by Sandy Galabada (https://codepen.io/iamsandy/pen/GEwVrN, MIT). No code or assets were copied.

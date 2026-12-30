@@ -2,6 +2,15 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.31.0] - 2026-12-30
+
+### Added
+- Reader for a ChatGPT data export: open the export zip, or a `conversations*.json` from the unpacked folder. Chat list by month, chat bubbles, search across all chats with a jump to the message, pictures, audio and attached files. Everything is read on the device by the server (`chats.py`), so a large export is not loaded into the browser.
+
+### Notes
+- Only the version of a chat that was on screen is shown; hidden prompts, reasoning and tool calls are left out.
+- HTML inside messages is shown as text, and pictures hosted on the web appear as links.
+
 ## [1.30.0] - 2026-12-30
 
 ### Added

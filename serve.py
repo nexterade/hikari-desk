@@ -23,6 +23,8 @@ import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, s
 import secrets, tempfile, threading, time, urllib.parse, webbrowser, zipfile, zlib
 import io, urllib.request
 
+import chats                              # ChatGPT export reader
+
 try:
     import rootfs                     # root access, used by the Android app only
 except ImportError:
@@ -98,6 +100,7 @@ def zip_info(full):
 
     pictures = sum(1 for n, _ in files if re.search(r'\.(png|jpe?g|gif|webp|avif|bmp)$', n, re.I))
     return {'entries': [{'n': n, 's': s} for n, s in sorted(files)[:MAX_ENTRIES]], 'total': len(files),
+            'chats': any(chats.EXPORT.search(n) for n, _ in files),
             'index': pick(r'(^|/)index\.html?$', page_rank),
             'readme': pick(r'(^|/)readme(\.(md|markdown|txt))?$', lambda f: (depth(f[0]), f[0])),
             'comic': bool(files) and pictures >= len(files) * 0.7
@@ -626,9 +629,57 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             res = find(q.get('p', [''])[0], q.get('q', [''])[0][:200], q.get('mode', [''])[0] == 'text')
             return self.send_error(404) if res is None else self.send_json(200, res)
+        if u.path in ('/api/chats', '/api/chat', '/api/chatfind', '/api/chatfile'):
+            return self.chat_api(u.path, urllib.parse.parse_qs(u.query))
         if u.path.startswith('/f/') and self.headers.get('Range'):
             return self.send_range()
         return super().do_GET()
+
+    def chat_api(self, path, q):
+        """A ChatGPT export: the list of chats, one chat, a search, or an attached file."""
+        full = preview_path(q.get('path', [''])[0].strip('/'))
+        if not full or not os.path.exists(full):
+            return self.send_json(404, {'error': 'Not found'})
+        try:
+            export = chats.open_export(full, ROOT)
+            if path == '/api/chats':
+                return self.send_json(200, chats.listing(export))
+            if path == '/api/chat':
+                i = q.get('i', [''])[0]
+                return self.send_json(200, chats.chat(export, int(i) if i.isdigit() else -1))
+            if path == '/api/chatfind':
+                return self.send_json(200, chats.search(export, q.get('q', [''])[0][:200]))
+        except chats.ChatError as e:
+            return self.send_json(422, {'error': str(e)})
+        return self.chat_file(export, q.get('id', [''])[0])
+
+    def chat_file(self, export, key):
+        if key not in export.assets:
+            return self.send_error(404)
+        try:
+            f, size = export.open_asset(key)
+        except chats.BROKEN:
+            return self.send_error(404)
+        with f:
+            try:
+                head = f.read(16)
+            except chats.BROKEN:
+                return self.send_error(404)
+            kind = chats.sniff(head)
+            self.send_response(200)
+            self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(size))
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Content-Security-Policy', 'sandbox')
+            self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+            if kind == 'application/octet-stream':
+                self.send_header('Content-Disposition', 'attachment')
+            self.end_headers()
+            try:
+                self.wfile.write(head)
+                shutil.copyfileobj(f, self.wfile)
+            except chats.BROKEN:
+                self.close_connection = True
 
     def send_range(self):
         """One byte range of a browsed file, so audio can be seeked."""

@@ -10,16 +10,12 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.30.0',
+    version: '1.31.0',
     items: [
-      'New scrolling book reader: section index, text size, themes, fonts, full screen and bookmarks',
-      'Search inside the file you are viewing, also in the book reader (Ctrl+F)',
-      'New Home: morphing logo and headline, an endless card stream, live look previews and a wider desktop layout',
-      'Settings open as a half screen panel, so changes show right away',
-      'Optional auto correction from your own words (off by default)',
-      'Save lights up only when there are changes; the touchpad button has a label and lights up again',
-      'Paper backgrounds are now No paper, Paper, Sepia and Night',
-      'Fixed: a source code zip could open as a comic after restarting the app'
+      'Read your ChatGPT export: open the zip (or conversations*.json) to get chats as bubbles, grouped by month',
+      'Search words across all chats and jump straight to the message',
+      'Pictures, audio and attached files from the export show inside the chat',
+      'Read on your device: large exports are not loaded into the browser'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
