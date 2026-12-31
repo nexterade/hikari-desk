@@ -10,11 +10,10 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.33.0',
+    version: '1.32.0',
     items: [
-      'The ChatGPT export reader is back, with a Back button, Copy chat and tidier widget tags',
-      'Open URL is now a small browser: read pages, search, and download files or source zips with their size shown first',
-      'Did you know: glossary tips under the tabs and on Home, in Indonesian or English'
+      'The ChatGPT export reader moved to its own app, HIKARI ./GHOST',
+      'Export zips open like any other zip again'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

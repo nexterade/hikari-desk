@@ -2,13 +2,6 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
-## [1.33.0] - 2026-12-31
-
-### Added
-- The ChatGPT export reader is back (removed in 1.32.0), with a Back button, Copy chat as Markdown, and `badge` / `AsyncImage` widget tags shown as plain text or left out.
-- A small browser behind Open URL: web pages as a clean reader without scripts, search by words, back and forward, and downloads (source zips, direct links, any file) with the size shown first. Files are saved in `HikariDownloads` and opened. The server does the fetching, so sites that block other origins work.
-- "Did you know" tips from a glossary: a ticker under the tabs, a card on Home, and a searchable list. Indonesian (all terms) or English (a selection). Settings can hide the ticker or change the language.
-
 ## [1.32.0] - 2026-12-30
 
 ### Removed
