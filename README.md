@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.31.0-c5ee34?style=flat-square" alt="version 1.31.0">
+  <img src="https://img.shields.io/badge/version-1.33.0-c5ee34?style=flat-square" alt="version 1.33.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -46,6 +46,12 @@ termux-setup-storage          # to reach your phone's files
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
 > Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
+
+## New in 1.33
+
+- **Chat export reader:** open a ChatGPT export zip or `conversations*.json`.
+- **Mini browser:** Open URL reads pages (no scripts) and downloads files into `HikariDownloads` after showing the size. It needs the local server or the app. Addresses on the device itself are refused. The default search is DuckDuckGo, so typed words are sent there.
+- **Tips:** glossary "did you know" under the tabs and on Home.
 
 ## Screenshots
 
@@ -119,7 +125,6 @@ For rooted phones (Magisk, KernelSU, SukiSU, APatch). Allow HikariDesk in your r
 - PDF, Office, EPUB and comics, see [Supported formats](#supported-formats).
 - Book mode: a scrolling reader with a section index, text size, themes, fonts, full screen and bookmarks, or pages that flip, slide or fade.
 - Search inside the file you are viewing (Ctrl+F).
-- [ChatGPT export](#chatgpt-export) reader.
 - Picture properties: size, camera EXIF and GPS location.
 - Long code blocks fold.
 - [Web preview](#web-preview) for HTML, PHP pages (HTML part only) and JavaScript.
@@ -178,15 +183,6 @@ The page runs in a sandbox and can read files in its own folder and the one abov
 ### Zip files
 
 A zip from your folders that holds `index.html` opens as a web preview (the built one in `dist` or `build` comes first), a zip with a readme opens the readme, and **Files** lists the rest. Nothing is unpacked to the disk. A zip that is mostly pictures still opens as a comic. Password-protected zips do not open, and pages that use paths starting with `/` will not find their files.
-
-## ChatGPT export
-
-Open the export zip from your folders, or `conversations-000.json` in the unpacked folder (the other `conversations-*.json` files next to it are read too). Chats are listed by month and shown as bubbles. The bar at the bottom searches all chats and jumps to the message.
-
-- The server reads the export on your device and sends the browser one chat at a time. It needs the local server (or the Android app), not a file picked in a plain browser.
-- Only the version of a chat that was on screen is shown; hidden prompts, reasoning and tool calls are left out.
-- HTML in messages is shown as text and web pictures become links.
-- Up to 256 MB of conversation JSON; attachments can be any size.
 
 ## Touchpad
 

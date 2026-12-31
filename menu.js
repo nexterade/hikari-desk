@@ -10,12 +10,11 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.31.0',
+    version: '1.33.0',
     items: [
-      'Read your ChatGPT export: open the zip (or conversations*.json) to get chats as bubbles, grouped by month',
-      'Search words across all chats and jump straight to the message',
-      'Pictures, audio and attached files from the export show inside the chat',
-      'Read on your device: large exports are not loaded into the browser'
+      'The ChatGPT export reader is back, with a Back button, Copy chat and tidier widget tags',
+      'Open URL is now a small browser: read pages, search, and download files or source zips with their size shown first',
+      'Did you know: glossary tips under the tabs and on Home, in Indonesian or English'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

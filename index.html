@@ -838,6 +838,8 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #st.sub .cat{border:0}#st.sub .sgb{border:0;margin:0;padding:6px 0 0}
 @media (prefers-reduced-motion:reduce){#st.on .box{animation:none}}
 .gpt{display:flex;flex-direction:column;min-height:60vh}
+.gpt-top{position:sticky;top:calc(var(--hh,90px) + 8px);z-index:4;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.gpt-top button{pointer-events:auto;padding:7px 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:12px;box-shadow:0 6px 18px #0005}
 .gpt-head h2{margin:4px 0 0;font-size:1.25em;overflow-wrap:anywhere}.gpt-head p{margin:2px 0 14px;color:var(--mut);font-size:12px}
 .gpt-body{flex:1;min-width:0}
 .gpt-list h3,#out .gpt-list h3{margin:16px 4px 6px;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
@@ -864,6 +866,43 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .gpt-ask button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ac);color:var(--card);font:700 17px/1 var(--ui);cursor:pointer}
 .gpt-ask .gpt-back{background:var(--code);color:var(--fg)}.gpt-ask [hidden]{display:none}
 @media (max-width:899px){.gpt-ask{margin-right:62px}}
+#web{display:none;position:fixed;inset:0;z-index:55;flex-direction:column;background:var(--bg);color:var(--fg);padding-top:env(safe-area-inset-top,0px)}
+#web.on{display:flex}
+.web-bar,.web-tools,.web-note{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--rail);border-bottom:1px solid var(--bd)}
+.web-bar button{min-width:40px;height:40px;padding:0 8px;border-radius:12px}.web-bar button:disabled{opacity:.35}
+.web-bar input{flex:1;min-width:0;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:14px var(--ui)}
+.web-tools{overflow-x:auto;padding-block:6px}.web-tools button{flex:none;font-size:12px;padding:6px 12px;border-radius:999px}
+.web-tools [hidden],.web-note[hidden]{display:none}
+.web-note span{flex:1;font-size:12px;color:var(--ac);overflow-wrap:anywhere}
+.web-body{flex:1;overflow:auto;padding:14px 16px 40px;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box;line-height:1.6;overflow-wrap:anywhere}
+.web-body a{color:var(--ac)}.web-body img{max-width:100%;height:auto;border-radius:8px}
+.web-body pre{overflow:auto;background:var(--code);padding:12px;border-radius:10px;font:12px/1.5 var(--mono)}
+.web-body table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}.web-body td,.web-body th{border:1px solid var(--bd);padding:4px 8px;vertical-align:top}
+.web-body .web-title{font-size:1.4em;line-height:1.3;border-bottom:1px solid var(--bd);padding-bottom:8px}
+body.webon{overflow:hidden}
+#tip{display:flex;align-items:center;gap:8px;width:100%;height:28px;min-height:0;padding:0;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:var(--rail);color:var(--mut);font:12px var(--ui);text-align:left;overflow:hidden;box-shadow:none}
+#tip[hidden]{display:none}
+.tip-label{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 14px 0 10px;background:var(--fill);color:var(--ink);font-weight:800;font-size:10px;letter-spacing:.08em;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.tip-win{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.tip-run{display:inline-block;white-space:nowrap}.tip-run b{color:var(--fg)}
+.tip-run.in{animation:tipin .35s ease-out}
+.tip-run.move{animation:tipin .35s ease-out,tipgo var(--secs) linear 1.6s forwards}
+@keyframes tipin{from{opacity:0;transform:translateY(60%)}}
+@keyframes tipgo{to{transform:translateX(var(--far))}}
+@media (prefers-reduced-motion:reduce){.tip-run.in,.tip-run.move{animation:none}.tip-run.move{display:block;overflow:hidden;text-overflow:ellipsis}}
+#tipcard{margin:14px 0 4px;border:1px solid var(--bd);border-left:6px solid var(--fill);border-radius:4px 18px 18px 4px;background:linear-gradient(100deg,color-mix(in srgb,var(--fill) 14%,var(--card)),var(--card) 65%);text-align:left}
+#tipcard:empty{display:none}
+.tc-in{padding:14px 16px}.tc-in small{display:block;color:var(--ac);font-weight:800;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.tc-in b{display:block;margin:4px 0 2px;font-size:1.35em;line-height:1.3;color:var(--fg)}
+.tc-in p{margin:0 0 10px;color:var(--mut);line-height:1.55}
+.tc-btns{display:flex;gap:6px;flex-wrap:wrap}.tc-btns button{min-width:38px;padding:6px 12px;border-radius:999px;font-size:12px}
+#gls{display:none;position:fixed;inset:0;z-index:55;flex-direction:column;background:var(--bg);color:var(--fg);padding-top:env(safe-area-inset-top,0px)}
+#gls.on{display:flex}
+.gls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--rail);border-bottom:1px solid var(--bd)}.gls-head h2{margin:0;font-size:1.1em}
+.gls-find{display:flex;gap:6px;padding:10px 16px 0}.gls-find input,.gls-find select{min-width:0;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:14px var(--ui)}
+.gls-find input{flex:1}.gls-find select{max-width:45%}
+.gls-count{margin:8px 16px;color:var(--mut);font-size:12px}
+#gls dl{flex:1;overflow:auto;margin:0;padding:0 16px 30px}#gls dt{font-weight:700;margin-top:12px}#gls dt.now{color:var(--ac)}#gls dd{margin:2px 0 0;color:var(--mut);line-height:1.5;font-size:.92em}
 </style>
 </head>
 <body>
@@ -926,7 +965,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 </div>
 <input id="f" type="file" multiple hidden>
 <input id="fd" type="file" webkitdirectory multiple hidden>
-<div class="ur" hidden><input id="url" placeholder="Raw or GitHub link" aria-label="Link to open" autocapitalize="off" autocomplete="off" inputmode="url"><button data-a="url">Go</button></div>
+<div class="ur" hidden><input id="url" placeholder="Link, address or search" aria-label="Link to open or words to search" autocapitalize="off" autocomplete="off" inputmode="url"><button data-a="url">Go</button></div>
 <div id="sFiles"></div>
 <div id="sOpen"></div>
 <div id="sOut"></div>
@@ -1023,6 +1062,8 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 <label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
 </div></details>
 <details class="cat"><summary>LAYOUT</summary><div class="sgb">
+<label class="o"><input type="checkbox" data-k="tips"><span>Tips under the tabs<small>"Did you know" from the glossary. The card on Home stays.</small></span></label>
+<label class="o" style="display:block">Tips language<select data-k="tipLang"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></label>
 <label class="o"><input type="checkbox" data-k="menuAnim"><span>Menu animation<small>The slanted open and close effect of the main menu.</small></span></label>
 <label class="o"><input type="checkbox" data-k="smooth"><span>Smooth scrolling<small>Glide to search results, headings, line numbers and the top.</small></span></label>
 <label class="o"><input type="checkbox" data-k="wrap"><span>Wrap long lines<small>Off = scroll sideways. On = long lines continue below.</small></span></label>
@@ -1094,7 +1135,7 @@ let hist=[],open=[],active=null,att=Object.create(null),sbOpen=false,fs=16,th='d
 let curBase=null,slugs={},toc=[],CS=null;
 let ed=null,SRV=null,lastLs=null,srvReady=null;
 /* settings */
-const DEF={v:10,curtip:true,autocorrect:false,bkMode:'scroll',bkSize:17,bkTheme:'auto',bkFont:'auto',menuAnim:true,mdbar:false,bright:0,expand:true,bgplay:true,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'dock',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:true,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'arimo',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
+const DEF={v:10,tips:true,tipLang:'id',curtip:true,autocorrect:false,bkMode:'scroll',bkSize:17,bkTheme:'auto',bkFont:'auto',menuAnim:true,mdbar:false,bright:0,expand:true,bgplay:true,ln:true,ui:true,tree:true,zoom:1,cmode:'strip',rtl:false,wrap:false,live:true,words:true,close:true,rename:true,sort:'name',dirs:true,unk:true,hl:true,cs:'default',sug:'dock',sym:false,fx:null,fy:null,fold:{},pairs:true,auto:false,smooth:true,accent:'hikari',keys:true,pad:'dock',padOn:true,padMin:false,padSens:'slow',padSX:70,padSY:50,padSize:'l',vib:20,root:false,crAuto:true,vibMove:true,padAlpha:'glass',padTaps:true,padX:null,padY:null,custom:'#7c5cff',uifont:'system',codefont:'arimo',fxlines:'all',fxstyle:'shapes',parallax:true,fps:'60',turn:'flip',paper:'none',paperTone:'own',paperStr:'normal',collapse:true,webDesk:false,bul:true,cap:true,ws:false,curline:true,tabn:'2'};
 let S={...DEF};try{const o=JSON.parse(localStorage.getItem('hv-set'));if(o){S={...DEF,...o};if(o.fxstyle==='synthwave'||o.fxstyle==='crt')S.fxstyle='aurora';
   if(S.cs==='monokai'||S.cs==='dracula')S.cs='hikari';else if(S.cs==='solar')S.cs='hikari-light';
   if(!(o.v>=2)){if(S.fxlines==='home')S.fxlines='all';if(S.accent==='hikari')S.accent='ocean'}
@@ -1583,7 +1624,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.31.0';
+const VERSION='1.33.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1599,6 +1640,7 @@ function renderHome(){
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
    +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
+   +'<div id="tipcard"></div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
    +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),img:d.type==='img'?d.text:'',text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,160)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))
@@ -1607,6 +1649,7 @@ function renderHome(){
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
    +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-desk" target="_blank" rel="noopener">github.com/nexterade/hikari-desk</a></p>';
   dashStart();
+  if(window.Tips)Tips.paint();
 }
 /* one-tap looks: a background effect plus an accent */
 const PRESETS=[['shapes','hikari'],['shapes','neon'],['shapes','oled'],['shapes','ocean'],['circuit','neon'],['circuit','ocean'],['circuit','hikari'],['aurora','neon'],['aurora','ocean'],['aurora','hikari'],['particles','oled'],['particles','ocean'],['waves','neon'],['waves','ocean'],['waves','hikari']];
@@ -2283,6 +2326,9 @@ async function openUrl(u){
   u=(u||'').trim();if(!u)return;
   const g=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
   if(g)u='https://raw.githubusercontent.com/'+g[1]+'/'+g[2]+'/'+g[3];
+  /* other sites go through the server: no CORS limit, pages get the reader, files are downloaded */
+  if(SRV&&window.Web&&/^https?:\/\//i.test(u)&&!u.startsWith(location.origin+'/')){if(innerWidth<900)setSb(false);return Web.open(u)}
+  if(SRV&&window.Web&&u&&!/^(https?|blob|data|file):/i.test(u)){if(innerWidth<900)setSb(false);return Web.open(u)}
   const path=u.split(/[?#]/)[0],parts=path.split('/').filter(Boolean);
   let last=parts[parts.length-1]||'',name=parts.slice(-2).join('/');
   try{last=decodeURIComponent(last);name=decodeURIComponent(name)}catch(_){}
@@ -3283,7 +3329,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
-  S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='padSens'&&PADSPD[S[k]])[S.padSX,S.padSY]=PADSPD[S[k]];saveS();applyS();syncSet();if(k==='uifont'||k==='codefont')applyFonts();if(k==='fxstyle'&&S.paper!=='none')setPaper('none');if(k==='paperTone'||k==='paperStr'){applyPaper();applyTh();paperList()}
+  S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='padSens'&&PADSPD[S[k]])[S.padSX,S.padSY]=PADSPD[S[k]];saveS();applyS();syncSet();if((k==='tips'||k==='tipLang')&&window.Tips)Tips.apply();if(k==='uifont'||k==='codefont')applyFonts();if(k==='fxstyle'&&S.paper!=='none')setPaper('none');if(k==='paperTone'||k==='paperStr'){applyPaper();applyTh();paperList()}
   if(k==='sort'||k==='dirs'||k==='unk')renderLs();
   if(k==='tree'&&lastLs){lsQ='';ls(here(),true)}
 });
@@ -3891,6 +3937,8 @@ $('#st').addEventListener('click',e=>{if(e.target.id==='st')return e.target.clas
 function backNav(){
   if(jobStop(true))return true;
   if(VF.close())return true;
+  if(window.Web&&!$('#md').classList.contains('on')&&Web.back())return true;
+  if(window.Tips&&Tips.close())return true;
   const on=id=>$(id).classList.contains('on');
   if(on('#md')){mdClose(false);return true}
   if(window.Menu&&Menu.close())return true;
@@ -5047,5 +5095,9 @@ window.hvKeyboard=()=>{
 <script src="music.js"></script>
 <script src="menu.js"></script>
 <script src="chats.js"></script>
+<script src="web.js"></script>
+<script src="glossary.js"></script>
+<script src="tips.js"></script>
+<script>Tips.apply();setHH()</script>
 </body>
 </html>

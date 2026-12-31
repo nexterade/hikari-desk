@@ -16,7 +16,12 @@ window.Chats=(()=>{
 
   /* Chat text is Markdown, but any HTML in it is shown as written, and pictures
      on the web become links: opening an old chat must not call out to anyone. */
+  /* ChatGPT writes some widgets as tags; show their words, not the markup (code stays as it is) */
+  const tidy=text=>text.split(/(```[\s\S]*?(?:```|$))/).map((p,i)=>i%2?p:p
+    .replace(/<badge\b[^>]*>([\s\S]*?)<\/badge>/gi,'**$1**')
+    .replace(/<AsyncImage\b[^>]*?(?:\/>|>\s*<\/AsyncImage>|>)/gi,'')).join('');
   function body(text){
+    text=tidy(text);
     const t=text.replace(/</g,'\uE000').replace(/!\[([^\]]*)\]\((https?:[^)\s]+)[^)]*\)/g,(m,a,u)=>'['+(a||'image')+']('+u+')');
     return md(t).replace(/\uE000/g,'&lt;');
   }
@@ -42,7 +47,13 @@ window.Chats=(()=>{
   function paint(html){
     unmark();v.seq++;
     v.root.querySelector('.gpt-body').innerHTML=html;
-    v.root.querySelector('.gpt-back').hidden=v.state.view==='list';
+    const inner=v.state.view!=='list';
+    v.root.querySelector('.gpt-back').hidden=!inner;
+    if(inner){
+      const top=document.createElement('div');top.className='gpt-top';
+      top.innerHTML='<button type="button" data-up aria-label="Back">‹ Back</button>'+(v.state.view==='chat'?'<button type="button" data-copyall>Copy chat</button>':'');
+      v.root.querySelector('.gpt-body').prepend(top);
+    }
   }
   function showList(restore){
     v.state.view='list';v.chat=null;
@@ -140,7 +151,9 @@ window.Chats=(()=>{
     me.root.querySelector('.gpt-back').onclick=()=>{clearTimeout(timer);up()};
     me.root.addEventListener('click',e=>{
       const c=e.target.closest('[data-chat]'),cp=e.target.closest('[data-copy]'),im=e.target.closest('.gpt-img');
-      if(c){const to=c.dataset.to;showChat(+c.dataset.chat,to===undefined?undefined:+to,to===undefined?'':me.state.q);if(to===undefined){me.state.q='';input.value=''}}
+      if(e.target.closest('[data-up]')){clearTimeout(timer);up()}
+      else if(e.target.closest('[data-copyall]')){if(me.chat)copyText('# '+me.chat.title+'\n\n'+me.chat.msgs.filter(m=>m.x).map(m=>'**'+(m.r==='user'?'You':'ChatGPT')+':**\n\n'+m.x).join('\n\n---\n\n')+'\n').then(ok=>toast(ok?'Chat copied as Markdown':'Could not copy'))}
+      else if(c){const to=c.dataset.to;showChat(+c.dataset.chat,to===undefined?undefined:+to,to===undefined?'':me.state.q);if(to===undefined){me.state.q='';input.value=''}}
       else if(cp&&me.chat)copyText(me.chat.msgs[+cp.dataset.copy].x).then(ok=>toast(ok?'Message copied':'Could not copy'));
       else if(im){const x=new Image();x.src=im.src;zoomOpen(x)}
     });

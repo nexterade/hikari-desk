@@ -22,8 +22,10 @@ Listens on 127.0.0.1 only (this device).
 import argparse, hmac, http.cookies, http.server, json, os, re, shlex, shutil, subprocess, sys
 import secrets, tempfile, threading, time, urllib.parse, webbrowser, zipfile, zlib
 import io, urllib.request
+import http.client
 
 import chats                              # ChatGPT export reader
+import webget                             # mini browser
 
 try:
     import rootfs                     # root access, used by the Android app only
@@ -623,6 +625,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.root_file(u.path)
         if u.path == '/api/ls':
             return self.ls(urllib.parse.parse_qs(u.query).get('p', [''])[0])
+        if u.path == '/api/web':
+            return self.web_probe(u)
         if u.path == '/api/trash':
             return self.send_json(200, {'items': trash_list()})
         if u.path == '/api/find':
@@ -634,6 +638,55 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if u.path.startswith('/f/') and self.headers.get('Range'):
             return self.send_range()
         return super().do_GET()
+
+    def web_probe(self, u):
+        if not self.host_ok() or self.headers.get('X-HV') != '1':
+            return self.send_json(403, {'error': 'Forbidden'})
+        url = urllib.parse.parse_qs(u.query).get('url', [''])[0][:4000]
+        try:
+            return self.send_json(200, webget.probe(url))
+        except webget.WebError as e:
+            return self.send_json(502, {'error': str(e)})
+        except (OSError, ValueError, http.client.HTTPException):
+            return self.send_json(502, {'error': 'Could not read that address'})
+
+    def web_get(self):
+        """Download into the root folder; progress is sent as one JSON object per line."""
+        if not self.host_ok() or self.headers.get('X-HV') != '1':
+            return self.send_json(403, {'error': 'Forbidden'})
+        if READONLY:
+            return self.send_json(403, {'error': 'Server was started with --readonly'})
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            if not 0 < n <= 65536:
+                raise ValueError
+            url = str(json.loads(self.rfile.read(n))['url'])[:4000]
+        except (ValueError, KeyError, TypeError):
+            return self.send_json(400, {'error': 'Bad request'})
+        base = os.path.join(ROOT, 'Download')
+        folder = os.path.join(base if os.path.isdir(base) else ROOT, 'HikariDownloads')
+        if not inside(ROOT, os.path.realpath(folder)):
+            return self.send_json(400, {'error': 'The download folder is outside the root folder'})
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/x-ndjson')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.end_headers()
+        self.close_connection = True
+
+        def tell(obj):
+            self.wfile.write((json.dumps(obj) + '\n').encode())
+            self.wfile.flush()
+        try:
+            try:
+                path, size = webget.download(url, folder, lambda got, total: tell({'got': got, 'size': total}))
+                tell({'done': os.path.relpath(path, ROOT).replace(os.sep, '/'), 'size': size})
+            except webget.WebError as e:
+                tell({'error': str(e)})
+            except http.client.HTTPException:
+                tell({'error': 'The download was interrupted'})
+        except ConnectionError:
+            pass                    # stopped by the user; the partial file is already removed
 
     def chat_api(self, path, q):
         """A ChatGPT export: the list of chats, one chat, a search, or an attached file."""
@@ -754,6 +807,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(409, {'error': str(e)})
             except OSError as e:
                 return self.send_json(502, {'error': getattr(e, 'strerror', None) or str(getattr(e, 'reason', e))})
+        if u.path == '/api/webget':
+            return self.web_get()
         if u.path == '/api/preview':
             return self.preview_new(u)
         if u.path in ('/api/root', '/api/rootsave'):
