@@ -2,6 +2,20 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.37.0] - 2027-01-01
+
+### Added
+- An example for every glossary term (Indonesian).
+- Looks: all 150 pairs of 15 colors and 10 effects, grouped by color, behind "Show all". New previews for snow, rain, matrix, fog and starfield.
+- A light version of the Nord color scheme.
+
+### Changed
+- The term in the ticker, the Home card and the glossary uses the theme color, including its question mark.
+- Ticker phrasing is friendlier and speaks to the reader, with more openers.
+- Color schemes are one entry each (Hikari, Tokyo, IntelliJ, IntelliJ High Contrast, VS Code, Nord, Pernah, GitHub) and switch with day and night. A saved light or dark variant moves to its family.
+- Home shows nine looks first. The Looks and Supported sections no longer fold.
+- Supported formats are a looping row that drifts, pauses under your finger and can be swiped. It stays still when reduced motion is on.
+
 ## [1.36.0] - 2026-12-31
 
 ### Added

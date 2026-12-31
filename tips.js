@@ -5,9 +5,26 @@ window.Tips=(()=>{
   const G=window.GLOSSARY;
   const TEXT={
     id:{label:'TAU GAK?',hint:'Geser untuk ganti · ketuk untuk semua istilah',ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
-      say:[(t,d)=>[['Apakah kamu tahu? '+d+' Itu namanya '],[t,1],['.']],(t,d)=>[['Gue kasih tau nih: '],[t,1],['. '+d]],(t,d,c)=>[['Di '+c+', '],[t,1],[' artinya begini. '+d]],(t,d)=>[['Pernah dengar '],[t,1],['? '+d]],(t,d)=>[[t,1],[', versi singkatnya: '+d]]]},
+      say:[
+        (t,d)=>[['Apakah kamu tahu? '+d+' Nah, itu namanya '],[t,1],['.']],
+        (t,d)=>[['Pernah menemukan istilah '],[t+'?',1],[' Gampangnya gini: '+d]],
+        (t,d)=>[['Sederhananya, '],[t,1],[' itu begini: '+d]],
+        (t,d)=>[['Dalam praktiknya, kamu bakal ketemu '],[t,1],[' buat urusan ini: '+d]],
+        (t,d,c)=>[['Di dunia '+c+', '],[t,1],[' artinya begini: '+d]],
+        (t,d)=>[['Pernah dengar '],[t+'?',1],[' Jadi gini: '+d]],
+        (t,d)=>[['Biar kamu nggak bingung, '],[t,1],[' artinya begini: '+d]],
+        (t,d)=>[['Yuk kenalan sama '],[t,1],['. '+d]],
+        (t,d)=>[['Catat, ya. '],[t,1],[': '+d]],
+        (t,d)=>[['Masih asing sama '],[t+'?',1],[' Santai, intinya begini: '+d]]]},
     en:{label:'DID YOU KNOW?',hint:'Swipe for another · tap for all terms',ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
-      say:[(t,d)=>[['Did you know? '+d+' That is '],[t,1],['.']],(t,d)=>[['Quick one: '],[t,1],['. '+d]],(t,d,c)=>[['In '+c+', '],[t,1],[' means this. '+d]],(t,d)=>[['Heard of '],[t,1],['? '+d]],(t,d)=>[[t,1],[', in short: '+d]]]}};
+      say:[
+        (t,d)=>[['Did you know? '+d+' That is called '],[t,1],['.']],
+        (t,d)=>[['Ever come across '],[t+'?',1],[' In short: '+d]],
+        (t,d)=>[['Put simply, '],[t,1],[' works like this: '+d]],
+        (t,d)=>[['In practice, you will meet '],[t,1],[' when it comes to this: '+d]],
+        (t,d,c)=>[['In '+c+', '],[t,1],[' means this: '+d]],
+        (t,d)=>[['Heard of '],[t+'?',1],[' Here it is: '+d]],
+        (t,d)=>[['Say hello to '],[t,1],['. '+d]]]}};
   const lang=()=>S.tipLang==='en'?'en':'id',T=()=>TEXT[lang()];
   const usable=()=>G.items.map((x,i)=>i).filter(i=>lang()==='id'||G.items[i][3]);
   let queue=[],at=0,made='',timer=0,cur=null,anim=null,cardOpen=false;
