@@ -97,3 +97,20 @@ These were written again in plain JavaScript and CSS; no code or assets are copi
 - Morphing mark: "Geometrical birds slideshow" by Mikael Ainalem, https://codepen.io/ainalem/pen/rGvaaO
 - Morphing headline: "Three image transition" by Sandy Galabada (fork of work by zadvorsky), https://codepen.io/iamsandy/pen/GGKKLG
 - Card stream: "Carousel with drag and wheel" by Fabio Ottaviani, https://codepen.io/supah/pen/xxJMbbg
+
+## Colors used in 1.34
+
+The "Pernah" theme and color scheme use the color values from `palette.json` of PERNAH Syntax Theme 1.0.0:
+
+> MIT License. Copyright (c) 2026 PERNAH Syntax Theme contributors. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: the above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+PERNAH brand identity and source design tokens remain associated with the PERNAH project.
+
+## Ideas used in 1.33
+
+- The tips ticker borrows the look of a broadcast news ticker; no code or art was copied.
+- `glossary.js` is built from the project owner's Creative Glossary.
+
+## Ideas used in 1.31
+
+- The chat bubbles with an input bar at the bottom are inspired by the "automatic chatbot" CodePen by Sandy Galabada (https://codepen.io/iamsandy/pen/GEwVrN, MIT). No code or assets were copied.

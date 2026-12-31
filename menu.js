@@ -10,10 +10,12 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.32.0',
+    version: '1.34.0',
     items: [
-      'The ChatGPT export reader moved to its own app, HIKARI ./GHOST',
-      'Export zips open like any other zip again'
+      'New look: the PERNAH theme and syntax colors (day and night), with four PERNAH cards under Looks',
+      'An Edit button next to the + button; editing starts where you were reading',
+      'More Markdown buttons: code fences, task ticks, alignment, breaks, tables and more',
+      'Looks and Supported open and close; new app icon and tab icon'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

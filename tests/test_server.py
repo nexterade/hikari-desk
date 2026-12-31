@@ -98,10 +98,60 @@ class ServerTest(unittest.TestCase):
             serve.clipboard_get, serve.TOKEN = None, ''
 
     def test_viewer_files_have_script_types(self):
-        for path in ('/reader.js', '/panes.js', '/music.js', '/menu.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
+        for path in ('/reader.js', '/panes.js', '/music.js', '/menu.js', '/chats.js', '/web.js', '/tips.js', '/glossary.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
             status, r, _ = self.req('GET', path)
             self.assertEqual(status, 200)
             self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
+
+    def chat_export(self):
+        def conv(title, current, extra):
+            mapping = {'r': {'message': None, 'parent': None},
+                       'a': {'parent': 'r', 'message': {'author': {'role': 'user'}, 'create_time': 1,
+                             'content': {'content_type': 'text', 'parts': ['find the Needle']}, 'metadata': extra}},
+                       'b': {'parent': 'a', 'message': {'author': {'role': 'assistant'}, 'recipient': 'all',
+                             'content': {'content_type': 'text', 'parts': [title + ' answer']}, 'metadata': {}}},
+                       'old': {'parent': 'a', 'message': {'author': {'role': 'assistant'},
+                               'content': {'content_type': 'text', 'parts': ['abandoned']}}}}
+            return {'title': title, 'update_time': len(title), 'current_node': current, 'mapping': mapping}
+        files = {'conversations-000.json': json.dumps([conv('one', 'b', {'attachments': [
+                     {'id': 'file_ab12', 'name': 'shot.png'}, {'id': 'file-zz', 'name': 'page.html'}]})]),
+                 'conversations-001.json': json.dumps([conv('second', 'b', {})]),
+                 'file_ab12.dat': b'\x89PNG\r\n\x1a\nrest', 'file-zz-page.html': b'<script>x</script>'}
+        with zipfile.ZipFile(os.path.join(self.root, 'e.zip'), 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        os.mkdir(os.path.join(self.root, 'dir'))
+        for name, data in files.items():
+            with open(os.path.join(self.root, 'dir', name), 'wb') as f:
+                f.write(data.encode() if isinstance(data, str) else data)
+
+    def test_chat_export_from_zip_and_folder(self):
+        self.chat_export()
+        for path in ('e.zip', 'dir/conversations-001.json', 'dir'):
+            status, _, data = self.req('GET', '/api/chats?path=' + path)
+            self.assertEqual(status, 200, path)
+            self.assertEqual([c['title'] for c in json.loads(data)['chats']], ['second', 'one'], path)
+            got = json.loads(self.req('GET', '/api/chat?path=%s&i=1' % path)[2])
+            self.assertEqual([m['x'] for m in got['msgs']], ['find the Needle', 'one answer'])
+            self.assertEqual([(f['k'], f['ok']) for f in got['msgs'][0]['f']], [('image', True), ('file', True)])
+            hits = json.loads(self.req('GET', '/api/chatfind?path=%s&q=needle' % path)[2])
+            self.assertEqual((hits['total'], hits['hits'][0]['hit']), (2, 'Needle'))
+            status, r, data = self.req('GET', '/api/chatfile?path=%s&id=file_ab12' % path)
+            self.assertEqual((status, r.getheader('Content-Type')), (200, 'image/png'))
+            self.assertTrue(data.endswith(b'rest'))
+            status, r, _ = self.req('GET', '/api/chatfile?path=%s&id=file-zz' % path)
+            self.assertEqual(r.getheader('Content-Type'), 'application/octet-stream')
+            self.assertEqual(r.getheader('Content-Disposition'), 'attachment')
+
+    def test_chat_export_refuses_other_input(self):
+        self.chat_export()
+        with open(os.path.join(self.root, 'conversations.json'), 'w') as f:
+            f.write('{"a": 1}')
+        self.assertEqual(self.req('GET', '/api/chats?path=conversations.json')[0], 422)
+        self.assertEqual(self.req('GET', '/api/chats?path=../..')[0], 404)
+        self.assertEqual(self.req('GET', '/api/chat?path=e.zip&i=9')[0], 422)
+        self.assertEqual(self.req('GET', '/api/chatfile?path=e.zip&id=../e.zip')[0], 404)
+        self.assertEqual(self.req('GET', '/api/chats?path=e.zip', headers={'Host': 'example.com'})[0], 403)
 
     def test_byte_ranges_for_audio(self):
         with open(os.path.join(self.root, 'a.mp3'), 'wb') as f:
