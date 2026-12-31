@@ -42,15 +42,16 @@ window.Tips=(()=>{
       const e=document.createElement(strong?'b':'span');e.textContent=text;into.appendChild(e);
     }
   }
-  /* the ticker: hold at the start, crawl, then hold at the end long enough to finish reading */
-  const HEAD=2000,TAIL=4500,SPEED=45,SHORT=9000;
+  /* the ticker: hold at the start, crawl at an easy reading pace, then hold at the end */
+  const HEAD=3000,TAIL=6000,SPEED=30,SHORT=12000;
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   function run_(){
     clearTimeout(timer);if(anim){anim.cancel();anim=null}
     const run=strip.querySelector('.tip-run'),win=run.parentNode;
     run.classList.remove('wrapd');
     if(!win.clientWidth){timer=setTimeout(run_,1000);return}            // hidden for now: wait until it can be seen
-    const over=run.scrollWidth-win.clientWidth,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-    if(over>4&&!still&&run.animate){
+    const over=run.scrollWidth-win.clientWidth;
+    if(over>4&&!calm()&&run.animate){
       const move=over/SPEED*1000,total=HEAD+move+TAIL,end='translateX('+-over+'px)';
       anim=run.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:HEAD/total},{transform:end,offset:(HEAD+move)/total},{transform:end,offset:1}],{duration:total,fill:'forwards'});
       anim.onfinish=advance;
@@ -61,12 +62,24 @@ window.Tips=(()=>{
     if(document.hidden||list.classList.contains('on')||!strip.offsetWidth)timer=setTimeout(advance,2000);
     else step(1);
   }
+  /* a new entry rolls in: the old line leaves upwards, the next one rises from below */
+  let shown=null,fx=null;
+  function write(){
+    shown=cur;sentence(strip.querySelector('.tip-run'),cur);run_();
+  }
   function paint(){
     if(cur===null)return;
-    const t=T();
-    strip.querySelector('.tip-label').textContent=t.label;
-    sentence(strip.querySelector('.tip-run'),cur);
-    run_();
+    strip.querySelector('.tip-label').textContent=T().label;
+    const win=strip.querySelector('.tip-win');
+    if(shown===null||shown===cur||calm()||!win.animate||!strip.offsetWidth){if(!fx)write()}
+    else if(!fx){                                          // a roll already under way picks up the newest entry
+      clearTimeout(timer);if(anim)anim.onfinish=null;
+      fx=win.animate([{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'});
+      fx.onfinish=()=>{
+        write();fx.cancel();fx=null;
+        win.animate([{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'ease-out'});
+      };
+    }
     paintCard();
   }
 
@@ -81,6 +94,10 @@ window.Tips=(()=>{
       swipe(card.querySelector('.tc-head'));
       if(cardOpen){cardOpen=false;toggleCard()}
     }else if(cardOpen)return;                  // the header holds still while the list is being read
+    const head=card.querySelector('.tc-head'),fresh=card.dataset.cur&&card.dataset.cur!==String(cur);
+    card.dataset.cur=cur;
+    if(fresh&&!calm()&&head.animate&&Date.now()-swiped>100)      // a swipe already brings its own slide
+      head.animate([{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
     card.querySelector('small').textContent=t.label+' · '+cat(cur);
     card.querySelector('.tc-head b').textContent=term(cur);
     card.querySelector('.tc-def').textContent=def(cur);
@@ -108,37 +125,51 @@ window.Tips=(()=>{
     el.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
   }
 
-  /* ---- every term, with a search box and a category picker; used by the card and the full page ---- */
+  /* ---- every term from A to Z, with a search box, a category picker and a letter bar; used by the card and the full page ---- */
+  const key=i=>term(i).replace(/^[^\p{L}\p{N}]+/u,'');
+  const letter=i=>{const c=key(i).normalize('NFD').charAt(0).toUpperCase();return c>='A'&&c<='Z'?c:'#'};
+  const order=new Intl.Collator('en',{sensitivity:'base',numeric:true});
   function maker(into){
-    into.innerHTML='<div class="gls-find"><input type="search" autocomplete="off"><select aria-label="Category"></select></div><p class="gls-count"></p><dl></dl>';
-    const q=into.querySelector('input'),pick=into.querySelector('select'),dl=into.querySelector('dl');
+    into.innerHTML='<div class="gls-find"><input type="search" autocomplete="off"><select aria-label="Category"></select></div><div class="gls-az"></div><p class="gls-count"></p><dl></dl>';
+    const q=into.querySelector('input'),pick=into.querySelector('select'),az=into.querySelector('.gls-az'),dl=into.querySelector('dl');
+    let heads={};
+    /* scroll the list so that el sits just under the sticky letter */
+    const goto=(el,l)=>{dl.scrollTop=el.offsetTop-(heads[l]?heads[l].offsetHeight:0)};
     function fill(){
       const s=q.value.trim().toLowerCase(),c=pick.value,found=usable().filter(i=>(c===''||G.items[i][0]===+c)&&(!s||(term(i)+' '+def(i)+' '+example(i)).toLowerCase().includes(s)));
+      found.sort((a,b)=>(letter(a)==='#'?0:1)-(letter(b)==='#'?0:1)||order.compare(key(a),key(b)));
       into.querySelector('.gls-count').textContent=found.length?T().count(found.length):T().none;
-      dl.textContent='';
-      const some=found.slice(0,400);
-      for(const i of some){
-        const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=term(i);lit(dd,def(i),[s]);
+      const all=document.createDocumentFragment();heads={};az.textContent='';
+      for(const i of found){
+        const l=letter(i);
+        if(!heads[l]){
+          const h=heads[l]=document.createElement('h3');h.className='az';h.textContent=l;all.appendChild(h);
+          const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.l=l;az.appendChild(b);
+        }
+        const dt=document.createElement('dt'),dd=document.createElement('dd'),tag=document.createElement('small');
+        dt.textContent=term(i);tag.textContent=cat(i);dt.appendChild(tag);lit(dd,def(i),[s]);
         if(i===cur)dt.className='now';
-        dl.append(dt,dd);
+        all.append(dt,dd);
         if(example(i)){
-          const ex=document.createElement('dd'),tag=document.createElement('b'),text=document.createElement('span');
-          ex.className='ex';tag.textContent=T().ex;lit(text,example(i),[term(i),s]);ex.append(tag,text);dl.appendChild(ex);
+          const ex=document.createElement('dd'),b=document.createElement('b'),text=document.createElement('span');
+          ex.className='ex';b.textContent=T().ex;lit(text,example(i),[term(i),s]);ex.append(b,text);all.appendChild(ex);
         }
       }
-      if(found.length>some.length){const dd=document.createElement('dd');dd.textContent='… +'+(found.length-some.length);dl.appendChild(dd)}
+      dl.textContent='';dl.appendChild(all);
       dl.scrollTop=0;
     }
+    az.addEventListener('click',e=>{
+      const l=e.target.dataset.l;if(l&&heads[l])goto(heads[l].nextElementSibling,l);
+    });
     q.addEventListener('input',()=>{if(q.value)pick.value='';fill()});
     q.addEventListener('keydown',e=>e.stopPropagation());
     pick.addEventListener('change',fill);
     return {start(){
       q.placeholder=T().search;q.value='';
       pick.innerHTML='';pick.add(new Option(T().any,''));
-      G.cats.forEach((c,i)=>{if(usable().some(k=>G.items[k][0]===i))pick.add(new Option(c,i))});
-      if(cur!==null)pick.value=String(G.items[cur][0]);
+      G.cats.map((c,i)=>[c,i]).filter(([,i])=>usable().some(k=>G.items[k][0]===i)).sort((a,b)=>order.compare(a[0],b[0])).forEach(([c,i])=>pick.add(new Option(c,i)));
       fill();
-      const now=dl.querySelector('.now');if(now)dl.scrollTop=now.offsetTop-dl.offsetTop-40;
+      const now=dl.querySelector('.now');if(now)goto(now,letter(cur));
     }};
   }
 

@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.36.0] - 2026-12-31
+
+### Added
+- Glossary grows from 748 to 946 entries: the Creative Glossary 1.1.0 animation terms in eight categories, and tech, internet and workflow terms rewritten in the HIKARI voice in eight more, with examples.
+- A to Z index in the all-terms list and on the full glossary page: letter headings, a letter bar, and the category of each term.
+- A roll transition when the tips ticker changes, and a soft rise on the Home card. Both are off when the system asks for reduced motion.
+
+### Changed
+- The ticker crawls slower (30 px/s), waits 3 s before moving and 6 s at the end. Short lines stay 12 s.
+- The all-terms list opens with every category, scrolled to the current term, and shows the full list instead of the first 400.
+- The old "Motion, Animation & Effects" category is replaced by the eight animation categories. A term listed twice in the source glossary now appears once.
+
 ## [1.35.0] - 2026-12-31
 
 ### Added

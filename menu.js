@@ -10,12 +10,11 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.35.0',
+    version: '1.36.0',
     items: [
-      'Did you know: the ticker waits until you have read it, and stays while you type',
-      'The Home card changes with a swipe and opens into all terms, with examples and fun facts',
-      'Text size moved from the menu to Settings, Layout',
-      'Open URL takes links to files only; downloads show a percentage'
+      'Tips ticker: slower, and each new term rolls in',
+      'Glossary index from A to Z with a letter bar',
+      '946 terms: animation is split into new categories, plus web, data, security, release, code and AI words'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
