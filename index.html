@@ -183,7 +183,7 @@ body.wrap :is(#out,.bk-flow) .cv{overflow-x:hidden}body.wrap :is(#out,.bk-flow) 
 .srt{padding:0 2px 6px}.srt select{width:100%}
 /* editor */
 body.editing{overflow:hidden}
-body.editing.kb #top{display:none}
+body.editing.kb #top>:not(#tip){display:none}
 #edw{display:none;flex-direction:column;height:var(--eh,70vh);min-width:0;position:relative;overflow:hidden}
 #edw.on{display:flex}
 #edbar{border-bottom:1px solid var(--bd);background:var(--card)}
@@ -837,6 +837,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #menu:not(.on) [data-mn=close]{transform:translate(90px,-90px) rotate(90deg);transition-delay:0s}
 #menu.still,#menu.still *{transition:none!important}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mbrand{font:700 18px var(--ui);letter-spacing:.06em}.mbrand b{color:var(--ac)}
+.fsrow{display:flex;align-items:center;gap:6px;padding:8px 0}.fsrow>span{flex:1}.fsrow small{display:block;color:var(--mut);font-size:12px}.fsrow button{min-width:46px;min-height:38px}
 .mrow{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}.mrow>span{flex:1;color:var(--mut)}.mrow button{min-width:52px;min-height:36px}
 #menu .mlist{margin-top:10px}#menu .mlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:12px 4px;font-size:18px;font-weight:600}
 .mabout h2{font-size:18px;margin:12px 0 6px}.mabout h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
@@ -893,43 +894,45 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .gpt-ask button{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--ac);color:var(--card);font:700 17px/1 var(--ui);cursor:pointer}
 .gpt-ask .gpt-back{background:var(--code);color:var(--fg)}.gpt-ask [hidden]{display:none}
 @media (max-width:899px){.gpt-ask{margin-right:62px}}
-#web{display:none;position:fixed;inset:0;z-index:55;flex-direction:column;background:var(--bg);color:var(--fg);padding-top:env(safe-area-inset-top,0px)}
-#web.on{display:flex}
-.web-bar,.web-tools,.web-note{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--rail);border-bottom:1px solid var(--bd)}
-.web-bar button{min-width:40px;height:40px;padding:0 8px;border-radius:12px}.web-bar button:disabled{opacity:.35}
-.web-bar input{flex:1;min-width:0;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:14px var(--ui)}
-.web-tools{overflow-x:auto;padding-block:6px}.web-tools button{flex:none;font-size:12px;padding:6px 12px;border-radius:999px}
-.web-tools [hidden],.web-note[hidden]{display:none}
-.web-note span{flex:1;font-size:12px;color:var(--ac);overflow-wrap:anywhere}
-.web-body{flex:1;overflow:auto;padding:14px 16px 40px;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box;line-height:1.6;overflow-wrap:anywhere}
-.web-body a{color:var(--ac)}.web-body img{max-width:100%;height:auto;border-radius:8px}
-.web-body pre{overflow:auto;background:var(--code);padding:12px;border-radius:10px;font:12px/1.5 var(--mono)}
-.web-body table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}.web-body td,.web-body th{border:1px solid var(--bd);padding:4px 8px;vertical-align:top}
-.web-body .web-title{font-size:1.4em;line-height:1.3;border-bottom:1px solid var(--bd);padding-bottom:8px}
-body.webon{overflow:hidden}
+#dlbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:56;max-width:460px;margin:0 auto;padding:10px 12px;background:var(--card);border:1px solid var(--fill);border-radius:14px;box-shadow:0 10px 28px #0007;font-size:12.5px}
+#dlbar[hidden]{display:none}
+#dlbar div{display:flex;align-items:center;gap:10px;margin-bottom:8px}#dlbar span{flex:1;min-width:0;overflow-wrap:anywhere}#dlbar b{color:var(--ac)}
+#dlbar progress,.ubar{display:block;width:100%;height:8px;accent-color:var(--fill)}
+.ubar[hidden]{display:none}
 #tip{display:flex;align-items:center;gap:8px;width:100%;height:28px;min-height:0;padding:0;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:var(--rail);color:var(--mut);font:12px var(--ui);text-align:left;overflow:hidden;box-shadow:none}
 #tip[hidden]{display:none}
 .tip-label{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 14px 0 10px;background:var(--fill);color:var(--ink);font-weight:800;font-size:10px;letter-spacing:.08em;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
 .tip-win{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .tip-run{display:inline-block;white-space:nowrap}.tip-run b{color:var(--fg)}
-.tip-run.in{animation:tipin .35s ease-out}
-.tip-run.move{animation:tipin .35s ease-out,tipgo var(--secs) linear 1.6s forwards}
-@keyframes tipin{from{opacity:0;transform:translateY(60%)}}
-@keyframes tipgo{to{transform:translateX(var(--far))}}
-@media (prefers-reduced-motion:reduce){.tip-run.in,.tip-run.move{animation:none}.tip-run.move{display:block;overflow:hidden;text-overflow:ellipsis}}
+.tip-run.wrapd{display:block;overflow:hidden;text-overflow:ellipsis}
 #tipcard{margin:14px 0 4px;border:1px solid var(--bd);border-left:6px solid var(--fill);border-radius:4px 18px 18px 4px;background:linear-gradient(100deg,color-mix(in srgb,var(--fill) 14%,var(--card)),var(--card) 65%);text-align:left}
 #tipcard:empty{display:none}
-.tc-in{padding:14px 16px}.tc-in small{display:block;color:var(--ac);font-weight:800;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
-.tc-in b{display:block;margin:4px 0 2px;font-size:1.35em;line-height:1.3;color:var(--fg)}
-.tc-in p{margin:0 0 10px;color:var(--mut);line-height:1.55}
-.tc-btns{display:flex;gap:6px;flex-wrap:wrap}.tc-btns button{min-width:38px;padding:6px 12px;border-radius:999px;font-size:12px}
+.tc-head{display:block;width:100%;border:0;background:none;padding:14px 16px 12px;text-align:left;touch-action:pan-y;user-select:none;transition:transform .15s}
+.tc-head small{display:block;color:var(--ac);font-weight:800;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.tc-head b{display:block;margin:4px 0 2px;font-size:1.35em;line-height:1.3;color:var(--fg)}
+.tc-def{display:block;color:var(--mut);line-height:1.55}
+.tc-hint{display:block;margin-top:8px;font-size:11px;color:var(--mut);opacity:.75}
+.tc-head.from-r{animation:tcR .25s ease-out}.tc-head.from-l{animation:tcL .25s ease-out}
+@keyframes tcR{from{opacity:0;transform:translateX(30px)}}@keyframes tcL{from{opacity:0;transform:translateX(-30px)}}
+.tc-all{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s ease,visibility 0s .32s}
+.tc-all>div{min-height:0;overflow:hidden;opacity:0;transform:scale(.94);transform-origin:top center;transition:opacity .25s,transform .32s ease}
+#tipcard.open .tc-all{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s ease}
+#tipcard.open .tc-all>div{opacity:1;transform:none;border-top:1px solid var(--bd);padding-top:10px}
+.tc-all dl{max-height:min(52vh,460px);overflow:auto;overscroll-behavior:contain;margin:0;padding:0 16px 16px;position:relative}
+@media (prefers-reduced-motion:reduce){.tc-all,.tc-all>div,.tc-head{transition:none!important;animation:none!important}}
 #gls{display:none;position:fixed;inset:0;z-index:55;flex-direction:column;background:var(--bg);color:var(--fg);padding-top:env(safe-area-inset-top,0px)}
 #gls.on{display:flex}
 .gls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--rail);border-bottom:1px solid var(--bd)}.gls-head h2{margin:0;font-size:1.1em}
 .gls-find{display:flex;gap:6px;padding:10px 16px 0}.gls-find input,.gls-find select{min-width:0;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:14px var(--ui)}
 .gls-find input{flex:1}.gls-find select{max-width:45%}
 .gls-count{margin:8px 16px;color:var(--mut);font-size:12px}
-#gls dl{flex:1;overflow:auto;margin:0;padding:0 16px 30px}#gls dt{font-weight:700;margin-top:12px}#gls dt.now{color:var(--ac)}#gls dd{margin:2px 0 0;color:var(--mut);line-height:1.5;font-size:.92em}
+.gls-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.gls-body dl{flex:1;overflow:auto;margin:0;padding:0 16px 30px}
+:is(.gls-body,.tc-all) dt{font-weight:700;margin-top:12px;color:var(--fg)}:is(.gls-body,.tc-all) dt.now{color:var(--ac)}
+:is(.gls-body,.tc-all) dd{margin:2px 0 0;color:var(--mut);line-height:1.5;font-size:.92em}
+:is(.gls-body,.tc-all) dd.ex{margin-top:6px;padding:6px 10px;border-left:3px solid var(--fill);background:var(--soft,#8881);border-radius:0 8px 8px 0;color:var(--fg)}
+dd.ex b{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+:is(.gls-body,.tc-all) mark{background:color-mix(in srgb,var(--fill) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -953,8 +956,6 @@ body.webon{overflow:hidden}
 <div class="sbtop">
 <div class="thseg" role="group" aria-label="Theme"><i></i><button type="button" data-a="thset" data-v="light">☀<span> Light</span></button><button type="button" data-a="thset" data-v="dark">☾<span> Dark</span></button><button type="button" data-a="thset" data-v="auto">◐<span> Auto</span></button></div>
 </div>
-<div class="mrow"><span>Text size</span><button type="button" data-a="f-" aria-label="Smaller text">A−</button><button type="button" data-mn="freset" aria-label="Reset text size">R</button><button type="button" data-a="f+" aria-label="Larger text">A+</button></div>
-<div class="mrow"><span>Line wrap</span><button type="button" class="wbtn" data-a="wrap">→ Unwrap</button></div>
 <nav class="mlist" aria-label="App">
 <button type="button" data-a="newfile">New file</button>
 <button type="button" data-a="palette">Search and commands</button>
@@ -971,7 +972,7 @@ body.webon{overflow:hidden}
 <h2>About HIKARI ./DESK</h2>
 <p>Open anything, view everything. A viewer, editor and file manager that runs on your own device, with no account and no third-party server.</p>
 <button type="button" class="mvbtn" data-mn="check">Version <b class="mver"></b><small>Tap to check for updates</small></button>
-<p class="ustat" role="status" aria-live="polite"></p>
+<p class="ustat" role="status" aria-live="polite"></p><progress class="ubar" max="100" hidden></progress>
 <button type="button" class="p" data-mn="install" hidden></button>
 <div class="unotes" hidden><h3></h3><ul></ul></div>
 <div class="wnew"><h3></h3><ul></ul></div>
@@ -992,7 +993,7 @@ body.webon{overflow:hidden}
 </div>
 <input id="f" type="file" multiple hidden>
 <input id="fd" type="file" webkitdirectory multiple hidden>
-<div class="ur" hidden><input id="url" placeholder="Link, address or search" aria-label="Link to open or words to search" autocapitalize="off" autocomplete="off" inputmode="url"><button data-a="url">Go</button></div>
+<div class="ur" hidden><input id="url" placeholder="Link to a file (https://…)" aria-label="Link to a file" autocapitalize="off" autocomplete="off" inputmode="url"><button data-a="url">Go</button></div>
 <div id="sFiles"></div>
 <div id="sOpen"></div>
 <div id="sOut"></div>
@@ -1004,7 +1005,7 @@ body.webon{overflow:hidden}
 <div id="content">
 <div id="paste"><select id="pt"><option value="md">Markdown</option><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option><option value="yaml">YAML</option><option value="xml">XML</option><option value="txt">Text</option></select><textarea id="ta" placeholder="Paste text here"></textarea><button class="p" data-a="pasteok">Open</button></div>
 <main>
-<div id="empty">Tap <b>☰</b> then <b>Open file</b> to view .md .csv .json .html .yaml, code and image files.<br>To show attachments (images, css, js), select them together with the document.<br>Opened files are saved in this browser, so reloading brings them back.<br>Nothing is uploaded anywhere.</div>
+<div id="empty">Loading HIKARI…</div>
 <div id="info"><div id="path" data-a="cpath" title="Tap to copy"></div><div id="meta"><span id="mtx"></span><button type="button" id="vfbtn" data-a="vfind" title="Search in this file (Ctrl+F)">🔍 Search</button></div></div><div id="snav"><div id="mbar"></div><button id="msec" type="button" title="Sections"></button></div>
 <div id="tools"></div>
 <article id="out"></article>
@@ -1089,6 +1090,7 @@ body.webon{overflow:hidden}
 <label class="o"><input type="checkbox" data-k="keys"><span>Key row<small>Touchpad switch, Shift, Ctrl, arrows, Cut, Copy and Paste above the toolbar.</small></span></label>
 </div></details>
 <details class="cat"><summary>LAYOUT</summary><div class="sgb">
+<div class="fsrow"><span>Text size<small>Of the whole app and the documents.</small></span><button type="button" data-a="f-" aria-label="Smaller text">A−</button><button type="button" data-a="freset" aria-label="Reset text size">A</button><button type="button" data-a="f+" aria-label="Larger text">A+</button></div>
 <label class="o"><input type="checkbox" data-k="tips"><span>Tips under the tabs<small>"Did you know" from the glossary. The card on Home stays.</small></span></label>
 <label class="o" style="display:block">Tips language<select data-k="tipLang"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></label>
 <label class="o"><input type="checkbox" data-k="menuAnim"><span>Menu animation<small>The slanted open and close effect of the main menu.</small></span></label>
@@ -1661,7 +1663,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.34.0';
+const VERSION='1.35.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1671,6 +1673,7 @@ function renderHome(){
     ['🔎','Find &amp; replace','Match case, whole word and regular expressions, with every match highlighted.'],
     ['📖','Reads many formats','Markdown, PDF, Word, Excel, PowerPoint, EPUB, comics and webtoons, CSV, JSON, HTML, code and images.'],
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
+  const tipKeep=document.getElementById('tipcard');
   $('#empty').innerHTML=
    '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+morphMark(!!SRV)+'<div class="hero-text"><h1 class="hero-title" aria-label="Open Anything. View Everything."><span>Open Anything.</span> <span>View Everything.</span></h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
    +'<div class="acts2">'
@@ -1685,6 +1688,7 @@ function renderHome(){
    +dfold('sup','SUPPORTED','<div class="sup">'+SUPPORTED.map((g,i)=>{const x=g[1].split(' ');return '<div class="scard'+(S.fold['s-'+i]?' open':'')+'"><button type="button" data-a="scard" data-v="'+i+'" aria-expanded="'+!!S.fold['s-'+i]+'"><b>'+g[0]+'</b><small>'+x.length+' types</small></button><div class="scb"><div class="chips">'+x.map(t=>'<span>.'+t+'</span>').join('')+'</div></div></div>'}).join('')+'</div>')
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
    +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-desk" target="_blank" rel="noopener">github.com/nexterade/hikari-desk</a></p>';
+  if(tipKeep&&tipKeep.firstChild)$('#tipcard').replaceWith(tipKeep);
   dashStart();
   if(window.Tips)Tips.paint();
 }
@@ -2373,7 +2377,7 @@ async function openUrl(u){
   u=(u||'').trim();if(!u)return;
   const g=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
   if(g)u='https://raw.githubusercontent.com/'+g[1]+'/'+g[2]+'/'+g[3];
-  /* other sites go through the server: no CORS limit, pages get the reader, files are downloaded */
+  /* only addresses that lead to a file are accepted; with the server there is no CORS limit */
   if(SRV&&window.Web&&/^https?:\/\//i.test(u)&&!u.startsWith(location.origin+'/')){if(innerWidth<900)setSb(false);return Web.open(u)}
   if(SRV&&window.Web&&u&&!/^(https?|blob|data|file):/i.test(u)){if(innerWidth<900)setSb(false);return Web.open(u)}
   const path=u.split(/[?#]/)[0],parts=path.split('/').filter(Boolean);
@@ -2407,6 +2411,7 @@ async function openUrl(u){
       return await commit([{name,key:path,src:u,type:k.type,blob,size}],Object.create(null));
     }
     const r=await fetch(u,{signal:jb.ac.signal});if(!r.ok)throw new Error(r.status);
+    if(/text\/html/i.test(r.headers.get('content-type')||'')&&!/\.x?html?$/i.test(last)&&!u.startsWith(location.origin+'/')){toast('Unsupported or invalid URL: it has no file');return}
     const text=await r.text();
     if(jb.stop)return;
     await commit([{name,key:path,src:u,type:k.type,lang:k.lang,text,baseUrl:path.slice(0,path.lastIndexOf('/')+1)}],Object.create(null));
@@ -3411,7 +3416,7 @@ document.addEventListener('click',e=>{
   else if(k==='paste'){const p=$('#paste');p.style.display=p.style.display==='block'?'none':'block';if(innerWidth<900)setSb(false)}
   else if(k==='pasteok'){const t=$('#ta').value,ty=$('#pt').value;if(!t.trim())return;
     const n=hist.filter(h=>/^pasted-/.test(h.name)).length+1;$('#paste').style.display='none';$('#ta').value='';{const kd=kind('x.'+ty);commit([{name:'pasted-'+n+'.'+ty,type:kd.type,lang:kd.lang,text:t}],Object.create(null))}}
-  else if(k==='f-'||k==='f+'){fs=Math.max(12,Math.min(26,fs+(k==='f+'?1:-1)));applyFs();saveState()}
+  else if(k==='f-'||k==='f+'||k==='freset'){fs=k==='freset'?16:Math.max(12,Math.min(26,fs+(k==='f+'?1:-1)));applyFs();saveState();toast('Text size '+fs)}
   else if(k==='jo'&&document.querySelector('.jt[data-lazy]'))jExpandAll();
   else if(k==='jo'||k==='jc')document.querySelectorAll('.jt details').forEach(x=>x.open=k==='jo');
   else if(k==='src'){const s=$('#src'),f=$('.wstage'),on=s.style.display==='block';s.style.display=on?'none':'block';f.style.display=on?'':'none';a.textContent=on?'View source':'View preview';$('#frw').classList.remove('logon');webLogDraw($('#frw'));if(on)sizeFr()}
@@ -4064,7 +4069,6 @@ $('#st').addEventListener('click',e=>{if(e.target.id==='st')return e.target.clas
 function backNav(){
   if(jobStop(true))return true;
   if(VF.close())return true;
-  if(window.Web&&!$('#md').classList.contains('on')&&Web.back())return true;
   if(window.Tips&&Tips.close())return true;
   const on=id=>$(id).classList.contains('on');
   if(on('#md')){mdClose(false);return true}
@@ -5203,7 +5207,11 @@ window.hvKeyboard=()=>{
   $('#fontfile').addEventListener('change',e=>{addFont(e.target.files[0]);e.target.value=''});
   initFonts();
   fs=st.fs||16;applyFs();pos=st.pos||{};
+  /* the stored files can take a while (or never answer): do not leave a blank first screen meanwhile */
+  const early=setTimeout(()=>{renderHome();if(window.Tips)Tips.paint()},500);
+  const stuck=setTimeout(()=>toast('Browser storage is slow to answer. Close other HIKARI tabs, then reload.'),6000);
   hist=(await safe(getA('docs')))||[];
+  clearTimeout(early);clearTimeout(stuck);
   hist.sort((a,b)=>b.time-a.time);
   open=(st.open||[]).filter(id=>byId(id));
   setSb(st.sb===undefined?innerWidth>=900:st.sb);

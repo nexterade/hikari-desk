@@ -10,12 +10,12 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.34.0',
+    version: '1.35.0',
     items: [
-      'New look: the PERNAH theme and syntax colors (day and night), with four PERNAH cards under Looks',
-      'An Edit button next to the + button; editing starts where you were reading',
-      'More Markdown buttons: code fences, task ticks, alignment, breaks, tables and more',
-      'Looks and Supported open and close; new app icon and tab icon'
+      'Did you know: the ticker waits until you have read it, and stays while you type',
+      'The Home card changes with a swipe and opens into all terms, with examples and fun facts',
+      'Text size moved from the menu to Settings, Layout',
+      'Open URL takes links to files only; downloads show a percentage'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
@@ -28,7 +28,6 @@ const Menu = (() => {
     list(q('.unotes ul'), lines);
   }
 
-  function sizes() { q('[data-mn=freset]').title = 'Reset text size (now ' + fs + 'px)'; }
   function page(name) {
     main.hidden = name !== 'main';
     about.hidden = name !== 'about';
@@ -40,7 +39,6 @@ const Menu = (() => {
     if (sbOpen && innerWidth < 900) setSb(false);
     if (document.activeElement) document.activeElement.blur();
     page(name || 'main');
-    sizes();
     el.classList.add('on');
     document.querySelector('#menubtn').setAttribute('aria-expanded', 'true');
   }
@@ -55,6 +53,7 @@ const Menu = (() => {
   const nums = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
   const newer = (a, b) => { const x = nums(a), y = nums(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
   function say(text, action) {
+    q('.ubar').hidden = true;
     q('.ustat').textContent = text;
     const b = q('[data-mn=install]');
     b.hidden = !action;
@@ -104,6 +103,14 @@ const Menu = (() => {
       say('Update failed: ' + e.message);
     } finally { busy = false; }
   }
+  /* the app reports how much of the APK has arrived */
+  window.hvUpdateProgress = (done, total) => {
+    const mb = n => (n / 1048576).toFixed(1) + ' MB', p = total > 0 ? Math.min(100, Math.floor(done * 100 / total)) : null;
+    say(p === null ? 'Downloading… ' + mb(done) : 'Downloading… ' + p + '% (' + mb(done) + ' of ' + mb(total) + ')');
+    const bar = q('.ubar');
+    bar.hidden = false;
+    if (p === null) bar.removeAttribute('value'); else bar.value = p;
+  };
   window.hvUpdateStatus = text => say(String(text), found && found.apk ? 'Try again' : '');
 
   el.addEventListener('click', e => {
@@ -113,12 +120,10 @@ const Menu = (() => {
     if (k === 'close') close();
     else if (k === 'about') page('about');
     else if (k === 'back') page('main');
-    else if (k === 'freset') { fs = 16; applyFs(); saveState(); sizes(); }
     else if (k === 'check') { page('about'); check(); q('.ustat').scrollIntoView({ block: 'nearest' }); }
     else if (k === 'install') install();
     else if (k === 'full') { close(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => toast('Full screen is not available here')); }
-    else if (b.dataset.a === 'f-' || b.dataset.a === 'f+') setTimeout(sizes, 0);
-    else if (b.dataset.a && !/^(thset|wrap)$/.test(b.dataset.a)) close();   // the action itself runs next
+    else if (b.dataset.a && !/^thset$/.test(b.dataset.a)) close();   // the action itself runs next
   });
   /* the Settings button for updates lives outside the menu */
   document.addEventListener('click', e => {

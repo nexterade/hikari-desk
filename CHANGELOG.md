@@ -2,6 +2,24 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.35.0] - 2026-12-31
+
+### Added
+- Examples for 72 glossary terms, highlighted, shown in the all-terms list.
+- 36 science and technology fun facts in the tips.
+- A percentage and bar while an update APK downloads (from the next update after installing this version) and while a file downloads from Open URL.
+
+### Changed
+- The tips ticker waits before moving and again at the end, and stays visible while the keyboard is open.
+- The Home tips card changes with a swipe and opens in place into all terms. Its arrow, Shuffle and All terms buttons are gone.
+- Text size moved from the menu to Settings, Layout (A−, A, A+). The line wrap row left the menu; the setting is still in Settings and in the editor.
+
+### Removed
+- The web page reader and search behind Open URL (added in 1.33.0). Only links that lead to a file are accepted; other addresses show a notice.
+
+### Fixed
+- The first screen could stay on a plain help text while the browser storage was slow to answer. Home is now drawn after half a second either way.
+
 ## [1.34.0] - 2026-12-31
 
 ### Added

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.34.0-2bee34?style=flat-square" alt="version 1.34.0">
+  <img src="https://img.shields.io/badge/version-1.35.0-2bee34?style=flat-square" alt="version 1.35.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -47,6 +47,12 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 
 > Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
 
+## New in 1.35
+
+- **Open URL:** links to files only. Source and text files open, other files download into `HikariDownloads` with their size and a percentage. It needs the local server or the app; addresses on the device itself are refused.
+- **Tips:** swipe the Home card, tap it for all terms with examples and fun facts. The ticker waits until it has been read.
+- **Text size** is in Settings, Layout.
+
 ## New in 1.34
 
 - **PERNAH look:** new default theme and syntax colors for day and night, from the [PERNAH Syntax Theme](THIRD_PARTY_NOTICES.md) palette.
@@ -57,7 +63,7 @@ With Termux:Widget the installer also adds a home-screen shortcut. On Windows, t
 ## New in 1.33
 
 - **Chat export reader:** open a ChatGPT export zip or `conversations*.json`.
-- **Mini browser:** Open URL reads pages (no scripts) and downloads files into `HikariDownloads` after showing the size. It needs the local server or the app. Addresses on the device itself are refused. The default search is DuckDuckGo, so typed words are sent there.
+- **Open URL downloads:** see 1.35 below.
 - **Tips:** glossary "did you know" under the tabs and on Home.
 
 ## Screenshots

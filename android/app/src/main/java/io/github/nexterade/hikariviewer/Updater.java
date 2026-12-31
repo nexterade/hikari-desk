@@ -73,10 +73,18 @@ final class Updater {
                      OutputStream out = session.openWrite("update.apk", 0, -1)) {
                     byte[] buffer = new byte[65536];
                     long done = 0;
+                    long total = link.getContentLengthLong();
+                    long shown = -1;
                     for (int n; (n = in.read(buffer)) > 0; ) {
                         done += n;
                         if (done > LIMIT) throw new IOException("The file is too large");
                         out.write(buffer, 0, n);
+                        // one report per percent, or per half megabyte when the size is unknown
+                        long step = total > 0 ? done * 100 / total : done >> 19;
+                        if (step != shown) {
+                            shown = step;
+                            progress(done, total);
+                        }
                     }
                     session.fsync(out);
                 }
@@ -99,6 +107,11 @@ final class Updater {
         } finally {
             busy = false;
         }
+    }
+
+    private void progress(long done, long total) {
+        activity.runOnUiThread(() -> web.evaluateJavascript(
+                "window.hvUpdateProgress&&window.hvUpdateProgress(" + done + "," + total + ")", null));
     }
 
     private void say(String text) {
