@@ -10,9 +10,12 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.41.0',
+    version: '1.42.0',
     items: [
-      'Button names: rest the mouse on a button, or hold it with a finger; lifting the finger presses it'
+      'Glossary: 160 new terms with tips for Design, Web and Motion (1151 in total)',
+      'New web learning categories: HTML, CSS, JavaScript, Web Tools, Accessibility and Performance',
+      'Two new collections: first steps in web, and a website checklist',
+      'The "ab" format button is named Highlight'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

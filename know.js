@@ -6,7 +6,7 @@ window.Know=(()=>{
   /* topic -> categories (the categories are the subtopics) */
   const GROUPS=[
     ['design',['Visual Style & Design','Color Theory & Palette','Typography & Text Design','Layout, Grid & Spacing','Graphic Design & Image Editing']],
-    ['web',['UI Components','UI/UX Principles & Interaction','Web Design & Development','Extra Web Visual Patterns']],
+    ['web',['HTML','CSS','JavaScript','UI Components','UI/UX Principles & Interaction','Web Design & Development','Web Tools & Libraries','Accessibility & Performance','Extra Web Visual Patterns']],
     ['motion',['UI & Web Animation','Motion Graphics & Text Animation','Animation Principles & Timing','Background & Ambient Animation','Transition & Scene Effects','Visual & Digital Effects']],
     ['photo',['Photography','Photography Lighting Setups','Photography Genres & Shot Language','Photography & Camera Motion Effects','Film Making & Cinematography']],
     ['game',['Game Design & Development','Game Animation & Real-Time Effects','3D, VFX & Compositing','Lighting & Rendering','Sound Design & Audio']],
@@ -14,6 +14,8 @@ window.Know=(()=>{
     ['device',['Linux & Terminal','Git & GitHub','Android & APK','HIKARI Corner']],
     ['work',['Production Workflow & Project Terms','Product & Workflow','Internet & Culture',FACT]]];
   const BUILTIN=[
+    ['web-start',['Learning web: first steps','Belajar web: langkah awal'],['HTML','HTML Tag','Element','Attribute','CSS','Selector','Box Model','Flexbox','CSS Grid','Media Query','JavaScript','Variable','Function','Event','DOM','DevTools']],
+    ['web-check',['Website checklist','Checklist website'],['Navbar','Hero Section','Main Content','Footer','Card','Modal','Dropdown','Tabs','Tooltip','Toast','Visual Hierarchy','Design Token','Hover Effect','Loading Animation','Mobile-First Design','Keyboard Navigation','Lazy Loading','Reduced Motion','SEO']],
     ['web-basics',['Web design starter','Bekal desain web'],['Navbar','Hero Section','Card','Modal','Visual Hierarchy','Whitespace','Responsive Design','Breakpoint','Accent Color','Microinteraction']],
     ['photo-basics',['Photography basics','Dasar fotografi'],['Aperture','Shutter Speed','ISO','Exposure Triangle','Focal Length','Composition','Golden Hour','Bokeh','White Balance','RAW']],
     ['ship',['Before you release','Sebelum rilis'],['Semantic Versioning','Changelog','Release Candidate','QA','Regression Testing','SHA-256','Tag','Version Code','Signing Key','GitHub Actions']],

@@ -2,10 +2,20 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.42.0] - 2027-01-01
+
+### Added
+- 160 glossary terms with Indonesian and English meanings and tips, across Design & Layout, Web & Interface and Motion & Effects (1151 in total).
+- Categories HTML, CSS, JavaScript, Web Tools & Libraries, and Accessibility & Performance.
+- Built-in collections "Learning web: first steps" and "Website checklist".
+
+### Changed
+- The "ab" format button's name is Highlight.
+
 ## [1.41.0] - 2027-01-01
 
 ### Added
-- Tooltips with the name of each button: on mouse hover, on keyboard focus, and on press-and-hold with a finger or pen. A held button acts when the finger is lifted; sliding away cancels. Answer options, tabs and content cards have none, and buttons whose hold already repeats or drags (arrow keys, touchpad Left and Right) show a name to the mouse only. The "ab" format button is now named Mark.
+- Tooltips with the name of each button: on mouse hover, on keyboard focus, and on press-and-hold with a finger or pen. A held button acts when the finger is lifted; sliding away cancels. Answer options, tabs and content cards have none, and buttons whose hold already repeats or drags (arrow keys, touchpad Left and Right) show a name to the mouse only.
 
 ## [1.40.0] - 2027-01-01
 

@@ -1808,7 +1808,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.41.0';
+const VERSION='1.42.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -3436,7 +3436,7 @@ function fmtButtons(){
     ['↵','Line break',fmtBreak],['¶+','New paragraph',fmtNewLine],['―','Divider line',()=>fmtBlock('---\n\n',5)],
     [AL('M4 6h16M4 12h10M4 18h14'),'Align left',()=>fmtAlign('left')],[AL('M4 6h16M7 12h10M5 18h14'),'Align center',()=>fmtAlign('center')],[AL('M4 6h16M10 12h10M6 18h14'),'Align right',()=>fmtAlign('right')],[AL('M4 6h16M4 12h16M4 18h16'),'Justify',()=>fmtAlign('justify')],
     ['H4','Heading 4',()=>fmtLines('####')],['⊞','Table',()=>fmtBlock('| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n',2,8)],['▸','Collapsible section',()=>fmtBlock('<details>\n<summary>Title</summary>\n\nText\n\n</details>\n',19,5)],
-    ['<mark>ab</mark>','Mark',()=>fmtWrap('<mark>','</mark>')],['kbd','Keyboard key',()=>fmtWrap('<kbd>','</kbd>')],['x²','Superscript',()=>fmtWrap('<sup>','</sup>')],['x₂','Subscript',()=>fmtWrap('<sub>','</sub>')],
+    ['<mark>ab</mark>','Highlight',()=>fmtWrap('<mark>','</mark>')],['kbd','Keyboard key',()=>fmtWrap('<kbd>','</kbd>')],['x²','Superscript',()=>fmtWrap('<sup>','</sup>')],['x₂','Subscript',()=>fmtWrap('<sub>','</sub>')],
     ['⇥','Indent',()=>{indent(1);sugRun(false)}],['⇤','Outdent',()=>{indent(-1);sugRun(false)}],
     ...quotes,...cases];
   return [
