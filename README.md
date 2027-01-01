@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.39.0-2bee34?style=flat-square" alt="version 1.39.0">
+  <img src="https://img.shields.io/badge/version-1.40.0-2bee34?style=flat-square" alt="version 1.40.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -46,6 +46,12 @@ termux-setup-storage          # to reach your phone's files
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
 > Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
+
+## New in 1.40
+
+- **Practice first:** "Start practice" on Home, in the menu and at the top of the Knowledge Center starts ten questions in one tap.
+- The next question comes by itself. Each session ends with a report (score, accuracy, time, best combo, mistakes, history) and a 10-second countdown to the next one.
+- Streak, XP and a daily goal of 50 XP. A 🎓 button in the header opens the Knowledge Center.
 
 ## New in 1.39
 

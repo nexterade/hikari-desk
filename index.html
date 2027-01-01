@@ -829,6 +829,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mbrand{font:700 18px var(--ui);letter-spacing:.06em}.mbrand b{color:var(--ac)}
 .fsrow{display:flex;align-items:center;gap:6px;padding:8px 0}.fsrow>span{flex:1}.fsrow small{display:block;color:var(--mut);font-size:12px}.fsrow button{min-width:46px;min-height:38px}
 .mrow{display:flex;gap:6px;align-items:center;margin:8px 0;font-size:13px}.mrow>span{flex:1;color:var(--mut)}.mrow button{min-width:52px;min-height:36px}
+#menu .unotes h4{margin:14px 0 4px;font-size:15px;color:var(--ac)}
 #menu .mlist{margin-top:10px}#menu .mlist button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:12px 4px;font-size:18px;font-weight:600}
 .mabout h2{font-size:18px;margin:12px 0 6px}.mabout h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
 .mabout p,.mabout li,.mabout dl{font-size:13.5px;line-height:1.5}.mabout ul{padding-left:18px;margin:0}.mabout dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}.mabout dt{color:var(--mut)}.mabout dd{margin:0;overflow-wrap:anywhere}
@@ -921,9 +922,11 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .rise{animation:tcRise .45s both}
 @keyframes tcRise{from{opacity:0;transform:translateY(8px)}}
 #quizcard{margin-top:10px;padding-bottom:14px}
-#kcopen{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;width:100%;margin:10px 0 4px;padding:13px 16px;border:1px solid var(--bd);border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);text-align:left;font:inherit}
-#kcopen:hover{border-color:var(--ac)}
-#kcopen>i{font-style:normal;font-size:22px;color:var(--ac)}
+#kcopen{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--bd);border-top:3px solid var(--fill);border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);text-align:left}
+#kcopen:empty{display:none}
+#kcopen>.kc-rowtop{grid-column:1/-1}
+#kcopen>button{min-height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+#kcopen>button.kc-start-home{background:var(--fill);border-color:var(--fill);color:var(--ink);font-weight:800}
 #kcopen .kc-bar{grid-column:1/-1}
 .kc-rowtop{display:flex;flex-direction:column;gap:2px;min-width:0}
 .kc-rowtop b{font-size:14px}
@@ -937,6 +940,40 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .gls-term{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .gls-term:hover{color:var(--ac);text-decoration:underline}
 .gls-head .gls-learn{margin-left:auto;margin-right:8px;width:auto;padding:0 12px;font-size:13px}
+.kc-hero{display:grid;gap:10px;margin-bottom:6px}
+#kc button.kc-practice{display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--fill) 55%,#000)}
+#kc button.kc-practice:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--fill) 55%,#000)}
+.kc-practice b{font-size:20px}
+.kc-practice span{font-size:12px;font-weight:500}
+.kc-hero .kc-practice{margin-bottom:4px}
+.kc-goal p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 6px;font-size:13px}
+.kc-goal span{color:var(--mut)}
+.kc-goal{margin:8px 0}
+.kc-qtop{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.kc-qtop .kc-bar{flex:1;height:10px}
+.kc-streak{min-height:1.4em;margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ac)}
+.kc-feed{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;margin-top:14px;padding:12px 14px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden}
+.kc-feed.good{border-color:var(--ac);background:var(--soft)}
+.kc-feed.bad{border-style:dashed}
+.kc-feed .kc-verdict{margin:0;font-weight:700}
+.kc-feed small{grid-row:2;color:var(--mut);font-size:11px}
+.kc-feed .kc-go{grid-column:2;grid-row:1/3}
+.kc-auto{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--fill);transform-origin:left;animation:qzWait 1.3s linear forwards}
+.kc-feed.bad .kc-auto{animation-duration:3.5s}
+.kc-feed.hold .kc-auto{animation-play-state:paused}
+.kc-count{margin:16px 0}
+.kc-count p{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.kc-count>b{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 10px;border:4px solid var(--fill);border-radius:50%;font-size:26px;animation:kcTick 1s ease-out 10}
+@keyframes kcTick{from{transform:scale(1.12)}to{transform:scale(1)}}
+.kc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0}
+.kc-tiles>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.kc-tiles small,.kc-tiles em{font-size:11px;font-style:normal;color:var(--mut)}
+.kc-tiles b{font-size:18px;color:var(--ac)}
+.kc-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px;border:1px solid var(--bd);border-radius:12px}
+.kc-chart>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+.kc-chart span{display:flex;align-items:flex-end;width:100%;max-width:28px;height:80px;border-radius:6px;background:var(--bd);overflow:hidden}
+.kc-chart i{display:block;width:100%;background:var(--fill)}
+.kc-chart small{color:var(--mut)}
 #kc{position:fixed;inset:0;z-index:57;display:none;flex-direction:column;background:var(--bg);color:var(--fg);outline:none}
 #kc.on{display:flex}
 .kc-head{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--bd)}
@@ -995,7 +1032,7 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #kc .kc-opts button.right{opacity:1;border-color:var(--ac);color:var(--ac);font-weight:700}
 #kc .kc-opts button.wrong{opacity:1;border-style:dashed;text-decoration:line-through}
 .kc-verdict{margin:12px 0}
-.kc-end{text-align:center;padding:40px 0}
+.kc-end{text-align:center;padding:24px 0 8px}
 .kc-end h4{margin:0;font-size:24px;color:var(--ac)}
 .kc-end .kc-btns{justify-content:center}
 @media (prefers-reduced-motion:reduce){#kc .kc-flip,.kc-bar>i{animation:none;transition:none}}
@@ -1044,7 +1081,7 @@ dd.ex b{font-weight:600}
 <button data-a="menu" aria-label="Sidebar">☰</button>
 <div class="brand" data-a="home" role="button" tabindex="0"><svg class="mk" viewBox="0 0 132 96" aria-hidden="true"><path class="lm" d="M76 72h48v16H76z"/><path class="lt" d="M8 8l60 40-60 40z"/></svg>HIKARI <span>./DESK</span></div>
 <button data-a="newfile" aria-label="New file" title="New file">＋</button><button data-a="quick" aria-label="Open file by name" title="Search files and commands (Ctrl+P)">🔍</button>
-<button data-a="home" aria-label="Home" title="Home">⌂</button><button id="menubtn" data-a="mainmenu" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" title="Menu"><span class="slant"><i></i><i></i><i></i></span></button>
+<button data-a="home" aria-label="Home" title="Home">⌂</button><button id="kcbtn" data-know="open" aria-label="Knowledge Center" title="Knowledge Center">🎓</button><button id="menubtn" data-a="mainmenu" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" title="Menu"><span class="slant"><i></i><i></i><i></i></span></button>
 </div>
 <div id="tabs"></div>
 </div>
@@ -1059,6 +1096,8 @@ dd.ex b{font-weight:600}
 <div class="thseg" role="group" aria-label="Theme"><i></i><button type="button" data-a="thset" data-v="light">☀<span> Light</span></button><button type="button" data-a="thset" data-v="dark">☾<span> Dark</span></button><button type="button" data-a="thset" data-v="auto">◐<span> Auto</span></button></div>
 </div>
 <nav class="mlist" aria-label="App">
+<button type="button" data-mn="know" data-know="practice">Practice</button>
+<button type="button" data-mn="know" data-know="open">Knowledge Center</button>
 <button type="button" data-a="newfile">New file</button>
 <button type="button" data-a="palette">Search and commands</button>
 <button type="button" data-a="music">Music player</button>
@@ -1076,7 +1115,7 @@ dd.ex b{font-weight:600}
 <button type="button" class="mvbtn" data-mn="check">Version <b class="mver"></b><small>Tap to check for updates</small></button>
 <p class="ustat" role="status" aria-live="polite"></p><progress class="ubar" max="100" hidden></progress>
 <button type="button" class="p" data-mn="install" hidden></button>
-<div class="unotes" hidden><h3></h3><ul></ul></div>
+<div class="unotes" hidden><h3></h3><div class="ubody"></div></div>
 <div class="wnew"><h3></h3><ul></ul></div>
 <h3>Highlights</h3>
 <ul><li>Edit code and Markdown with a touchpad, live preview and split view</li><li>Read PDF, Office, EPUB and comic archives</li><li>Manage files, with a trash instead of permanent delete</li><li>Local music player with playlists and folder play</li></ul>
@@ -1766,7 +1805,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.39.0';
+const VERSION='1.40.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1782,8 +1821,9 @@ function renderHome(){
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
+   +'<div id="kcopen"></div>'
    +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
-   +'<div id="tipcard"></div><div id="quizcard"></div><button type="button" id="kcopen" data-know="open"></button>'
+   +'<div id="tipcard"></div><div id="quizcard"></div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
    +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),img:d.type==='img'?d.text:'',text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,160)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))

@@ -22,23 +22,31 @@ window.Know=(()=>{
 
   const TEXT={
     id:{title:'Knowledge Center',sub:'Belajar istilah, simpan progres, bikin koleksi',open:'Buka',close:'Tutup',back:'Kembali',
-      learned:(a,b)=>a+' dari '+b+' istilah sudah paham',cards:'Kartu belajar',quiz:'Mode latihan',random:'Temukan acak',cols:'Koleksi',data:'Impor / ekspor',topics:'Topik',
+      learned:(a,b)=>a+' dari '+b+' istilah sudah paham',cards:'Kartu belajar',quiz:'Mode latihan',practice:'Mulai latihan',practiceSub:'10 soal, langsung jalan',topic:'Pilih topik',explore:'Jelajahi',stats:'Statistik',random:'Temukan acak',cols:'Koleksi',data:'Impor / ekspor',topics:'Topik',
       search:'Cari istilah…',none:'Tidak ada yang cocok.',count:n=>n+' istilah',all:'Semua istilah',fresh:'Yang belum paham',source:'Ambil dari',start:'Mulai',
       flip:'Ketuk kartu untuk melihat artinya',front:'Istilah ini artinya apa?',yes:'Paham',no:'Belum',done:'Selesai!',cardsDone:(a,b)=>'Kamu paham '+a+' dari '+b+' kartu.',again:'Ulangi lagi',home:'Ke beranda',
-      ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',next:'Lanjut',score:(a,b)=>'Skor kamu '+a+' dari '+b+'.',best:(a,b)=>'Skor terbaik: '+a+'/'+b,few:'Pilihan ini belum punya cukup istilah.',
+      ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',next:'Lanjut',score:(a,b)=>'Skor kamu '+a+' dari '+b+'.',
+      streak:n=>n+' hari beruntun',today:(a,b)=>'Target harian '+a+'/'+b+' XP',goalDone:'Target harian tercapai!',combo:n=>n+' beruntun!',hold:'Tahan layar untuk jeda',
+      grade:['Pelan-pelan, pasti bisa','Lumayan, gas lagi','Mantap!','Sempurna!'],sScore:'Skor',sAcc:'Akurasi',sTime:'Waktu',sCombo:'Combo terbaik',sXp:'XP',sAvg:'per soal',
+      review:'Perlu diulang',clean:'Tidak ada yang salah. Bersih!',last:'7 latihan terakhir',total:'Sepanjang waktu',sess:'Latihan',answered:'Soal dijawab',noStats:'Belum ada latihan. Mulai satu dulu.',
+      auto:'Latihan baru mulai dalam',stopped:'Hitung mundur dihentikan.',now:'Mulai sekarang',wait:'Nanti dulu',wrongOnly:'Ulangi yang salah',sec:'dtk',min:'mnt',best:(a,b)=>'Skor terbaik: '+a+'/'+b,few:'Pilihan ini belum punya cukup istilah.',
       related:'Istilah terkait',example:'Contoh pakai',mark:'Tandai sudah paham',marked:'Sudah paham ✓',save:'Simpan ke koleksi',newcol:'Koleksi baru…',another:'Acak lagi',in:'Ada di koleksi',
       ready:'Bawaan',mine:'Punyamu',create:'Buat koleksi',name:'Nama koleksi:',empty:'Belum ada istilah. Buka sebuah istilah lalu pilih "Simpan ke koleksi".',noneMine:'Belum ada koleksi buatanmu.',del:'Hapus koleksi',delAsk:n=>'Hapus koleksi "'+n+'"? Istilahnya tetap ada di glosarium.',remove:'Keluarkan',added:n=>'Disimpan ke '+n,exists:'Sudah ada di koleksi itu.',
-      exp:'Ekspor',imp:'Impor',expHint:'Isinya progres belajar dan koleksi buatanmu.',json:'Ekspor JSON',md:'Ekspor Markdown',copy:'Salin Markdown',pick:'Pilih file .json atau .md',saved:n=>'Tersimpan: '+n,copied:'Markdown disalin',fail:'Gagal: ',
-      got:(k,c,s)=>'Impor selesai: '+k+' progres baru, '+c+' istilah masuk koleksi'+(s?', '+s+' tidak dikenal':'')+'.',bad:'File tidak dikenali.',big:'File terlalu besar (maksimal 2 MB).',reset:'Hapus progres belajar',resetAsk:'Hapus semua progres belajar? Koleksi tidak ikut terhapus.',local:'Progres disimpan di aplikasi ini saja. Ekspor JSON sebagai cadangan.',learnedHead:'Sudah paham'},
+      exp:'Ekspor',imp:'Impor',expHint:'Isinya progres belajar, statistik latihan, dan koleksi buatanmu.',json:'Ekspor JSON',md:'Ekspor Markdown',copy:'Salin Markdown',pick:'Pilih file .json atau .md',saved:n=>'Tersimpan: '+n,copied:'Markdown disalin',fail:'Gagal: ',
+      got:(k,c,s)=>'Impor selesai: '+k+' progres baru, '+c+' istilah masuk koleksi'+(s?', '+s+' tidak dikenal':'')+'.',bad:'File tidak dikenali.',big:'File terlalu besar (maksimal 2 MB).',reset:'Hapus progres belajar',resetAsk:'Hapus semua progres belajar dan statistik latihan? Koleksi tidak ikut terhapus.',local:'Progres disimpan di aplikasi ini saja. Ekspor JSON sebagai cadangan.',learnedHead:'Sudah paham'},
     en:{title:'Knowledge Center',sub:'Learn terms, keep progress, build collections',open:'Open',close:'Close',back:'Back',
-      learned:(a,b)=>a+' of '+b+' terms learned',cards:'Learning cards',quiz:'Quiz mode',random:'Random discovery',cols:'Collections',data:'Import / export',topics:'Topics',
+      learned:(a,b)=>a+' of '+b+' terms learned',cards:'Learning cards',quiz:'Quiz mode',practice:'Start practice',practiceSub:'10 questions, right away',topic:'Pick a topic',explore:'Explore',stats:'Statistics',random:'Random discovery',cols:'Collections',data:'Import / export',topics:'Topics',
       search:'Search terms…',none:'Nothing matches.',count:n=>n+' terms',all:'All terms',fresh:'Not learned yet',source:'Take from',start:'Start',
       flip:'Tap the card to see the meaning',front:'What does this term mean?',yes:'Got it',no:'Not yet',done:'Done!',cardsDone:(a,b)=>'You got '+a+' of '+b+' cards.',again:'Go again',home:'Back to start',
-      ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',next:'Next',score:(a,b)=>'You scored '+a+' of '+b+'.',best:(a,b)=>'Best score: '+a+'/'+b,few:'There are not enough terms here yet.',
+      ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',next:'Next',score:(a,b)=>'You scored '+a+' of '+b+'.',
+      streak:n=>n+'-day streak',today:(a,b)=>'Daily goal '+a+'/'+b+' XP',goalDone:'Daily goal reached!',combo:n=>n+' in a row!',hold:'Press and hold to pause',
+      grade:['Slow and steady','Not bad, go again','Great!','Perfect!'],sScore:'Score',sAcc:'Accuracy',sTime:'Time',sCombo:'Best combo',sXp:'XP',sAvg:'per question',
+      review:'To review',clean:'No mistakes. Clean sweep!',last:'Last 7 sessions',total:'All time',sess:'Sessions',answered:'Questions answered',noStats:'No practice yet. Start one.',
+      auto:'A new session starts in',stopped:'Countdown stopped.',now:'Start now',wait:'Not yet',wrongOnly:'Redo the mistakes',sec:'s',min:'min',best:(a,b)=>'Best score: '+a+'/'+b,few:'There are not enough terms here yet.',
       related:'Related terms',example:'In use',mark:'Mark as learned',marked:'Learned ✓',save:'Save to a collection',newcol:'New collection…',another:'Another one',in:'In collections',
       ready:'Built in',mine:'Yours',create:'New collection',name:'Collection name:',empty:'No terms yet. Open a term and choose "Save to a collection".',noneMine:'You have no collections yet.',del:'Delete collection',delAsk:n=>'Delete the collection "'+n+'"? The terms stay in the glossary.',remove:'Remove',added:n=>'Saved to '+n,exists:'Already in that collection.',
-      exp:'Export',imp:'Import',expHint:'Holds your learning progress and your own collections.',json:'Export JSON',md:'Export Markdown',copy:'Copy Markdown',pick:'Choose a .json or .md file',saved:n=>'Saved: '+n,copied:'Markdown copied',fail:'Failed: ',
-      got:(k,c,s)=>'Imported: '+k+' newly learned, '+c+' terms added to collections'+(s?', '+s+' unknown':'')+'.',bad:'File not recognised.',big:'File is too large (2 MB at most).',reset:'Reset learning progress',resetAsk:'Reset all learning progress? Collections are kept.',local:'Progress stays in this app only. Export JSON to keep a backup.',learnedHead:'Learned'}};
+      exp:'Export',imp:'Import',expHint:'Holds your learning progress, practice statistics and your own collections.',json:'Export JSON',md:'Export Markdown',copy:'Copy Markdown',pick:'Choose a .json or .md file',saved:n=>'Saved: '+n,copied:'Markdown copied',fail:'Failed: ',
+      got:(k,c,s)=>'Imported: '+k+' newly learned, '+c+' terms added to collections'+(s?', '+s+' unknown':'')+'.',bad:'File not recognised.',big:'File is too large (2 MB at most).',reset:'Reset learning progress',resetAsk:'Reset all learning progress and practice statistics? Collections are kept.',local:'Progress stays in this app only. Export JSON to keep a backup.',learnedHead:'Learned'}};
   const NAMES={design:['Design & Layout','Desain & Tata Letak'],web:['Web & Interface','Web & Antarmuka'],motion:['Motion & Effects','Gerak & Efek'],photo:['Photo & Film','Foto & Film'],game:['Game, 3D & Audio','Game, 3D & Audio'],code:['Code, Data & Security','Kode, Data & Keamanan'],device:['Linux, Git & Android','Linux, Git & Android'],work:['Work & Culture','Kerja & Budaya']};
 
   const lang=()=>S.tipLang==='en'?'en':'id',T=()=>TEXT[lang()];
@@ -53,15 +61,20 @@ window.Know=(()=>{
 
   /* ---- what is kept on this device ---- */
   let mem=null;
+  const GOAL=50;
+  const num=(x,max)=>Math.max(0,Math.min(max,Math.floor(Number(x))||0));
+  const cleanHist=a=>(Array.isArray(a)?a:[]).filter(h=>h&&num(h.n,10)>0&&num(h.t,1e14)>0)
+    .map(h=>({t:num(h.t,1e14),n:num(h.n,10),score:num(h.score,num(h.n,10)),sec:num(h.sec,36000),combo:num(h.combo,10)})).sort((a,b)=>a.t-b.t).slice(-50);
+  const cleanDays=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&num(v,1e6)>0).map(([k,v])=>[k,num(v,1e6)]).sort().slice(-400));
   const clean=list=>[...new Set((Array.isArray(list)?list:[]).map(n=>find(n)).filter(i=>i>=0).map(term))];
   function load(){
     if(mem)return mem;
     let j={};try{j=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-    mem={known:new Set(clean(j.known)),seen:new Set(clean(j.seen)),best:Number(j.best)>0?Math.min(10,Number(j.best)|0):0,
+    mem={known:new Set(clean(j.known)),seen:new Set(clean(j.seen)),best:num(j.best,10),xp:num(j.xp,1e9),days:cleanDays(j.days),hist:cleanHist(j.hist),
       cols:(Array.isArray(j.cols)?j.cols:[]).filter(c=>c&&typeof c.name==='string').map(c=>({name:c.name.slice(0,60),terms:clean(c.terms)}))};
     return mem;
   }
-  const plain=()=>({known:[...load().known],seen:[...load().seen],best:load().best,cols:load().cols});
+  const plain=()=>({known:[...load().known],seen:[...load().seen],best:load().best,xp:load().xp,days:load().days,hist:load().hist,cols:load().cols});
   function store(){try{localStorage.setItem(KEY,JSON.stringify(plain()))}catch(e){}paint()}
   const isKnown=i=>load().known.has(term(i));
   function setKnown(i,on){const m=load();on?m.known.add(term(i)):m.known.delete(term(i));store()}
@@ -113,7 +126,7 @@ window.Know=(()=>{
     if(v)stack.push(v);
     draw();page.focus({preventScroll:true});
   }
-  function close(){if(!page.classList.contains('on'))return false;page.classList.remove('on');stack=[];paint();return true}
+  function close(){if(!page.classList.contains('on'))return false;page.classList.remove('on');stack=[];body.textContent='';paint();return true}
   /* one step back; used by the Back button and Escape */
   function back(){
     if(!page.classList.contains('on'))return false;
@@ -146,13 +159,66 @@ window.Know=(()=>{
   const learnedIn=ids=>ids.filter(isKnown).length;
   const colIds=list=>list.map(find).filter(i=>i>=0&&def(i));
 
-  /* ---- start page ---- */
+  /* ---- streak, daily goal and statistics ---- */
+  const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const todayXp=()=>load().days[dayKey(new Date())]||0;
+  /* days in a row with practice; today not yet practised does not break it */
+  function streak(){
+    const days=load().days,d=new Date();let n=0;
+    if(!days[dayKey(d)])d.setDate(d.getDate()-1);
+    while(days[dayKey(d)]){n++;d.setDate(d.getDate()-1)}
+    return n;
+  }
+  const clock=s=>s<60?s+' '+T().sec:Math.floor(s/60)+' '+T().min+' '+(s%60)+' '+T().sec;
+  function goalRow(){
+    const t=T(),xp=todayXp(),box=el('div','kc-goal');
+    const line=el('p');line.append(el('b','','🔥 '+t.streak(streak())),el('span','',xp>=GOAL?t.goalDone:t.today(xp,GOAL)));
+    box.append(line,bar(Math.min(xp,GOAL),GOAL));
+    return box;
+  }
+  const tiles=list=>{
+    const box=el('div','kc-tiles');
+    for(const [label,value,note] of list){const c=el('div');c.append(el('small','',label),el('b','',value));if(note)c.appendChild(el('em','',note));box.appendChild(c)}
+    return box;
+  };
+  function chart(){
+    const box=el('div','kc-chart');
+    for(const h of load().hist.slice(-7)){
+      const col=el('div'),track=el('span'),fill=el('i');
+      fill.style.height=Math.max(4,h.score/h.n*100)+'%';track.appendChild(fill);
+      const d=new Date(h.t);
+      const today=dayKey(d)===dayKey(new Date()),two=n=>String(n).padStart(2,'0');   // sessions of today show their time
+      col.append(el('b','',h.score+'/'+h.n),track,el('small','',today?two(d.getHours())+':'+two(d.getMinutes()):d.getDate()+'/'+(d.getMonth()+1)));
+      box.appendChild(col);
+    }
+    return box;
+  }
+  function history(into){
+    const t=T(),m=load();
+    if(!m.hist.length){into.appendChild(el('p','kc-note',t.noStats));return}
+    const asked=m.hist.reduce((a,h)=>a+h.n,0),right=m.hist.reduce((a,h)=>a+h.score,0);
+    into.append(el('h3','',t.last),chart(),el('h3','',t.total),tiles([[t.sess,m.hist.length],[t.answered,asked],[t.sAcc,Math.round(right/asked*100)+'%'],[t.sXp,m.xp]]));
+  }
+  function statsView(into){
+    into.appendChild(goalRow());history(into);
+    return T().stats;
+  }
+
+  /* ---- start page: practice first ---- */
+  const practicePool=()=>{
+    const all=usable().filter(i=>cat(i)!==FACT),fresh=all.filter(i=>!isKnown(i));
+    return fresh.length>=10?fresh:all;
+  };
+  const practice=()=>quizRun(practicePool,T().quiz);
   function home(into){
     const t=T(),all=usable(),done=learnedIn(all);
+    const hero=el('div','kc-hero'),start=btn('',()=>go(practice()),'main kc-practice');
+    start.append(el('b','','▶ '+t.practice),el('span','',t.practiceSub));
+    hero.append(goalRow(),start,btn(t.topic,()=>go(setup('quiz'))));
     const sum=el('div','kc-sum');
     sum.append(el('b','',(all.length?Math.floor(done/all.length*100):0)+'%'),el('span','',t.learned(done,all.length)),bar(done,all.length));
     const acts=el('div','kc-acts');
-    for(const [icon,label,fn] of [['▤',t.cards,()=>go(setup('cards'))],['✓',t.quiz,()=>go(setup('quiz'))],['⤮',t.random,discover],['★',t.cols,()=>go(collections)],['⇅',t.data,()=>go(dataView)]]){
+    for(const [icon,label,fn] of [['▤',t.cards,()=>go(setup('cards'))],['⤮',t.random,discover],['★',t.cols,()=>go(collections)],['▮',t.stats,()=>go(statsView)],['⇅',t.data,()=>go(dataView)]]){
       const b=btn('',fn);b.append(el('i','',icon),el('span','',label));acts.appendChild(b);
     }
     const find_=el('input','kc-search');find_.type='search';find_.placeholder=t.search;find_.autocomplete='off';find_.setAttribute('aria-label',t.search);
@@ -169,7 +235,7 @@ window.Know=(()=>{
       const ids=inGroup(cats);if(!ids.length)continue;
       topics.appendChild(row(gname(k),t.count(ids.length),()=>go(group(k,cats)),learnedIn(ids),ids.length));
     }
-    into.append(sum,acts,el('h3','',t.topics),find_,results,topics);
+    into.append(hero,acts,sum,el('h3','',t.topics),find_,results,topics);
     return t.title;
   }
   const group=(k,cats)=>into=>{
@@ -247,7 +313,7 @@ window.Know=(()=>{
     if(kind==='quiz'&&load().best)into.appendChild(el('p','kc-note',t.best(load().best,10)));
     return kind==='cards'?t.cards:t.quiz;
   };
-  const endScreen=(into,text,restart)=>{
+  const endScreen=(into,text,restart)=>{          // the end of a round of learning cards
     const t=T(),box=el('div','kc-end'),acts=el('div','kc-btns');
     acts.append(btn(t.again,restart,'main'),btn(t.home,()=>{stack=[home];draw()}));
     box.append(el('h4','',t.done),el('p','',text),acts);into.appendChild(box);
@@ -277,34 +343,85 @@ window.Know=(()=>{
     };
   }
 
-  /* ---- quiz mode: ten questions with a score ---- */
+  /* ---- practice: ten questions; the next one comes by itself, then a report and a countdown ---- */
   function quizRun(ids,label){
-    const pool=ids(),deck=mixed(pool).slice(0,10);
-    let at=0,score=0,chosen=null,picks=null;
-    return into=>{
-      const t=T(),m=load();
-      if(!deck.length){into.appendChild(el('p','kc-note',t.few));return label}
-      if(at>=deck.length){
-        if(deck.length===10&&score>m.best){m.best=score;store()}
-        endScreen(into,t.score(score,deck.length),()=>swap(quizRun(ids,label)));return label;
+    const deck=mixed(ids()).slice(0,10);
+    let at=0,score=0,chosen=null,picks=null,combo=0,top=0,xp=0,ms=0,shown=0,saved=false,stopped=false;
+    const misses=[];
+    const restart=()=>swap(quizRun(ids,label));
+    const next=()=>{if(chosen===null)return;at++;chosen=null;picks=null;draw()};
+    function answer(k){
+      if(chosen!==null)return;
+      chosen=k;ms+=Math.min(Date.now()-shown,120000);
+      const i=deck[at];
+      if(k===i){score++;combo++;top=Math.max(top,combo);xp+=combo>=3?15:10;setKnown(i,true)}
+      else{combo=0;misses.push(i)}
+      redraw();
+      const n=body.querySelector('.kc-go');if(n)n.focus({preventScroll:true});
+    }
+    function record(){
+      if(saved)return;saved=true;
+      const m=load(),key=dayKey(new Date());
+      if(deck.length===10&&score>m.best)m.best=score;
+      if(score===deck.length)xp+=20;
+      m.xp+=xp;m.days[key]=(m.days[key]||0)+xp;
+      m.hist=cleanHist(m.hist.concat({t:Date.now(),n:deck.length,score,sec:Math.round(ms/1000),combo:top}));
+      store();
+    }
+    function report(into){
+      const t=T(),acc=Math.round(score/deck.length*100),sec=Math.round(ms/1000);
+      record();
+      const box=el('div','kc-end');
+      box.append(el('h4','',t.grade[acc===100?3:acc>=70?2:acc>=40?1:0]),el('p','',t.score(score,deck.length)));
+      const count=el('div','kc-count');
+      if(stopped)count.appendChild(el('p','kc-note',t.stopped));
+      else{
+        let left=10;
+        const ring=el('b','',left),line=el('p','',t.auto);
+        const halt=()=>{if(stopped)return;stopped=true;count.textContent='';count.appendChild(el('p','kc-note',t.stopped))};
+        ring.addEventListener('animationiteration',()=>{ring.textContent=--left});
+        ring.addEventListener('animationend',()=>{if(!stopped&&!document.hidden)restart()});
+        count.append(line,ring,btn(t.wait,halt,'kc-wait'));
+        /* reading the report stops the countdown */
+        for(const ev of ['pointerdown','wheel','keydown'])into.addEventListener(ev,e=>{if(!e.target.closest('.kc-now'))halt()},{passive:true});
       }
+      const acts=el('div','kc-btns');
+      acts.appendChild(btn(t.now,restart,'main kc-now'));
+      if(misses.length){const list=misses.slice();acts.appendChild(btn(t.wrongOnly,()=>swap(quizRun(()=>list,label))))}
+      acts.appendChild(btn(t.home,()=>{stack=[home];draw()}));
+      box.append(count,acts);
+      into.append(box,tiles([[t.sScore,score+'/'+deck.length],[t.sAcc,acc+'%'],[t.sTime,clock(sec),(ms/1000/deck.length).toFixed(1)+' '+t.sec+' '+t.sAvg],[t.sCombo,top],[t.sXp,'+'+xp]]),goalRow(),el('h3','',t.review),misses.length?termList(misses):el('p','kc-note',t.clean));
+      history(into);
+    }
+    return into=>{
+      const t=T();
+      if(!deck.length){into.appendChild(el('p','kc-note',t.few));return label}
+      if(at>=deck.length){report(into);return label}
       const i=deck[at];
       if(!picks){
         const others=usable().filter(k=>k!==i&&cat(k)!==FACT),near=mixed(others.filter(k=>G.items[k][0]===G.items[i][0]));
         picks=mixed(near.concat(mixed(others.filter(k=>!near.includes(k)))).slice(0,3).concat(i));
+        shown=Date.now();
       }
-      into.append(el('p','kc-note',(at+1)+' / '+deck.length),bar(at,deck.length),el('p','kc-ask',t.ask),
+      const top_=el('div','kc-qtop');
+      top_.append(bar(at+(chosen===null?0:1),deck.length),el('span','',(at+1)+' / '+deck.length));
+      into.append(top_,el('p','kc-streak',combo>=2?'🔥 '+t.combo(combo):''),el('p','kc-ask',t.ask),
         el('p','kc-clue',def(i).split(new RegExp(esc(term(i)),'i')).join('▸_')));
       const opts=el('div','kc-opts');
       for(const k of picks){
-        const b=btn(term(k),()=>{chosen=k;if(k===i){score++;setKnown(i,true)}redraw();const n=body.querySelector('.kc-go');if(n)n.focus({preventScroll:true})});
+        const b=btn(term(k),()=>answer(k));
         if(chosen!==null){b.disabled=true;if(k===i)b.className='right';else if(k===chosen)b.className='wrong'}
         opts.appendChild(b);
       }
       into.appendChild(opts);
       if(chosen!==null){
-        const v=el('p','kc-verdict',chosen===i?t.right:t.wrong+' '+term(i)+'.');v.setAttribute('role','status');
-        into.append(v,btn(t.next,()=>{at++;chosen=null;picks=null;redraw()},'main kc-go'));
+        const ok=chosen===i,panel=el('div','kc-feed '+(ok?'good':'bad'));
+        const v=el('p','kc-verdict',ok?'✓ '+t.right:'✕ '+t.wrong+' '+term(i)+'.');v.setAttribute('role','status');
+        const auto=el('i','kc-auto');auto.setAttribute('aria-hidden','true');
+        auto.addEventListener('animationend',next);
+        panel.append(v,el('small','',t.hold),btn(t.next,next,'main kc-go'),auto);
+        for(const [ev,on] of [['pointerdown',true],['pointerup',false],['pointercancel',false],['pointerleave',false]])into.addEventListener(ev,()=>panel.classList.toggle('hold',on));
+        into.appendChild(panel);
       }
       return label;
     };
@@ -348,7 +465,7 @@ window.Know=(()=>{
   /* ---- import and export ---- */
   function toJSON(){
     const m=load();
-    return JSON.stringify({app:'HIKARI DESK',type:'knowledge',version:1,exported:new Date().toISOString(),known:[...m.known],seen:[...m.seen],quizBest:m.best,
+    return JSON.stringify({app:'HIKARI DESK',type:'knowledge',version:1,exported:new Date().toISOString(),known:[...m.known],seen:[...m.seen],quizBest:m.best,xp:m.xp,days:m.days,history:m.hist,
       collections:m.cols.map(c=>({name:c.name,terms:c.terms}))},null,2)+'\n';
   }
   function toMarkdown(){
@@ -366,12 +483,12 @@ window.Know=(()=>{
   /* merge a file into what is already here; nothing is removed */
   function importText(text){
     const t=T(),m=load();
-    let known=[],seen=[],cols=[],best=0;
+    let known=[],seen=[],cols=[],best=0,xp=0,days={},past=[];
     if(/^\s*\{/.test(text)){
       let j;try{j=JSON.parse(text)}catch(e){throw new Error(t.bad)}
       if(!j||j.type!=='knowledge')throw new Error(t.bad);
       const list=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
-      known=list(j.known);seen=list(j.seen);best=Math.max(0,Math.min(10,j.quizBest|0));
+      known=list(j.known);seen=list(j.seen);best=num(j.quizBest,10);xp=num(j.xp,1e9);days=cleanDays(j.days);past=cleanHist(j.history);
       cols=(Array.isArray(j.collections)?j.collections:[]).filter(c=>c&&typeof c.name==='string').map(c=>[c.name,list(c.terms)]);
     }else{
       let cur=null;
@@ -396,7 +513,10 @@ window.Know=(()=>{
       if(!c){c={name,terms:[]};m.cols.push(c)}
       for(const x of found)if(!c.terms.includes(x)){c.terms.push(x);added++}
     }
-    m.best=Math.max(m.best,best);store();
+    m.best=Math.max(m.best,best);m.xp=Math.max(m.xp,xp);
+    for(const [k,v] of Object.entries(days))m.days[k]=Math.max(m.days[k]||0,v);
+    const have=new Set(m.hist.map(h=>h.t));m.hist=cleanHist(m.hist.concat(past.filter(h=>!have.has(h.t))));
+    store();
     return t.got(learned,added,unknown.size);
   }
   const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
@@ -429,28 +549,35 @@ window.Know=(()=>{
       }catch(e){note.textContent=t.fail+e.message}
     });
     into.append(el('h3','',t.exp),el('p','kc-note',t.expHint),out,el('h3','',t.imp),btn(t.pick,()=>file.click()),file,note,el('p','kc-note',t.local),
-      btn(t.reset,()=>{if(!confirm(t.resetAsk))return;const m=load();m.known.clear();m.seen.clear();m.best=0;store();redraw()},'kc-danger'));
+      btn(t.reset,()=>{if(!confirm(t.resetAsk))return;const m=load();m.known.clear();m.seen.clear();m.best=0;m.xp=0;m.days={};m.hist=[];store();redraw()},'kc-danger'));
     return t.data;
   }
 
-  /* ---- the entry on Home ---- */
+  /* ---- the entry on Home: practice in one tap ---- */
   function paint(){
     const box=document.getElementById('kcopen');if(!box)return;
-    const t=T(),all=usable(),done=learnedIn(all);
+    const t=T(),all=usable(),done=learnedIn(all),n=streak();
     box.textContent='';
-    const text=el('span','kc-rowtop');text.append(el('b','',t.title),el('small','',done?t.learned(done,all.length):t.sub));
-    box.append(text,el('i','','›'),bar(done,all.length));
+    const text=el('span','kc-rowtop');text.append(el('b','',t.title),el('small','',n?'🔥 '+t.streak(n)+' · '+(todayXp()>=GOAL?t.goalDone:t.today(todayXp(),GOAL)):done?t.learned(done,all.length):t.sub));
+    const start=el('button','kc-start-home','▶ '+t.practice),more=el('button','',t.explore);
+    start.type=more.type='button';start.dataset.know='practice';more.dataset.know='open';
+    box.append(text,bar(done,all.length),start,more);
   }
 
   page.addEventListener('click',e=>{
     const b=e.target.closest('[data-kc]');if(!b)return;
     if(b.dataset.kc==='back')back();else if(b.dataset.kc==='close')close();
   });
-  page.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')back()});
+  page.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape')return back();
+    const n=/^[1-4]$/.test(e.key)&&!/INPUT|SELECT/.test(e.target.tagName)&&body.querySelectorAll('.kc-opts button')[e.key-1];
+    if(n)n.click();
+  });
   document.addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest('[data-know]');if(!b)return;
     const k=b.dataset.know;
-    if(k==='open')open();else{const i=find(k);if(i>=0)open(termView(i))}
+    if(k==='open')open();else if(k==='practice')open(practice());else{const i=find(k);if(i>=0)open(termView(i))}
   });
   return {open,close,back,paint};
 })();

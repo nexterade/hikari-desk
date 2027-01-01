@@ -10,22 +10,48 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.39.0',
+    version: '1.40.0',
     items: [
-      'Knowledge Center: topics, related terms, learning cards, quiz mode, random discovery, collections and progress',
-      'Import and export your learning as JSON or Markdown',
-      'Quiz For You: the next question comes by itself',
-      'Glossary: 991 terms, with new Linux, Git and Android categories'
+      'Practice is one tap away: from Home, the menu or the Knowledge Center',
+      'The next question comes by itself; a report with statistics and a countdown ends each session',
+      'Streak, XP, combo and a daily goal',
+      'Knowledge Center button in the header',
+      'Update check: release notes show "Added" and "Changed" as subtitles'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
-  /* release notes come from GitHub as Markdown: keep the text, drop the marks, never treat it as HTML */
-  const plain = body => String(body || '').split('\n').map(l => l.replace(/^\s*(#{1,6}|[-*+])\s+/, '').replace(/\*\*|`/g, '').trim()).filter(Boolean).slice(0, 30);
+  /* release notes come from GitHub as Markdown. Headings become subtitles and bullets become lists;
+     the other marks are dropped, and everything is added as text, never as HTML. */
+  function blocks(body) {
+    const out = [];
+    let open = null, count = 0;                             // open: the list item or line that may continue
+    for (const raw of String(body || '').replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+      const head = raw.match(/^\s*#{1,6}\s+(.*)$/), item = raw.match(/^\s*(?:[-*+]|\d+\.)\s+(.*)$/);
+      const text = (head ? head[1] : item ? item[1] : raw).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '').trim();
+      if (!text) { open = null; continue; }
+      if (head) { out.push({ type: 'head', text }); open = null; continue; }
+      if (!item && open && /^\s/.test(raw)) { open.text += ' ' + text; continue; }   // a wrapped line
+      if (++count > 30) break;
+      open = { type: item ? 'item' : 'line', text };
+      out.push(open);
+    }
+    return out.filter((x, i) => x.type !== 'head' || (out[i + 1] && out[i + 1].type !== 'head'));   // no empty subtitles
+  }
   function notes(tag, body) {
-    const lines = tag ? plain(body) : [];
-    q('.unotes').hidden = !lines.length;
+    const found_ = tag ? blocks(body) : [], into = q('.unotes .ubody');
+    q('.unotes').hidden = !found_.length;
     q('.unotes h3').textContent = 'New in ' + tag;
-    list(q('.unotes ul'), lines);
+    into.textContent = '';
+    let ul = null;
+    for (const x of found_) {
+      if (x.type === 'item') {
+        if (!ul) ul = into.appendChild(document.createElement('ul'));
+        ul.appendChild(document.createElement('li')).textContent = x.text;
+      } else {
+        ul = null;
+        into.appendChild(document.createElement(x.type === 'head' ? 'h4' : 'p')).textContent = x.text;
+      }
+    }
   }
 
   function page(name) {
@@ -118,6 +144,7 @@ const Menu = (() => {
     if (!b) return;
     const k = b.dataset.mn;
     if (k === 'close') close();
+    else if (k === 'know') close();                              // know.js opens it
     else if (k === 'about') page('about');
     else if (k === 'back') page('main');
     else if (k === 'check') { page('about'); check(); q('.ustat').scrollIntoView({ block: 'nearest' }); }

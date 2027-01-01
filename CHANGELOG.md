@@ -2,6 +2,22 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.40.0] - 2027-01-01
+
+### Added
+- "Start practice": ten questions in one tap, from Home, the menu and the Knowledge Center. "Pick a topic" is still there.
+- A report after each session: score, accuracy, time, best combo, XP, terms to review, the last seven sessions and all-time totals, with "Redo the mistakes". A Statistics page shows the history.
+- A 10-second countdown that starts a new session. Touching the report or "Not yet" stops it.
+- Streak, XP and a daily goal. Export and import include them.
+- A Knowledge Center button in the header.
+
+### Changed
+- Practice moves to the next question by itself (about 1.3 seconds when right, 3.5 when wrong). Press and hold to pause, or tap Next.
+- The Knowledge Center card on Home is right under the main buttons.
+
+### Fixed
+- Update check: release notes keep their structure. "Added", "Changed" and "Fixed" are subtitles instead of list items, and links show their text only.
+
 ## [1.39.0] - 2027-01-01
 
 ### Added
