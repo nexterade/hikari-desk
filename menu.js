@@ -10,9 +10,12 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.38.2',
+    version: '1.39.0',
     items: [
-      'Glossary list: each note carries one label that fits it (Contoh, Tips, Biasanya and so on)'
+      'Knowledge Center: topics, related terms, learning cards, quiz mode, random discovery, collections and progress',
+      'Import and export your learning as JSON or Markdown',
+      'Quiz For You: the next question comes by itself',
+      'Glossary: 991 terms, with new Linux, Git and Android categories'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

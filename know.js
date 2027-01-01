@@ -1,0 +1,456 @@
+/* Knowledge Center: browse the glossary by topic, follow related terms, study with cards and quizzes,
+   keep progress and collections, and move them in or out as JSON or Markdown. Everything stays on this device. */
+window.Know=(()=>{
+  const G=window.GLOSSARY,KEY='hv-learn';
+  const FACT='Fun Fact';
+  /* topic -> categories (the categories are the subtopics) */
+  const GROUPS=[
+    ['design',['Visual Style & Design','Color Theory & Palette','Typography & Text Design','Layout, Grid & Spacing','Graphic Design & Image Editing']],
+    ['web',['UI Components','UI/UX Principles & Interaction','Web Design & Development','Extra Web Visual Patterns']],
+    ['motion',['UI & Web Animation','Motion Graphics & Text Animation','Animation Principles & Timing','Background & Ambient Animation','Transition & Scene Effects','Visual & Digital Effects']],
+    ['photo',['Photography','Photography Lighting Setups','Photography Genres & Shot Language','Photography & Camera Motion Effects','Film Making & Cinematography']],
+    ['game',['Game Design & Development','Game Animation & Real-Time Effects','3D, VFX & Compositing','Lighting & Rendering','Sound Design & Audio']],
+    ['code',['Web & Network','Data & Storage','Security & Privacy','Code & Engineering','Release & Testing','AI']],
+    ['device',['Linux & Terminal','Git & GitHub','Android & APK','HIKARI Corner']],
+    ['work',['Production Workflow & Project Terms','Product & Workflow','Internet & Culture',FACT]]];
+  const BUILTIN=[
+    ['web-basics',['Web design starter','Bekal desain web'],['Navbar','Hero Section','Card','Modal','Visual Hierarchy','Whitespace','Responsive Design','Breakpoint','Accent Color','Microinteraction']],
+    ['photo-basics',['Photography basics','Dasar fotografi'],['Aperture','Shutter Speed','ISO','Exposure Triangle','Focal Length','Composition','Golden Hour','Bokeh','White Balance','RAW']],
+    ['ship',['Before you release','Sebelum rilis'],['Semantic Versioning','Changelog','Release Candidate','QA','Regression Testing','SHA-256','Tag','Version Code','Signing Key','GitHub Actions']],
+    ['phone',['Tinkering on a phone','Ngoprek di HP'],['Termux','Shell','chmod','Package Manager','Localhost','Port','Root','Bootloader','Logcat','Backup']],
+    ['safe',['Staying safe','Jaga keamanan'],['Token','Secret Data','Keystore','TOTP','TLS','CORS','Permission','.gitignore','Environment Variable','Fail-Closed']]];
+
+  const TEXT={
+    id:{title:'Knowledge Center',sub:'Belajar istilah, simpan progres, bikin koleksi',open:'Buka',close:'Tutup',back:'Kembali',
+      learned:(a,b)=>a+' dari '+b+' istilah sudah paham',cards:'Kartu belajar',quiz:'Mode latihan',random:'Temukan acak',cols:'Koleksi',data:'Impor / ekspor',topics:'Topik',
+      search:'Cari istilah…',none:'Tidak ada yang cocok.',count:n=>n+' istilah',all:'Semua istilah',fresh:'Yang belum paham',source:'Ambil dari',start:'Mulai',
+      flip:'Ketuk kartu untuk melihat artinya',front:'Istilah ini artinya apa?',yes:'Paham',no:'Belum',done:'Selesai!',cardsDone:(a,b)=>'Kamu paham '+a+' dari '+b+' kartu.',again:'Ulangi lagi',home:'Ke beranda',
+      ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',next:'Lanjut',score:(a,b)=>'Skor kamu '+a+' dari '+b+'.',best:(a,b)=>'Skor terbaik: '+a+'/'+b,few:'Pilihan ini belum punya cukup istilah.',
+      related:'Istilah terkait',example:'Contoh pakai',mark:'Tandai sudah paham',marked:'Sudah paham ✓',save:'Simpan ke koleksi',newcol:'Koleksi baru…',another:'Acak lagi',in:'Ada di koleksi',
+      ready:'Bawaan',mine:'Punyamu',create:'Buat koleksi',name:'Nama koleksi:',empty:'Belum ada istilah. Buka sebuah istilah lalu pilih "Simpan ke koleksi".',noneMine:'Belum ada koleksi buatanmu.',del:'Hapus koleksi',delAsk:n=>'Hapus koleksi "'+n+'"? Istilahnya tetap ada di glosarium.',remove:'Keluarkan',added:n=>'Disimpan ke '+n,exists:'Sudah ada di koleksi itu.',
+      exp:'Ekspor',imp:'Impor',expHint:'Isinya progres belajar dan koleksi buatanmu.',json:'Ekspor JSON',md:'Ekspor Markdown',copy:'Salin Markdown',pick:'Pilih file .json atau .md',saved:n=>'Tersimpan: '+n,copied:'Markdown disalin',fail:'Gagal: ',
+      got:(k,c,s)=>'Impor selesai: '+k+' progres baru, '+c+' istilah masuk koleksi'+(s?', '+s+' tidak dikenal':'')+'.',bad:'File tidak dikenali.',big:'File terlalu besar (maksimal 2 MB).',reset:'Hapus progres belajar',resetAsk:'Hapus semua progres belajar? Koleksi tidak ikut terhapus.',local:'Progres disimpan di aplikasi ini saja. Ekspor JSON sebagai cadangan.',learnedHead:'Sudah paham'},
+    en:{title:'Knowledge Center',sub:'Learn terms, keep progress, build collections',open:'Open',close:'Close',back:'Back',
+      learned:(a,b)=>a+' of '+b+' terms learned',cards:'Learning cards',quiz:'Quiz mode',random:'Random discovery',cols:'Collections',data:'Import / export',topics:'Topics',
+      search:'Search terms…',none:'Nothing matches.',count:n=>n+' terms',all:'All terms',fresh:'Not learned yet',source:'Take from',start:'Start',
+      flip:'Tap the card to see the meaning',front:'What does this term mean?',yes:'Got it',no:'Not yet',done:'Done!',cardsDone:(a,b)=>'You got '+a+' of '+b+' cards.',again:'Go again',home:'Back to start',
+      ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',next:'Next',score:(a,b)=>'You scored '+a+' of '+b+'.',best:(a,b)=>'Best score: '+a+'/'+b,few:'There are not enough terms here yet.',
+      related:'Related terms',example:'In use',mark:'Mark as learned',marked:'Learned ✓',save:'Save to a collection',newcol:'New collection…',another:'Another one',in:'In collections',
+      ready:'Built in',mine:'Yours',create:'New collection',name:'Collection name:',empty:'No terms yet. Open a term and choose "Save to a collection".',noneMine:'You have no collections yet.',del:'Delete collection',delAsk:n=>'Delete the collection "'+n+'"? The terms stay in the glossary.',remove:'Remove',added:n=>'Saved to '+n,exists:'Already in that collection.',
+      exp:'Export',imp:'Import',expHint:'Holds your learning progress and your own collections.',json:'Export JSON',md:'Export Markdown',copy:'Copy Markdown',pick:'Choose a .json or .md file',saved:n=>'Saved: '+n,copied:'Markdown copied',fail:'Failed: ',
+      got:(k,c,s)=>'Imported: '+k+' newly learned, '+c+' terms added to collections'+(s?', '+s+' unknown':'')+'.',bad:'File not recognised.',big:'File is too large (2 MB at most).',reset:'Reset learning progress',resetAsk:'Reset all learning progress? Collections are kept.',local:'Progress stays in this app only. Export JSON to keep a backup.',learnedHead:'Learned'}};
+  const NAMES={design:['Design & Layout','Desain & Tata Letak'],web:['Web & Interface','Web & Antarmuka'],motion:['Motion & Effects','Gerak & Efek'],photo:['Photo & Film','Foto & Film'],game:['Game, 3D & Audio','Game, 3D & Audio'],code:['Code, Data & Security','Kode, Data & Keamanan'],device:['Linux, Git & Android','Linux, Git & Android'],work:['Work & Culture','Kerja & Budaya']};
+
+  const lang=()=>S.tipLang==='en'?'en':'id',T=()=>TEXT[lang()];
+  const term=i=>G.items[i][1],def=i=>G.items[i][lang()==='en'?3:2],cat=i=>G.cats[G.items[i][0]],ex=i=>G.items[i][lang()==='en'?5:4]||'';
+  const usable=()=>G.items.map((x,i)=>i).filter(i=>def(i));
+  const byName=new Map(G.items.map((x,i)=>[x[1].toLowerCase(),i]));
+  const find=name=>{const i=byName.get(String(name).trim().toLowerCase());return i===undefined?-1:i};
+  const order=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+  const sorted=a=>a.slice().sort((x,y)=>order.compare(term(x),term(y)));
+  const mixed=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const gname=k=>NAMES[k][lang()==='en'?0:1];
+
+  /* ---- what is kept on this device ---- */
+  let mem=null;
+  const clean=list=>[...new Set((Array.isArray(list)?list:[]).map(n=>find(n)).filter(i=>i>=0).map(term))];
+  function load(){
+    if(mem)return mem;
+    let j={};try{j=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+    mem={known:new Set(clean(j.known)),seen:new Set(clean(j.seen)),best:Number(j.best)>0?Math.min(10,Number(j.best)|0):0,
+      cols:(Array.isArray(j.cols)?j.cols:[]).filter(c=>c&&typeof c.name==='string').map(c=>({name:c.name.slice(0,60),terms:clean(c.terms)}))};
+    return mem;
+  }
+  const plain=()=>({known:[...load().known],seen:[...load().seen],best:load().best,cols:load().cols});
+  function store(){try{localStorage.setItem(KEY,JSON.stringify(plain()))}catch(e){}paint()}
+  const isKnown=i=>load().known.has(term(i));
+  function setKnown(i,on){const m=load();on?m.known.add(term(i)):m.known.delete(term(i));store()}
+
+  /* ---- related terms: a shared subtopic, shared words, and one naming the other ---- */
+  const STOP=new Set('yang untuk dengan dari pada atau dan saat bisa buat lebih tanpa agar supaya seperti sebuah satu jadi juga tidak the and for with that from into when than your you are its one not'.split(' '));
+  const words=s=>new Set(String(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>2&&!STOP.has(w)));
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const names=(text,t)=>t.length>2&&new RegExp('(^|[^\\p{L}\\p{N}])'+esc(t)+'($|[^\\p{L}\\p{N}])','iu').test(text);
+  function related(i){
+    const a=words(term(i)),d=words(def(i)),out=[],topic=k=>GROUPS.findIndex(g=>g[1].includes(cat(k))),here=topic(i);
+    for(const k of usable()){
+      if(k===i||cat(k)===FACT)continue;
+      let n=G.items[k][0]===G.items[i][0]?2:0;
+      if(topic(k)===here){             // shared words only count inside one topic: "Pull" in Git is not "Pull" in film
+        for(const w of words(term(k)))if(a.has(w))n+=4;
+        for(const w of words(def(k)))if(d.has(w))n+=1;
+      }
+      if(names(def(i),term(k))||names(def(k),term(i)))n+=5;
+      if(n>=2)out.push([n,k]);                 // neighbours in the same subtopic fill the list
+    }
+    return out.sort((x,y)=>y[0]-x[0]||Math.abs(x[1]-i)-Math.abs(y[1]-i)).slice(0,6).map(x=>x[1]);
+  }
+
+  /* ---- page shell; views are functions kept on a stack so that "back" works ---- */
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const btn=(text,fn,cls)=>{const b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b};
+  const page=el('div');
+  page.id='kc';page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');page.setAttribute('aria-label','Knowledge Center');page.tabIndex=-1;
+  page.innerHTML='<div class="kc-head"><button type="button" data-kc="back">‹</button><h2></h2><button type="button" data-kc="close">✕</button></div><div class="kc-body"></div>';
+  document.body.appendChild(page);
+  const body=page.querySelector('.kc-body'),head=page.querySelector('h2');
+  let stack=[];
+  function draw(keep){
+    const v=stack[stack.length-1],top=keep?body.scrollTop:0,t=T();
+    body.textContent='';
+    page.querySelector('[data-kc=back]').setAttribute('aria-label',t.back);page.querySelector('[data-kc=close]').setAttribute('aria-label',t.close);
+    page.querySelector('[data-kc=back]').hidden=stack.length<2;
+    const wrap=el('div','kc-wrap');body.appendChild(wrap);
+    head.textContent=v(wrap)||t.title;
+    body.scrollTop=top;
+    if(page.classList.contains('on')&&!page.contains(document.activeElement))page.focus({preventScroll:true});   // keeps Escape here
+  }
+  const go=v=>{stack.push(v);draw()};
+  const swap=v=>{stack[stack.length-1]=v;draw()};
+  const redraw=()=>draw(true);
+  function open(v){
+    stack=[home];page.classList.add('on');
+    if(v)stack.push(v);
+    draw();page.focus({preventScroll:true});
+  }
+  function close(){if(!page.classList.contains('on'))return false;page.classList.remove('on');stack=[];paint();return true}
+  /* one step back; used by the Back button and Escape */
+  function back(){
+    if(!page.classList.contains('on'))return false;
+    if(stack.length>1){stack.pop();draw()}else close();
+    return true;
+  }
+
+  /* ---- pieces ---- */
+  function bar(done,total){
+    const b=el('span','kc-bar'),f=el('i');f.style.width=(total?Math.round(done/total*1000)/10:0)+'%';b.appendChild(f);return b;
+  }
+  function row(title,note,fn,done,total){
+    const b=btn('',fn,'kc-row'),top=el('span','kc-rowtop');
+    top.append(el('b','',title),el('small','',note));b.appendChild(top);
+    if(total!=null)b.appendChild(bar(done,total));
+    return b;
+  }
+  function termList(ids,extra){
+    const ul=el('div','kc-terms');
+    for(const i of ids){
+      const line=el('div','kc-line'),b=btn('',()=>go(termView(i)),'kc-term');
+      b.append(el('b','',term(i)),el('span','',def(i)));
+      if(isKnown(i))b.classList.add('known');
+      line.appendChild(b);if(extra)line.appendChild(extra(i));
+      ul.appendChild(line);
+    }
+    return ul;
+  }
+  const inGroup=cats=>usable().filter(i=>cats.includes(cat(i)));
+  const learnedIn=ids=>ids.filter(isKnown).length;
+  const colIds=list=>list.map(find).filter(i=>i>=0&&def(i));
+
+  /* ---- start page ---- */
+  function home(into){
+    const t=T(),all=usable(),done=learnedIn(all);
+    const sum=el('div','kc-sum');
+    sum.append(el('b','',(all.length?Math.floor(done/all.length*100):0)+'%'),el('span','',t.learned(done,all.length)),bar(done,all.length));
+    const acts=el('div','kc-acts');
+    for(const [icon,label,fn] of [['▤',t.cards,()=>go(setup('cards'))],['✓',t.quiz,()=>go(setup('quiz'))],['⤮',t.random,discover],['★',t.cols,()=>go(collections)],['⇅',t.data,()=>go(dataView)]]){
+      const b=btn('',fn);b.append(el('i','',icon),el('span','',label));acts.appendChild(b);
+    }
+    const find_=el('input','kc-search');find_.type='search';find_.placeholder=t.search;find_.autocomplete='off';find_.setAttribute('aria-label',t.search);
+    const results=el('div'),topics=el('div','kc-grid');
+    find_.addEventListener('input',()=>{
+      const s=find_.value.trim().toLowerCase();results.textContent='';
+      topics.hidden=!!s;
+      if(!s)return;
+      const hit=sorted(all.filter(i=>(term(i)+' '+def(i)).toLowerCase().includes(s)))
+        .sort((a,b)=>term(b).toLowerCase().startsWith(s)-term(a).toLowerCase().startsWith(s)).slice(0,60);
+      results.appendChild(hit.length?termList(hit):el('p','kc-note',t.none));
+    });
+    for(const [k,cats] of GROUPS){
+      const ids=inGroup(cats);if(!ids.length)continue;
+      topics.appendChild(row(gname(k),t.count(ids.length),()=>go(group(k,cats)),learnedIn(ids),ids.length));
+    }
+    into.append(sum,acts,el('h3','',t.topics),find_,results,topics);
+    return t.title;
+  }
+  const group=(k,cats)=>into=>{
+    const t=T(),box=el('div','kc-grid');
+    for(const c of cats){
+      const ids=inGroup([c]);if(!ids.length)continue;
+      box.appendChild(row(c,t.count(ids.length),()=>go(category(c)),learnedIn(ids),ids.length));
+    }
+    into.appendChild(box);
+    return gname(k);
+  };
+  const category=c=>into=>{
+    const ids=sorted(inGroup([c]));
+    into.append(el('p','kc-note',T().learned(learnedIn(ids),ids.length)),studyButtons(()=>inGroup([c]),c),termList(ids));
+    return c;
+  };
+  function studyButtons(ids,label){
+    const t=T(),box=el('div','kc-btns');
+    box.append(btn(t.cards,()=>go(cardRun(ids,label))),btn(t.quiz,()=>go(quizRun(ids,label))));
+    return box;
+  }
+
+  /* ---- one term ---- */
+  const termView=(i,random)=>into=>{
+    const t=T(),m=load();
+    if(!m.seen.has(term(i))){m.seen.add(term(i));store()}
+    const card=el('article','kc-card');
+    card.append(el('small','',cat(i)),el('h4','',term(i)),el('p','',def(i)));
+    if(ex(i)){const e=el('p','kc-ex');e.append(el('b','',t.example),document.createTextNode(ex(i)));card.appendChild(e)}
+    const acts=el('div','kc-btns');
+    const learn=btn(isKnown(i)?t.marked:t.mark,()=>{setKnown(i,!isKnown(i));redraw()},isKnown(i)?'on':'');
+    learn.setAttribute('aria-pressed',isKnown(i));
+    const pick=el('select');pick.setAttribute('aria-label',t.save);
+    pick.add(new Option(t.save,''));m.cols.forEach((c,k)=>pick.add(new Option(c.name,k)));pick.add(new Option(t.newcol,'new'));
+    pick.addEventListener('change',()=>{
+      let c=pick.value==='new'?newCollection():m.cols[+pick.value];
+      if(!c){pick.value='';return}
+      if(c.terms.includes(term(i)))toast(t.exists);else{c.terms.push(term(i));store();toast(t.added(c.name))}
+      redraw();
+    });
+    acts.append(learn,pick);
+    if(random)acts.appendChild(btn(t.another,()=>discover(true),'main'));
+    into.append(card,acts);
+    const mine=m.cols.filter(c=>c.terms.includes(term(i))).map(c=>c.name);
+    if(mine.length)into.appendChild(el('p','kc-note',t.in+': '+mine.join(', ')));
+    const near=related(i);
+    if(near.length){
+      const chips=el('div','kc-chips');
+      for(const k of near)chips.appendChild(btn(term(k),()=>go(termView(k))));
+      into.append(el('h3','',t.related),chips);
+    }
+    return term(i);
+  };
+  /* a random term, ones not seen yet first */
+  function discover(again){
+    const m=load(),all=usable().filter(i=>cat(i)!==FACT),unseen=all.filter(i=>!m.seen.has(term(i)));
+    const pool=unseen.length?unseen:all,i=pool[Math.random()*pool.length|0];
+    again===true?swap(termView(i,true)):go(termView(i,true));
+  }
+
+  /* ---- choosing what to study ---- */
+  function sources(){
+    const t=T(),m=load(),out=[[t.fresh,()=>usable().filter(i=>!isKnown(i)&&cat(i)!==FACT)],[t.all,()=>usable().filter(i=>cat(i)!==FACT)]];
+    for(const [k,cats] of GROUPS)out.push([gname(k),()=>inGroup(cats.filter(c=>c!==FACT))]);
+    for(const c of G.cats.filter(c=>c!==FACT).sort(order.compare))out.push(['· '+c,()=>inGroup([c])]);
+    for(const [,title,list] of BUILTIN)out.push(['★ '+title[lang()==='en'?0:1],()=>colIds(list)]);
+    for(const c of m.cols)out.push(['★ '+c.name,()=>colIds(c.terms)]);
+    return out;
+  }
+  const setup=kind=>into=>{
+    const t=T(),list=sources(),pick=el('select','kc-pick');
+    list.forEach(([label],k)=>pick.add(new Option(label,k)));
+    const label=el('label','kc-note',t.source);label.appendChild(pick);
+    into.append(label,btn(t.start,()=>{const [name,ids]=list[+pick.value];go((kind==='cards'?cardRun:quizRun)(ids,name))},'main kc-start'));
+    if(kind==='quiz'&&load().best)into.appendChild(el('p','kc-note',t.best(load().best,10)));
+    return kind==='cards'?t.cards:t.quiz;
+  };
+  const endScreen=(into,text,restart)=>{
+    const t=T(),box=el('div','kc-end'),acts=el('div','kc-btns');
+    acts.append(btn(t.again,restart,'main'),btn(t.home,()=>{stack=[home];draw()}));
+    box.append(el('h4','',t.done),el('p','',text),acts);into.appendChild(box);
+  };
+
+  /* ---- learning cards: ten at a time, ones not learned first ---- */
+  function cardRun(ids,label){
+    const all=mixed(ids());
+    const deck=mixed(all.filter(i=>!isKnown(i)).concat(all.filter(isKnown)).slice(0,10));
+    let at=0,flipped=false,got=0;
+    return into=>{
+      const t=T();
+      if(!deck.length){into.appendChild(el('p','kc-note',t.few));return label}
+      if(at>=deck.length){endScreen(into,t.cardsDone(got,deck.length),()=>swap(cardRun(ids,label)));return label}
+      const i=deck[at];
+      into.append(el('p','kc-note',(at+1)+' / '+deck.length),bar(at,deck.length));
+      const card=btn('',()=>{flipped=!flipped;redraw();body.querySelector('.kc-flip').focus({preventScroll:true})},'kc-flip'+(flipped?' turned':''));
+      if(flipped){
+        card.append(el('small','',term(i)),el('span','',def(i)));
+        if(ex(i))card.appendChild(el('em','',ex(i)));
+      }else card.append(el('small','',t.front),el('b','',term(i)),el('em','',t.flip));
+      const mark=ok=>{setKnown(i,ok);if(ok)got++;at++;flipped=false;redraw()};
+      const acts=el('div','kc-btns kc-two');
+      acts.append(btn(t.no,()=>mark(false)),btn(t.yes,()=>mark(true),'main'));
+      into.append(card,acts);
+      return label;
+    };
+  }
+
+  /* ---- quiz mode: ten questions with a score ---- */
+  function quizRun(ids,label){
+    const pool=ids(),deck=mixed(pool).slice(0,10);
+    let at=0,score=0,chosen=null,picks=null;
+    return into=>{
+      const t=T(),m=load();
+      if(!deck.length){into.appendChild(el('p','kc-note',t.few));return label}
+      if(at>=deck.length){
+        if(deck.length===10&&score>m.best){m.best=score;store()}
+        endScreen(into,t.score(score,deck.length),()=>swap(quizRun(ids,label)));return label;
+      }
+      const i=deck[at];
+      if(!picks){
+        const others=usable().filter(k=>k!==i&&cat(k)!==FACT),near=mixed(others.filter(k=>G.items[k][0]===G.items[i][0]));
+        picks=mixed(near.concat(mixed(others.filter(k=>!near.includes(k)))).slice(0,3).concat(i));
+      }
+      into.append(el('p','kc-note',(at+1)+' / '+deck.length),bar(at,deck.length),el('p','kc-ask',t.ask),
+        el('p','kc-clue',def(i).split(new RegExp(esc(term(i)),'i')).join('▸_')));
+      const opts=el('div','kc-opts');
+      for(const k of picks){
+        const b=btn(term(k),()=>{chosen=k;if(k===i){score++;setKnown(i,true)}redraw();const n=body.querySelector('.kc-go');if(n)n.focus({preventScroll:true})});
+        if(chosen!==null){b.disabled=true;if(k===i)b.className='right';else if(k===chosen)b.className='wrong'}
+        opts.appendChild(b);
+      }
+      into.appendChild(opts);
+      if(chosen!==null){
+        const v=el('p','kc-verdict',chosen===i?t.right:t.wrong+' '+term(i)+'.');v.setAttribute('role','status');
+        into.append(v,btn(t.next,()=>{at++;chosen=null;picks=null;redraw()},'main kc-go'));
+      }
+      return label;
+    };
+  }
+
+  /* ---- collections ---- */
+  function newCollection(){
+    const t=T(),name=(prompt(t.name)||'').trim().slice(0,60);
+    if(!name)return null;
+    const m=load();let c=m.cols.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!c){c={name,terms:[]};m.cols.push(c);store()}
+    return c;
+  }
+  function collections(into){
+    const t=T(),m=load(),ready=el('div','kc-grid'),mine=el('div','kc-grid');
+    for(const [,title,list] of BUILTIN){
+      const ids=colIds(list),name=title[lang()==='en'?0:1];
+      ready.appendChild(row(name,t.count(ids.length),()=>go(builtin(name,ids)),learnedIn(ids),ids.length));
+    }
+    for(const c of m.cols){
+      const ids=colIds(c.terms);
+      mine.appendChild(row(c.name,t.count(ids.length),()=>go(own(c)),learnedIn(ids),ids.length));
+    }
+    into.append(el('h3','',t.mine),m.cols.length?mine:el('p','kc-note',t.noneMine),btn('＋ '+t.create,()=>{if(newCollection())redraw()}),el('h3','',t.ready),ready);
+    return t.cols;
+  }
+  const builtin=(name,ids)=>into=>{into.append(studyButtons(()=>ids,name),termList(ids));return name};
+  const own=c=>into=>{
+    const t=T(),ids=colIds(c.terms);
+    if(ids.length)into.append(studyButtons(()=>colIds(c.terms),c.name),termList(ids,i=>{
+      const x=btn('✕',()=>{c.terms=c.terms.filter(n=>n!==term(i));store();redraw()},'kc-x');x.setAttribute('aria-label',t.remove+' '+term(i));return x;
+    }));
+    else into.appendChild(el('p','kc-note',t.empty));
+    into.appendChild(btn(t.del,()=>{
+      if(!confirm(t.delAsk(c.name)))return;
+      const m=load();m.cols=m.cols.filter(x=>x!==c);store();back();
+    },'kc-danger'));
+    return c.name;
+  };
+
+  /* ---- import and export ---- */
+  function toJSON(){
+    const m=load();
+    return JSON.stringify({app:'HIKARI DESK',type:'knowledge',version:1,exported:new Date().toISOString(),known:[...m.known],seen:[...m.seen],quizBest:m.best,
+      collections:m.cols.map(c=>({name:c.name,terms:c.terms}))},null,2)+'\n';
+  }
+  function toMarkdown(){
+    const t=T(),m=load(),out=['# HIKARI Knowledge',''];
+    const section=(name,list)=>{
+      out.push('## '+name,'');
+      for(const i of sorted(list.map(find).filter(i=>i>=0)))out.push('- **'+term(i)+'** — '+(def(i)||G.items[i][2]));
+      out.push('');
+    };
+    for(const c of m.cols)section(c.name,c.terms);
+    section(t.learnedHead,[...m.known]);
+    return out.join('\n');
+  }
+  const LEARNED=[TEXT.id.learnedHead.toLowerCase(),TEXT.en.learnedHead.toLowerCase(),'learned terms'];
+  /* merge a file into what is already here; nothing is removed */
+  function importText(text){
+    const t=T(),m=load();
+    let known=[],seen=[],cols=[],best=0;
+    if(/^\s*\{/.test(text)){
+      let j;try{j=JSON.parse(text)}catch(e){throw new Error(t.bad)}
+      if(!j||j.type!=='knowledge')throw new Error(t.bad);
+      const list=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+      known=list(j.known);seen=list(j.seen);best=Math.max(0,Math.min(10,j.quizBest|0));
+      cols=(Array.isArray(j.collections)?j.collections:[]).filter(c=>c&&typeof c.name==='string').map(c=>[c.name,list(c.terms)]);
+    }else{
+      let cur=null;
+      for(const line of text.split(/\r?\n/)){
+        const h=line.match(/^##\s+(.+?)\s*$/);
+        if(h){cur=[h[1],[]];cols.push(cur);continue}
+        const b=cur&&line.match(/^\s*(?:[-*+]|\d+\.)?\s*\*\*(.+?)\*\*/);
+        if(b)cur[1].push(b[1]);
+      }
+      if(!cols.some(c=>c[1].length))throw new Error(t.bad);
+      known=cols.filter(c=>LEARNED.includes(c[0].toLowerCase())).flatMap(c=>c[1]);
+      cols=cols.filter(c=>!LEARNED.includes(c[0].toLowerCase()));
+    }
+    let learned=0,added=0,unknown=new Set();
+    const resolve=n=>{const i=find(n);if(i<0){unknown.add(n.toLowerCase());return null}return term(i)};
+    for(const n of known){const x=resolve(n);if(x&&!m.known.has(x)){m.known.add(x);learned++}}
+    for(const n of seen){const x=resolve(n);if(x)m.seen.add(x)}
+    for(const [rawName,list] of cols){
+      const name=rawName.trim().slice(0,60),found=list.map(resolve).filter(Boolean);
+      if(!name||(!found.length&&list.length))continue;
+      let c=m.cols.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!c){c={name,terms:[]};m.cols.push(c)}
+      for(const x of found)if(!c.terms.includes(x)){c.terms.push(x);added++}
+    }
+    m.best=Math.max(m.best,best);store();
+    return t.got(learned,added,unknown.size);
+  }
+  const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
+  /* with a writable server the file lands in the root folder; otherwise the browser downloads it */
+  async function give(text,ext,type){
+    const t=T(),name='hikari-knowledge-'+stamp()+'.'+ext;
+    try{
+      if(SRV&&SRV.w){await post(name,text,'new');toast(t.saved(name));if(lastLs)ls(lastLs.path,true);return}
+      const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast(t.saved(name));
+    }catch(e){toast(t.fail+e.message)}
+  }
+  function copy(text){
+    const done=()=>toast(T().copied);
+    const old=()=>{const a=el('textarea');a.value=text;page.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();ok?done():toast(T().fail+'copy')};
+    navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(text).then(done,old):old();
+  }
+  function dataView(into){
+    const t=T(),out=el('div','kc-btns'),file=el('input');
+    out.append(btn(t.json,()=>give(toJSON(),'json','application/json'),'main'),btn(t.md,()=>give(toMarkdown(),'md','text/markdown')),btn(t.copy,()=>copy(toMarkdown())));
+    file.type='file';file.accept='.json,.md,.markdown,.txt,application/json,text/markdown,text/plain';file.hidden=true;
+    const note=el('p','kc-note');note.setAttribute('role','status');
+    file.addEventListener('change',async()=>{
+      const f=file.files[0];file.value='';
+      if(!f)return;
+      try{
+        if(f.size>2*1024*1024)throw new Error(t.big);
+        note.textContent=importText(await f.text());
+      }catch(e){note.textContent=t.fail+e.message}
+    });
+    into.append(el('h3','',t.exp),el('p','kc-note',t.expHint),out,el('h3','',t.imp),btn(t.pick,()=>file.click()),file,note,el('p','kc-note',t.local),
+      btn(t.reset,()=>{if(!confirm(t.resetAsk))return;const m=load();m.known.clear();m.seen.clear();m.best=0;store();redraw()},'kc-danger'));
+    return t.data;
+  }
+
+  /* ---- the entry on Home ---- */
+  function paint(){
+    const box=document.getElementById('kcopen');if(!box)return;
+    const t=T(),all=usable(),done=learnedIn(all);
+    box.textContent='';
+    const text=el('span','kc-rowtop');text.append(el('b','',t.title),el('small','',done?t.learned(done,all.length):t.sub));
+    box.append(text,el('i','','›'),bar(done,all.length));
+  }
+
+  page.addEventListener('click',e=>{
+    const b=e.target.closest('[data-kc]');if(!b)return;
+    if(b.dataset.kc==='back')back();else if(b.dataset.kc==='close')close();
+  });
+  page.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')back()});
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-know]');if(!b)return;
+    const k=b.dataset.know;
+    if(k==='open')open();else{const i=find(k);if(i>=0)open(termView(i))}
+  });
+  return {open,close,back,paint};
+})();

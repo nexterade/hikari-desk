@@ -2,6 +2,17 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.39.0] - 2027-01-01
+
+### Added
+- Knowledge Center, opened from Home or from "Learn" on the glossary page: topics and subcategories, term pages with related terms, search, learning cards, quiz mode (ten questions with a best score), random discovery, five built-in collections plus your own, and learning progress.
+- Import and export of progress and collections as JSON or Markdown, plus "Copy Markdown". An import only adds; it never removes.
+- 45 terms in three new categories: Linux & Terminal, Git & GitHub, Android & APK (991 terms in total).
+- Terms in the all-terms list and on the glossary page open their term page.
+
+### Changed
+- The quick quiz is now "Quiz For You" and shows the next question by itself after an answer (about 2.5 seconds when right, 4.5 when wrong). Pressing on the card holds it.
+
 ## [1.38.2] - 2027-01-01
 
 ### Fixed

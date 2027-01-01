@@ -4,7 +4,7 @@
 window.Tips=(()=>{
   const G=window.GLOSSARY;
   const TEXT={
-    id:{label:'TAU GAK?',hint:'Ketuk istilahnya untuk daftar A–Z',more:'Istilah serupa',prev:'Sebelumnya',shuffle:'Acak',next:'Berikutnya',quiz:'Kuis kilat',ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',again:'Soal berikutnya',leads:['Pernah menemukan istilah ini?','Apakah kamu tahu?','Sederhananya','Dalam praktiknya'],ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
+    id:{label:'TAU GAK?',hint:'Ketuk istilahnya untuk daftar A–Z',more:'Istilah serupa',prev:'Sebelumnya',shuffle:'Acak',next:'Berikutnya',quiz:'Quiz For You',ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',again:'Soal berikutnya',leads:['Pernah menemukan istilah ini?','Apakah kamu tahu?','Sederhananya','Dalam praktiknya'],ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
       say:[
         (t,d)=>[['Apakah kamu tahu? '+d+' Nah, itu namanya '],[t,1],['.']],
         (t,d)=>[['Pernah menemukan istilah '],[t+'?',1],[' Gampangnya gini: '+d]],
@@ -16,7 +16,7 @@ window.Tips=(()=>{
         (t,d)=>[['Yuk kenalan sama '],[t,1],['. '+d]],
         (t,d)=>[['Catat, ya. '],[t,1],[': '+d]],
         (t,d)=>[['Masih asing sama '],[t+'?',1],[' Santai, intinya begini: '+d]]]},
-    en:{label:'DID YOU KNOW?',hint:'Tap the term for the A–Z list',more:'More like this',prev:'Previous',shuffle:'Shuffle',next:'Next',quiz:'Quick quiz',ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',again:'Next question',leads:['Ever come across this one?','Did you know?','Put simply','In practice'],ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
+    en:{label:'DID YOU KNOW?',hint:'Tap the term for the A–Z list',more:'More like this',prev:'Previous',shuffle:'Shuffle',next:'Next',quiz:'Quiz For You',ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',again:'Next question',leads:['Ever come across this one?','Did you know?','Put simply','In practice'],ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
       say:[
         (t,d)=>[['Did you know? '+d+' That is called '],[t,1],['.']],
         (t,d)=>[['Ever come across '],[t+'?',1],[' In short: '+d]],
@@ -224,6 +224,7 @@ window.Tips=(()=>{
     if(q.chosen!==null){
       verdict.textContent=(q.chosen===i?t.right:t.wrong+' '+term(i)+'.')+' ';
       const n=el('button','',t.again);n.type='button';n.dataset.qz='next';verdict.appendChild(n);
+      const wait=el('i','qz-wait'+(q.chosen===i?'':' slow'));wait.setAttribute('aria-hidden','true');verdict.appendChild(wait);
     }
     body.append(el('p','qz-clue',clue),opts,verdict);
     if(fresh)again(body,'rise');
@@ -235,6 +236,10 @@ window.Tips=(()=>{
     if(first){
       box.innerHTML='<div class="qz-top"><h3></h3><button type="button" data-qz="next">↻</button></div><p class="qz-ask"></p><div class="qz-body"></div>';
       spot(box);
+      /* after an answer the next question comes by itself; a finger on the card holds it */
+      box.addEventListener('animationend',e=>{if(e.animationName==='qzWait'){newQuiz();drawQuiz(box,true)}});
+      box.addEventListener('pointerdown',()=>box.classList.add('hold'));
+      for(const k of ['pointerup','pointercancel','pointerleave'])box.addEventListener(k,()=>box.classList.remove('hold'));
       box.addEventListener('click',e=>{
         const b=e.target.closest('[data-qz]');if(!b)return;
         if(b.dataset.qz==='next'){newQuiz();drawQuiz(box,true);return}
@@ -283,7 +288,8 @@ window.Tips=(()=>{
           const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.l=l;az.appendChild(b);
         }
         const dt=document.createElement('dt'),dd=document.createElement('dd'),tag=document.createElement('small');
-        dt.textContent=term(i);tag.textContent=cat(i);dt.appendChild(tag);lit(dd,def(i),[s]);
+        const name=document.createElement('button');name.type='button';name.className='gls-term';name.dataset.know=term(i);name.textContent=term(i);
+        tag.textContent=cat(i);dt.append(name,tag);lit(dd,def(i),[s]);
         if(i===mine)dt.className='now';
         all.append(dt,dd);
         if(example(i)){
@@ -320,7 +326,7 @@ window.Tips=(()=>{
   /* ---- the full page, opened from the ticker ---- */
   const list=document.createElement('div');
   list.id='gls';list.setAttribute('role','dialog');list.setAttribute('aria-label','Glossary');
-  list.innerHTML='<div class="gls-head"><h2></h2><button type="button" data-tip="close" aria-label="Close">✕</button></div><div class="gls-body"></div>';
+  list.innerHTML='<div class="gls-head"><h2></h2><button type="button" class="gls-learn" data-know="open">Learn</button><button type="button" data-tip="close" aria-label="Close">✕</button></div><div class="gls-body"></div>';
   document.body.appendChild(list);
   const page=maker(list.querySelector('.gls-body'));
   function open(){list.querySelector('h2').textContent=T().title;list.classList.add('on');page.start()}
