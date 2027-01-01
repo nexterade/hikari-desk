@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.38.1] - 2027-01-01
+
+### Changed
+- All-terms list and glossary page: the example is a dimmed italic "Contoh:" line with a thin quote rule, without the highlight box or the highlighted term. The meaning is brighter, and the category is italic.
+
 ## [1.38.0] - 2027-01-01
 
 ### Added

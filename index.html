@@ -951,11 +951,11 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .gls-az button{flex:none;width:30px;height:32px;min-height:0;padding:0;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:700 13px var(--ui)}
 :is(.gls-body,.tc-all) .az{position:sticky;top:0;z-index:1;margin:10px 0 0;padding:4px 0;background:var(--bg);border-bottom:2px solid var(--fill);color:var(--ac);font:800 15px var(--ui)}
 .tc-all .az{background:var(--card)}
-:is(.gls-body,.tc-all) dt small{display:inline-block;margin-left:8px;font-weight:600;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+:is(.gls-body,.tc-all) dt small{display:inline-block;margin-left:8px;font-weight:500;font-style:italic;font-size:12px;color:var(--mut)}
 :is(.gls-body,.tc-all) dt{font-weight:800;margin-top:12px;color:var(--ac)}:is(.gls-body,.tc-all) dt.now{background:var(--soft);border-radius:6px;padding:2px 6px}
-:is(.gls-body,.tc-all) dd{margin:2px 0 0;color:var(--mut);line-height:1.5;font-size:.92em}
-:is(.gls-body,.tc-all) dd.ex{margin-top:6px;padding:6px 10px;border-left:3px solid var(--fill);background:var(--soft,#8881);border-radius:0 8px 8px 0;color:var(--fg)}
-dd.ex b{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+:is(.gls-body,.tc-all) dd{margin:2px 0 0;color:var(--fg);line-height:1.5;font-size:.92em}
+:is(.gls-body,.tc-all) dd.ex{margin-top:4px;padding-left:10px;border-left:2px solid var(--bd);color:var(--mut);font-style:italic}
+dd.ex b{font-weight:600}
 :is(.gls-body,.tc-all) mark{background:var(--soft);color:var(--ac);font-weight:700;border-radius:3px;padding:0 2px}
 </style>
 </head>
@@ -1688,7 +1688,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.38.0';
+const VERSION='1.38.1';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';

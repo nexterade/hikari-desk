@@ -276,7 +276,7 @@ window.Tips=(()=>{
         all.append(dt,dd);
         if(example(i)){
           const ex=document.createElement('dd'),b=document.createElement('b'),text=document.createElement('span');
-          ex.className='ex';b.textContent=T().ex;lit(text,example(i),[term(i),s]);ex.append(b,text);all.appendChild(ex);
+          ex.className='ex';b.textContent=T().ex+': ';lit(text,example(i),[s]);ex.append(b,text);all.appendChild(ex);
         }
       }
       dl.textContent='';dl.appendChild(all);

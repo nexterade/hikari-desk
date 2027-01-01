@@ -10,10 +10,9 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.38.0',
+    version: '1.38.1',
     items: [
-      'Did you know: a new card with back, shuffle, next, auto next and More like this',
-      'Quick quiz on Home: read the meaning, pick the term'
+      'Glossary list: examples are plain, dimmed italic text under the meaning'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
