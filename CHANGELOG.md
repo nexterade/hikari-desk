@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.41.0] - 2027-01-01
+
+### Added
+- Tooltips with the name of each button: on mouse hover, on keyboard focus, and on press-and-hold with a finger or pen. A held button acts when the finger is lifted; sliding away cancels. Answer options, tabs and content cards have none, and buttons whose hold already repeats or drags (arrow keys, touchpad Left and Right) show a name to the mouse only. The "ab" format button is now named Mark.
+
 ## [1.40.0] - 2027-01-01
 
 ### Added

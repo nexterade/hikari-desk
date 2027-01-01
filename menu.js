@@ -10,13 +10,9 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.40.0',
+    version: '1.41.0',
     items: [
-      'Practice is one tap away: from Home, the menu or the Knowledge Center',
-      'The next question comes by itself; a report with statistics and a countdown ends each session',
-      'Streak, XP, combo and a daily goal',
-      'Knowledge Center button in the header',
-      'Update check: release notes show "Added" and "Changed" as subtitles'
+      'Button names: rest the mouse on a button, or hold it with a finger; lifting the finger presses it'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

@@ -922,6 +922,9 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .rise{animation:tcRise .45s both}
 @keyframes tcRise{from{opacity:0;transform:translateY(8px)}}
 #quizcard{margin-top:10px;padding-bottom:14px}
+#hint{position:fixed;left:0;top:0;z-index:90;max-width:min(240px,calc(100vw - 12px));padding:6px 10px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:600;line-height:1.35;text-align:center;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 4px 14px #0005}
+#hint.on{opacity:1;visibility:visible;transition:opacity .12s}
+button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #kcopen{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--bd);border-top:3px solid var(--fill);border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);text-align:left}
 #kcopen:empty{display:none}
 #kcopen>.kc-rowtop{grid-column:1/-1}
@@ -1805,7 +1808,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.40.0';
+const VERSION='1.41.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -3433,7 +3436,7 @@ function fmtButtons(){
     ['↵','Line break',fmtBreak],['¶+','New paragraph',fmtNewLine],['―','Divider line',()=>fmtBlock('---\n\n',5)],
     [AL('M4 6h16M4 12h10M4 18h14'),'Align left',()=>fmtAlign('left')],[AL('M4 6h16M7 12h10M5 18h14'),'Align center',()=>fmtAlign('center')],[AL('M4 6h16M10 12h10M6 18h14'),'Align right',()=>fmtAlign('right')],[AL('M4 6h16M4 12h16M4 18h16'),'Justify',()=>fmtAlign('justify')],
     ['H4','Heading 4',()=>fmtLines('####')],['⊞','Table',()=>fmtBlock('| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n',2,8)],['▸','Collapsible section',()=>fmtBlock('<details>\n<summary>Title</summary>\n\nText\n\n</details>\n',19,5)],
-    ['<mark>ab</mark>','Highlight',()=>fmtWrap('<mark>','</mark>')],['kbd','Keyboard key',()=>fmtWrap('<kbd>','</kbd>')],['x²','Superscript',()=>fmtWrap('<sup>','</sup>')],['x₂','Subscript',()=>fmtWrap('<sub>','</sub>')],
+    ['<mark>ab</mark>','Mark',()=>fmtWrap('<mark>','</mark>')],['kbd','Keyboard key',()=>fmtWrap('<kbd>','</kbd>')],['x²','Superscript',()=>fmtWrap('<sup>','</sup>')],['x₂','Subscript',()=>fmtWrap('<sub>','</sub>')],
     ['⇥','Indent',()=>{indent(1);sugRun(false)}],['⇤','Outdent',()=>{indent(-1);sugRun(false)}],
     ...quotes,...cases];
   return [
@@ -5432,6 +5435,7 @@ window.hvKeyboard=()=>{
 <script src="glossary.js"></script>
 <script src="tips.js"></script>
 <script src="know.js"></script>
+<script src="hint.js"></script>
 <script>Tips.apply();Know.paint();setHH()</script>
 </body>
 </html>
