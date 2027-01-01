@@ -10,9 +10,9 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.38.1',
+    version: '1.38.2',
     items: [
-      'Glossary list: examples are plain, dimmed italic text under the meaning'
+      'Glossary list: each note carries one label that fits it (Contoh, Tips, Biasanya and so on)'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };

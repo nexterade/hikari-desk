@@ -2,6 +2,11 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.38.2] - 2027-01-01
+
+### Fixed
+- Glossary notes no longer stack two labels ("Contoh: Tips: ..."). A note keeps its own label (Tips, Caranya, Kasus) or opening words (Biasanya, Cocok buat, Gimana kalau and so on), advice reads "Tips:", and only the rest read "Contoh:".
+
 ## [1.38.1] - 2027-01-01
 
 ### Changed

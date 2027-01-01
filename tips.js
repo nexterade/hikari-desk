@@ -253,6 +253,18 @@ window.Tips=(()=>{
   const key=i=>term(i).replace(/^[^\p{L}\p{N}]+/u,'');
   const letter=i=>{const c=key(i).normalize('NFD').charAt(0).toUpperCase();return c>='A'&&c<='Z'?c:'#'};
   const order=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+  /* the label of an example says what kind of note it is, and never stacks a second label on one it already has */
+  const OWN=/^(Tips?|Caranya|Kasus):\s*/,                                    // written with its own label
+        LEAD=/^(Biasanya|Sering dipakai|Dipakai|Cocok (buat|untuk|setelah)|Berguna|Gimana kalau|Contohnya|Caranya|Wajib|Juga|Usually|Often|Handy|Useful|Fine)\b/,  // opens by saying what it is
+        ADVICE=/^(Pakai|Coba|Cek|Jangan|Cocokkan|Kurangi|Rapikan|Jaga|Siapkan|Tunggu|Never|Check|Revoke)\b/;        // plain advice
+  function exampleParts(text){
+    const own=text.match(OWN),up=s=>s.charAt(0).toUpperCase()+s.slice(1);
+    if(own)return [own[1]+': ',up(text.slice(own[0].length))];
+    const lead=text.match(LEAD);
+    if(lead)return [lead[0],text.slice(lead[0].length)];
+    if(ADVICE.test(text))return [(lang()==='id'?'Tips':'Tip')+': ',text];
+    return [T().ex+': ',text];
+  }
   function maker(into){
     into.innerHTML='<div class="gls-find"><input type="search" autocomplete="off"><select aria-label="Category"></select></div><div class="gls-az"></div><p class="gls-count"></p><dl></dl>';
     const q=into.querySelector('input'),pick=into.querySelector('select'),az=into.querySelector('.gls-az'),dl=into.querySelector('dl');
@@ -276,7 +288,8 @@ window.Tips=(()=>{
         all.append(dt,dd);
         if(example(i)){
           const ex=document.createElement('dd'),b=document.createElement('b'),text=document.createElement('span');
-          ex.className='ex';b.textContent=T().ex+': ';lit(text,example(i),[s]);ex.append(b,text);all.appendChild(ex);
+          const [head,rest]=exampleParts(example(i));
+          ex.className='ex';b.textContent=head;lit(text,rest,[s]);ex.append(b,text);all.appendChild(ex);
         }
       }
       dl.textContent='';dl.appendChild(all);
