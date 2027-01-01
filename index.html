@@ -895,21 +895,50 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .tip-win{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .tip-run{display:inline-block;white-space:nowrap}.tip-run b{color:var(--ac);background:var(--soft);border-radius:4px;padding:0 4px;font-weight:800}
 .tip-run.wrapd{display:block;overflow:hidden;text-overflow:ellipsis}
-#tipcard{margin:14px 0 4px;border:1px solid var(--bd);border-left:6px solid var(--fill);border-radius:4px 18px 18px 4px;background:linear-gradient(100deg,color-mix(in srgb,var(--fill) 14%,var(--card)),var(--card) 65%);text-align:left}
-#tipcard:empty{display:none}
-.tc-head{display:block;width:100%;border:0;background:none;padding:14px 16px 12px;text-align:left;touch-action:pan-y;user-select:none;transition:transform .15s}
-.tc-head small{display:block;color:var(--ac);font-weight:800;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
-.tc-head b{display:block;margin:4px 0 2px;font-size:1.35em;line-height:1.3;color:var(--ac)}
-.tc-def{display:block;color:var(--mut);line-height:1.55}
-.tc-hint{display:block;margin-top:8px;font-size:11px;color:var(--mut);opacity:.75}
-.tc-head.from-r{animation:tcR .25s ease-out}.tc-head.from-l{animation:tcL .25s ease-out}
-@keyframes tcR{from{opacity:0;transform:translateX(30px)}}@keyframes tcL{from{opacity:0;transform:translateX(-30px)}}
+#tipcard,#quizcard{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;margin:14px 0 4px;border:1px solid var(--bd);border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);text-align:left;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .18s ease-out,border-color .25s}
+#tipcard{border-top:3px solid var(--fill)}
+#tipcard:empty,#quizcard:empty{display:none}
+#tipcard::before,#quizcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--fill) 14%,transparent),transparent 60%)}
+#tipcard:hover::before,#quizcard:hover::before,#tipcard.hold::before,#quizcard:active::before{opacity:1}
+.tc-top,.qz-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 0}
+.tc-top small{background:var(--fill);color:var(--ink);font:800 12px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.12em;padding:4px 10px;border-radius:4px}
+.tc-tools{display:flex;gap:6px}
+.tc-tools button,.qz-top button{width:38px;height:36px;min-height:0;padding:0;border-radius:10px}
+.tc-bar{display:block;height:2px;margin:10px 16px 0;background:var(--fill);opacity:.6;transform-origin:left;transform:scaleX(0)}
+.tc-bar.run{animation:tcFill 8s linear forwards}
+@keyframes tcFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (hover:hover){#tipcard:hover .tc-bar{animation-play-state:paused}}
+#tipcard.hold .tc-bar,#tipcard.open .tc-bar{animation-play-state:paused}
+.tc-head{display:block;width:100%;border:0;background:none;padding:10px 16px 6px;text-align:left;touch-action:pan-y;user-select:none;transition:transform .15s;box-shadow:none}
+.tc-body{display:block;min-height:128px}
+.tc-lead{display:block;font-size:12px;color:var(--mut)}
+.tc-head b{display:block;margin:2px 0 6px;font:800 1.5em/1.25 ui-monospace,'JetBrains Mono',monospace;color:var(--ac);overflow-wrap:anywhere}
+.tc-def{display:block;color:var(--mut);line-height:1.55;font-size:14px}
+.tc-def mark{background:var(--soft);color:var(--ac);border-radius:4px;padding:0 3px}
+.tc-cat{display:block;margin-top:8px;font:12px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ac)}
+.tc-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 16px 14px}
+.tc-hint{font-size:11px;color:var(--mut);opacity:.75}
+.rise{animation:tcRise .45s both}
+@keyframes tcRise{from{opacity:0;transform:translateY(8px)}}
+#quizcard{margin-top:10px;padding-bottom:14px}
+.qz-top h3{margin:0;font-size:1.2em}
+.qz-ask{margin:4px 16px 0;font:13px ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ac)}
+.qz-body{padding:0 16px}
+.qz-clue{margin:8px 0 12px;min-height:44px;line-height:1.55;overflow-wrap:anywhere}
+.qz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qz-opts button{border:1px solid var(--bd);background:var(--code);border-radius:10px;padding:10px;overflow-wrap:anywhere;transition:.2s}
+.qz-opts button:disabled{opacity:.6;cursor:default}
+.qz-opts button.right{background:var(--fill);color:var(--ink);border-color:var(--fill);opacity:1;font-weight:700}
+.qz-opts button.wrong{border-color:#ff6b6b;background:#ff6b6b33;opacity:1;animation:qzShake .35s}
+@keyframes qzShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qz-verdict{margin:10px 0 0;font-size:14px}.qz-verdict:empty{display:none}
+.spark{position:fixed;z-index:70;width:7px;height:7px;background:var(--fill);pointer-events:none;border-radius:2px}
 .tc-all{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .32s ease,visibility 0s .32s}
 .tc-all>div{min-height:0;overflow:hidden;opacity:0;transform:scale(.94);transform-origin:top center;transition:opacity .25s,transform .32s ease}
 #tipcard.open .tc-all{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s ease}
 #tipcard.open .tc-all>div{opacity:1;transform:none;border-top:1px solid var(--bd);padding-top:10px}
 .tc-all dl{max-height:min(52vh,460px);overflow:auto;overscroll-behavior:contain;margin:0;padding:0 16px 16px;position:relative}
-@media (prefers-reduced-motion:reduce){.tc-all,.tc-all>div,.tc-head{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tc-all,.tc-all>div,.tc-head,.rise,.tc-bar,.qz-opts button,#tipcard,#quizcard{transition:none!important;animation:none!important}}
 #gls{display:none;position:fixed;inset:0;z-index:55;flex-direction:column;background:var(--bg);color:var(--fg);padding-top:env(safe-area-inset-top,0px)}
 #gls.on{display:flex}
 .gls-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--rail);border-bottom:1px solid var(--bd)}.gls-head h2{margin:0;font-size:1.1em}
@@ -1659,7 +1688,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.37.0';
+const VERSION='1.38.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1669,14 +1698,14 @@ function renderHome(){
     ['🔎','Find &amp; replace','Match case, whole word and regular expressions, with every match highlighted.'],
     ['📖','Reads many formats','Markdown, PDF, Word, Excel, PowerPoint, EPUB, comics and webtoons, CSV, JSON, HTML, code and images.'],
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
-  const tipKeep=document.getElementById('tipcard');
+  const tipKeep=document.getElementById('tipcard'),quizKeep=document.getElementById('quizcard');
   $('#empty').innerHTML=
    '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+morphMark(!!SRV)+'<div class="hero-text"><h1 class="hero-title" aria-label="Open Anything. View Everything."><span>Open Anything.</span> <span>View Everything.</span></h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
    +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
-   +'<div id="tipcard"></div>'
+   +'<div id="tipcard"></div><div id="quizcard"></div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
    +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),img:d.type==='img'?d.text:'',text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,160)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))
@@ -1685,6 +1714,7 @@ function renderHome(){
    +'<p class="none">Images, CSS and JS attachments: select them together with the document. URL links and some fallbacks need internet.</p>'
    +'<p class="none ver">HIKARI ./DESK v'+VERSION+' · <a href="https://github.com/nexterade/hikari-desk" target="_blank" rel="noopener">github.com/nexterade/hikari-desk</a></p>';
   if(tipKeep&&tipKeep.firstChild)$('#tipcard').replaceWith(tipKeep);
+  if(quizKeep&&quizKeep.firstChild)$('#quizcard').replaceWith(quizKeep);
   dashStart();supRun();
   if(window.Tips)Tips.paint();
 }

@@ -4,7 +4,7 @@
 window.Tips=(()=>{
   const G=window.GLOSSARY;
   const TEXT={
-    id:{label:'TAU GAK?',hint:'Geser untuk ganti · ketuk untuk semua istilah',ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
+    id:{label:'TAU GAK?',hint:'Ketuk istilahnya untuk daftar A–Z',more:'Istilah serupa',prev:'Sebelumnya',shuffle:'Acak',next:'Berikutnya',quiz:'Kuis kilat',ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',again:'Soal berikutnya',leads:['Pernah menemukan istilah ini?','Apakah kamu tahu?','Sederhananya','Dalam praktiknya'],ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
       say:[
         (t,d)=>[['Apakah kamu tahu? '+d+' Nah, itu namanya '],[t,1],['.']],
         (t,d)=>[['Pernah menemukan istilah '],[t+'?',1],[' Gampangnya gini: '+d]],
@@ -16,7 +16,7 @@ window.Tips=(()=>{
         (t,d)=>[['Yuk kenalan sama '],[t,1],['. '+d]],
         (t,d)=>[['Catat, ya. '],[t,1],[': '+d]],
         (t,d)=>[['Masih asing sama '],[t+'?',1],[' Santai, intinya begini: '+d]]]},
-    en:{label:'DID YOU KNOW?',hint:'Swipe for another · tap for all terms',ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
+    en:{label:'DID YOU KNOW?',hint:'Tap the term for the A–Z list',more:'More like this',prev:'Previous',shuffle:'Shuffle',next:'Next',quiz:'Quick quiz',ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',again:'Next question',leads:['Ever come across this one?','Did you know?','Put simply','In practice'],ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
       say:[
         (t,d)=>[['Did you know? '+d+' That is called '],[t,1],['.']],
         (t,d)=>[['Ever come across '],[t+'?',1],[' In short: '+d]],
@@ -97,49 +97,156 @@ window.Tips=(()=>{
         win.animate([{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:'ease-out'});
       };
     }
-    paintCard();
+    paintCard();paintQuiz();
   }
 
-  /* ---- the card on Home: swipe for another tip, tap for every term ---- */
-  function paintCard(){
-    const card=document.getElementById('tipcard');if(!card||cur===null)return;
-    const t=T();
-    if(card.dataset.lang!==lang()){
-      card.dataset.lang=lang();
-      card.innerHTML='<div class="tc-in"><button type="button" class="tc-head" data-tip="card" aria-expanded="false"><small></small><b></b><span class="tc-def"></span><span class="tc-hint"></span></button><div class="tc-all"><div></div></div></div>';
-      cardList=maker(card.querySelector('.tc-all>div'));
-      swipe(card.querySelector('.tc-head'));
-      if(cardOpen){cardOpen=false;toggleCard()}
-    }else if(cardOpen)return;                  // the header holds still while the list is being read
-    const head=card.querySelector('.tc-head'),fresh=card.dataset.cur&&card.dataset.cur!==String(cur);
-    card.dataset.cur=cur;
-    if(fresh&&!calm()&&head.animate&&Date.now()-swiped>100)      // a swipe already brings its own slide
-      head.animate([{transform:'translateY(10px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});
-    card.querySelector('small').textContent=t.label+' · '+cat(cur);
-    card.querySelector('.tc-head b').textContent=term(cur);
-    card.querySelector('.tc-def').textContent=def(cur);
-    card.querySelector('.tc-hint').textContent=t.hint;
-  }
-  let cardList=null,swiped=0;
-  function toggleCard(){
-    const card=document.getElementById('tipcard');if(!card||!cardList)return;
-    cardOpen=!cardOpen;
-    card.classList.toggle('open',cardOpen);card.querySelector('.tc-head').setAttribute('aria-expanded',cardOpen);
-    if(cardOpen)cardList.start();else paintCard();
-  }
-  function swipe(el){
-    let x=null,y=0;
-    el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});
-    el.addEventListener('pointercancel',()=>{x=null;el.style.transform=''});
-    el.addEventListener('pointermove',e=>{if(x!==null&&!cardOpen&&Math.abs(e.clientX-x)>Math.abs(e.clientY-y))el.style.transform='translateX('+(e.clientX-x)*.4+'px)'});
-    el.addEventListener('pointerup',e=>{
-      if(x===null)return;
-      const dx=e.clientX-x,dy=e.clientY-y;x=null;el.style.transform='';
-      if(cardOpen||Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;
-      swiped=Date.now();step(dx<0?1:-1);
-      el.classList.remove('from-l','from-r');void el.offsetWidth;el.classList.add(dx<0?'from-r':'from-l');
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const calmNow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const mixed=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  /* a shuffled queue that starts over when it runs out */
+  const deck=(only)=>{let q=[],made='';return ()=>{if(!q.length||made!==lang()){made=lang();q=mixed(usable().filter(only||(()=>true)))}return q.pop()}};
+  /* restart a CSS animation */
+  const again=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+  /* light and a slight tilt under the pointer, for the dashboard cards */
+  function spot(card){
+    card.addEventListener('pointermove',e=>{
+      const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      card.style.setProperty('--mx',x*100+'%');card.style.setProperty('--my',y*100+'%');
+      if(e.pointerType==='mouse'&&!calmNow()&&!card.classList.contains('open')){card.style.setProperty('--rx',((.5-y)*5).toFixed(2)+'deg');card.style.setProperty('--ry',((x-.5)*5).toFixed(2)+'deg')}
     });
-    el.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+    card.addEventListener('pointerleave',()=>{card.style.removeProperty('--rx');card.style.removeProperty('--ry')});
+  }
+
+  /* ---- "did you know" on Home: its own queue, back, shuffle, next, auto next and "more like this" ---- */
+  const cardNext=deck();
+  let cardNow=null,past=[],cardList=null,swiped=0,holdTimer=0;
+  function show(i,back){
+    const card=document.getElementById('tipcard');if(!card||i==null)return;
+    if(cardNow!==null&&!back&&cardNow!==i)past=past.concat(cardNow).slice(-20);
+    cardNow=i;
+    const t=T(),head=card.querySelector('.tc-head');
+    card.querySelector('.tc-lead').textContent=t.leads[i%t.leads.length];
+    head.querySelector('b').textContent=term(i);
+    lit(card.querySelector('.tc-def'),def(i),[term(i)]);
+    card.querySelector('.tc-cat').textContent=cat(i);
+    again(card.querySelector('.tc-body'),'rise');again(card.querySelector('.tc-bar'),'run');
+  }
+  const nextTip=()=>show(cardNext());
+  const prevTip=()=>{if(past.length)show(past.pop(),true)};
+  function paintCard(){
+    const card=document.getElementById('tipcard');if(!card)return;
+    if(card.dataset.lang===lang())return;              // the card keeps its own pace, apart from the ticker
+    const t=T(),first=!card.firstChild;
+    card.dataset.lang=lang();past=[];cardNow=null;
+    card.innerHTML='<div class="tc-top"><small></small><div class="tc-tools"><button type="button" data-tc="prev">‹</button><button type="button" data-tc="shuffle">⤮</button><button type="button" data-tc="next">›</button></div></div>'
+      +'<i class="tc-bar" aria-hidden="true"></i>'
+      +'<button type="button" class="tc-head" data-tip="card" aria-expanded="false"><span class="tc-body"><span class="tc-lead"></span><b></b><span class="tc-def"></span><span class="tc-cat"></span></span></button>'
+      +'<div class="tc-foot"><button type="button" data-tc="more"></button><span class="tc-hint"></span></div>'
+      +'<div class="tc-all"><div></div></div>';
+    card.querySelector('small').textContent=t.label;
+    card.querySelector('.tc-hint').textContent=t.hint;
+    card.querySelector('[data-tc=more]').textContent=t.more;
+    for(const k of ['prev','shuffle','next'])card.querySelector('[data-tc='+k+']').setAttribute('aria-label',t[k]);
+    cardList=maker(card.querySelector('.tc-all>div'));
+    if(first){
+      swipe(card.querySelector('.tc-head'));spot(card);
+      card.addEventListener('click',e=>{
+        const b=e.target.closest('[data-tc]');if(!b)return;
+        const k=b.dataset.tc;
+        if(k==='next')nextTip();else if(k==='prev')prevTip();else if(k==='shuffle'){past=[];cardNow=null;nextTip()}
+        else if(k==='more')openCard(String(G.items[cardNow][0]));
+      });
+      card.addEventListener('animationend',e=>{if(e.animationName==='tcFill'&&!document.hidden)nextTip()});
+      /* a finger on the card stops the clock for a while */
+      card.addEventListener('pointerdown',()=>{card.classList.add('hold');clearTimeout(holdTimer)});
+      for(const k of ['pointerup','pointercancel'])card.addEventListener(k,()=>{clearTimeout(holdTimer);holdTimer=setTimeout(()=>card.classList.remove('hold'),4000)});
+    }
+    nextTip();
+    if(cardOpen){cardOpen=false;openCard('')}
+  }
+  function openCard(c){
+    const card=document.getElementById('tipcard');if(!card||!cardList)return;
+    cardOpen=true;card.classList.add('open');card.querySelector('.tc-head').setAttribute('aria-expanded',true);
+    card.style.removeProperty('--rx');card.style.removeProperty('--ry');
+    cardList.start(c,cardNow);
+    if(c)card.querySelector('.tc-all').scrollIntoView({block:'nearest',behavior:calmNow()?'auto':'smooth'});
+  }
+  function toggleCard(){
+    const card=document.getElementById('tipcard');if(!card)return;
+    if(!cardOpen)return openCard('');
+    cardOpen=false;card.classList.remove('open');card.querySelector('.tc-head').setAttribute('aria-expanded',false);
+  }
+  function swipe(e_){
+    let x=null,y=0;
+    e_.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});
+    e_.addEventListener('pointercancel',()=>{x=null;e_.style.transform=''});
+    e_.addEventListener('pointermove',e=>{if(x!==null&&!cardOpen&&Math.abs(e.clientX-x)>Math.abs(e.clientY-y))e_.style.transform='translateX('+(e.clientX-x)*.4+'px)'});
+    e_.addEventListener('pointerup',e=>{
+      if(x===null)return;
+      const dx=e.clientX-x,dy=e.clientY-y;x=null;e_.style.transform='';
+      if(cardOpen||Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy))return;
+      swiped=Date.now();dx<0?nextTip():prevTip();
+    });
+    e_.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextTip();else if(e.key==='ArrowLeft')prevTip()});
+  }
+
+  /* ---- quick quiz: read the meaning, pick the term ---- */
+  const quizNext=deck(i=>cat(i)!=='Fun Fact');
+  let q=null;                                          // {answer, picks, chosen}
+  function newQuiz(){
+    const answer=quizNext(),all=usable().filter(i=>cat(i)!=='Fun Fact'&&term(i)!==term(answer));
+    const near=mixed(all.filter(i=>G.items[i][0]===G.items[answer][0]));
+    const picks=near.concat(mixed(all.filter(i=>!near.includes(i)))).slice(0,3);
+    q={answer,picks:mixed(picks.concat(answer)),chosen:null,lang:lang()};
+  }
+  function burst(x,y){
+    if(calmNow())return;
+    for(let i=0;i<22;i++){
+      const s=el('i','spark');s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);
+      if(!s.animate){s.remove();continue}
+      const a=Math.random()*6.28,d=40+Math.random()*110;
+      s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(0)',opacity:0}],{duration:600+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove();
+    }
+  }
+  function drawQuiz(box,fresh){
+    const t=T(),i=q.answer,body=box.querySelector('.qz-body');
+    box.querySelector('h3').textContent=t.quiz;box.querySelector('.qz-ask').textContent=t.ask;box.querySelector('[data-qz=next]').setAttribute('aria-label',t.again);
+    body.textContent='';
+    /* the meaning must not give the answer away */
+    const clue=def(i).split(new RegExp(term(i).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')).join('▸_');
+    const opts=el('div','qz-opts');
+    for(const k of q.picks){
+      const b=el('button','',term(k));b.type='button';b.dataset.qz=k;
+      if(q.chosen!==null){b.disabled=true;if(k===i)b.className='right';else if(k===q.chosen)b.className='wrong'}
+      opts.appendChild(b);
+    }
+    const verdict=el('p','qz-verdict');verdict.setAttribute('role','status');
+    if(q.chosen!==null){
+      verdict.textContent=(q.chosen===i?t.right:t.wrong+' '+term(i)+'.')+' ';
+      const n=el('button','',t.again);n.type='button';n.dataset.qz='next';verdict.appendChild(n);
+    }
+    body.append(el('p','qz-clue',clue),opts,verdict);
+    if(fresh)again(body,'rise');
+  }
+  function paintQuiz(){
+    const box=document.getElementById('quizcard');if(!box)return;
+    if(box.firstChild&&q&&q.lang===lang())return;
+    const first=!box.firstChild;
+    if(first){
+      box.innerHTML='<div class="qz-top"><h3></h3><button type="button" data-qz="next">↻</button></div><p class="qz-ask"></p><div class="qz-body"></div>';
+      spot(box);
+      box.addEventListener('click',e=>{
+        const b=e.target.closest('[data-qz]');if(!b)return;
+        if(b.dataset.qz==='next'){newQuiz();drawQuiz(box,true);return}
+        if(q.chosen!==null)return;
+        q.chosen=+b.dataset.qz;
+        const r=b.getBoundingClientRect();
+        drawQuiz(box);
+        if(q.chosen===q.answer)burst(r.left+r.width/2,r.top+r.height/2);
+      });
+    }
+    if(!q||q.lang!==lang())newQuiz();
+    drawQuiz(box,true);
   }
 
   /* ---- every term from A to Z, with a search box, a category picker and a letter bar; used by the card and the full page ---- */
@@ -149,7 +256,7 @@ window.Tips=(()=>{
   function maker(into){
     into.innerHTML='<div class="gls-find"><input type="search" autocomplete="off"><select aria-label="Category"></select></div><div class="gls-az"></div><p class="gls-count"></p><dl></dl>';
     const q=into.querySelector('input'),pick=into.querySelector('select'),az=into.querySelector('.gls-az'),dl=into.querySelector('dl');
-    let heads={};
+    let heads={},mine=null;
     /* scroll the list so that el sits just under the sticky letter */
     const goto=(el,l)=>{dl.scrollTop=el.offsetTop-(heads[l]?heads[l].offsetHeight:0)};
     function fill(){
@@ -165,7 +272,7 @@ window.Tips=(()=>{
         }
         const dt=document.createElement('dt'),dd=document.createElement('dd'),tag=document.createElement('small');
         dt.textContent=term(i);tag.textContent=cat(i);dt.appendChild(tag);lit(dd,def(i),[s]);
-        if(i===cur)dt.className='now';
+        if(i===mine)dt.className='now';
         all.append(dt,dd);
         if(example(i)){
           const ex=document.createElement('dd'),b=document.createElement('b'),text=document.createElement('span');
@@ -181,12 +288,13 @@ window.Tips=(()=>{
     q.addEventListener('input',()=>{if(q.value)pick.value='';fill()});
     q.addEventListener('keydown',e=>e.stopPropagation());
     pick.addEventListener('change',fill);
-    return {start(){
+    return {start(c,at){
       q.placeholder=T().search;q.value='';
       pick.innerHTML='';pick.add(new Option(T().any,''));
       G.cats.map((c,i)=>[c,i]).filter(([,i])=>usable().some(k=>G.items[k][0]===i)).sort((a,b)=>order.compare(a[0],b[0])).forEach(([c,i])=>pick.add(new Option(c,i)));
-      fill();
-      const now=dl.querySelector('.now');if(now)goto(now,letter(cur));
+      if(c)pick.value=c;
+      mine=at==null?cur:at;fill();
+      const now=dl.querySelector('.now');if(now)goto(now,letter(mine));
     }};
   }
 

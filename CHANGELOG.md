@@ -2,6 +2,16 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.38.0] - 2027-01-01
+
+### Added
+- Quick quiz card on Home: a definition, four terms (from the same category when possible), a burst for a right answer, next and skip.
+- Previous, shuffle and next buttons on the "Did you know?" card, an 8 second auto next bar, a "More like this" button that lists the category, and a pointer spotlight.
+
+### Changed
+- The "Did you know?" card follows the one in HIKARI ./GLOSSARY and runs on its own queue, apart from the ticker. Back returns up to 20 cards.
+- Auto next waits under the pointer or finger and while the list is open. It is off when reduced motion is on.
+
 ## [1.37.0] - 2027-01-01
 
 ### Added

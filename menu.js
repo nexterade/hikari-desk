@@ -10,12 +10,10 @@ const Menu = (() => {
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
   const WHATSNEW = {
-    version: '1.37.0',
+    version: '1.38.0',
     items: [
-      'Tips: the term wears the theme color, the phrasing is friendlier, and every term has an example',
-      'Code colors switch between their day and night versions',
-      'Looks: nine to start with, Show all for every color and effect',
-      'Supported formats are a row that loops and follows your swipe'
+      'Did you know: a new card with back, shuffle, next, auto next and More like this',
+      'Quick quiz on Home: read the meaning, pick the term'
     ]
   };
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
