@@ -2,6 +2,21 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.44.0] - 2027-01-02
+
+### Added
+- Pin tabs: pinned tabs move to the front and are not closed by the close actions.
+- Tab groups from the tab menu (Work, Study, Personal or your own name).
+- Back and forward buttons in the tab bar, and Alt+Left / Alt+Right.
+- Breadcrumb over files opened from the server; each folder opens in Files.
+
+### Changed
+- History is now Recent files, ordered by when a file was last viewed and grouped by day.
+- Tooltips follow the theme with a glowing border, keep more distance from a finger, and can appear above, below, left or right.
+
+### Fixed
+- A tooltip no longer disappears while the button is still held.
+
 ## [1.43.0] - 2027-01-02
 
 ### Added

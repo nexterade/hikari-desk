@@ -48,13 +48,24 @@
     const name=nameOf(el);
     if(!name||!el.isConnected)return false;
     box.textContent=name;box.style.left=box.style.top='0px';box.classList.add('on');shownFor=el;
-    const r=el.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight,gap=finger?16:8;
-    const left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2));
-    let top=r.top-h-gap;
-    if(top<6)top=Math.min(innerHeight-h-6,r.bottom+gap);
-    box.style.left=left+'px';box.style.top=top+'px';
-    clearInterval(watch);watch=setInterval(()=>{if(!el.isConnected||!el.getClientRects().length)hide()},300);
+    place(el.getBoundingClientRect(),finger);
+    /* a held name stays until the finger lifts, even if the button is redrawn under it */
+    clearInterval(watch);watch=setInterval(()=>{if(!press&&(!el.isConnected||!el.getClientRects().length))hide()},300);
     return true;
+  }
+  /* above, beside or below the button: the first side with room. A finger needs more distance than a pointer. */
+  function place(r,finger){
+    const w=box.offsetWidth,h=box.offsetHeight,E=6,cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const fits={top:r.top-h-(finger?52:14)>=E,left:r.left-w-(finger?34:12)>=E,right:r.right+w+(finger?34:12)<=innerWidth-E,bottom:true};
+    const sides=r.left>innerWidth-r.right?['left','right']:['right','left'];
+    const side=['top',...sides,'bottom'].find(s=>fits[s]);
+    const clampX=x=>Math.max(E,Math.min(innerWidth-w-E,x)),clampY=y=>Math.max(E,Math.min(innerHeight-h-E,y));
+    const left=clampX(side==='left'?r.left-w-(finger?34:12):side==='right'?r.right+(finger?34:12):cx-w/2);
+    const top=clampY(side==='top'?r.top-h-(finger?52:14):side==='bottom'?r.bottom+(finger?60:14):cy-h/2);
+    box.dataset.side=side;box.style.left=left+'px';box.style.top=top+'px';
+    /* the little arrow keeps pointing at the button even when the box was pushed inward */
+    box.style.setProperty('--ax',Math.max(10,Math.min(w-10,cx-left))+'px');
+    box.style.setProperty('--ay',Math.max(8,Math.min(h-8,cy-top))+'px');
   }
 
   /* ---- mouse and keyboard ---- */
@@ -72,7 +83,7 @@
     if(!el||!el.matches(':focus-visible'))return;
     hide();timer=setTimeout(()=>show(el),HOVER);
   });
-  addEventListener('focusout',hide);
+  addEventListener('focusout',()=>{if(!press)hide()});      // a long press takes the focus from the editor
 
   /* ---- finger and pen: hold to read the name, lift to press ---- */
   let press=null,swallow=null,until=0;
@@ -90,15 +101,28 @@
     if(!press||e.pointerId!==press.id)return;
     if(!press.held&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){press=null;hide()}      // a scroll or a swipe
   },true);
-  addEventListener('pointerup',e=>{
-    if(!press||e.pointerId!==press.id)return;
+  function release(x,y){
+    if(!press)return false;
     const {el,held}=press;press=null;hide();
-    if(!held)return;                                  // a short tap: the browser clicks as usual
-    const at=document.elementFromPoint(e.clientX,e.clientY);
+    if(!held)return false;                            // a short tap: the browser clicks as usual
+    const at=document.elementFromPoint(x,y);
     swallow=el;until=Date.now()+700;                  // whatever click the browser may add is not a second press
-    if(at&&el.contains(at))el.click();
-  },true);
-  addEventListener('pointercancel',()=>{press=null;hide()},true);
+    if(el.isConnected&&at&&el.contains(at))el.click();
+    return true;
+  }
+  addEventListener('pointerup',e=>{if(press&&e.pointerId===press.id)release(e.clientX,e.clientY)},true);
+  /* phones cancel the pointer on a long press or a slight slide while the finger is still down:
+     once the name is showing, only the touch itself ending counts */
+  addEventListener('pointercancel',()=>{if(press&&press.held&&press.touch)return;press=null;hide()},true);
+  addEventListener('touchstart',()=>{if(press)press.touch=true},{capture:true,passive:true});
+  addEventListener('touchmove',e=>{if(press&&press.held&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+  addEventListener('touchend',e=>{
+    if(!press||!press.held)return;
+    const t=e.changedTouches[0];
+    if(e.cancelable)e.preventDefault();
+    release(t.clientX,t.clientY);
+  },{capture:true,passive:false});
+  addEventListener('touchcancel',()=>{if(press){press=null;hide()}},true);
   addEventListener('click',e=>{
     if(e.isTrusted&&swallow&&Date.now()<until&&swallow.contains(e.target)){swallow=null;e.preventDefault();e.stopImmediatePropagation();return}
     if(e.isTrusted)hide();
@@ -106,6 +130,6 @@
   /* the long-press menu of the phone would cover the name */
   addEventListener('contextmenu',e=>{if(press&&press.el.contains(e.target))e.preventDefault()},true);
   /* only a scroll that moves the button counts: the Home carousel and marquee scroll all the time */
-  addEventListener('scroll',e=>{if(shownFor&&e.target.contains(shownFor))hide()},true);
+  addEventListener('scroll',e=>{if(!press&&shownFor&&e.target.contains(shownFor))hide()},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')hide()},true);
 })();

@@ -922,8 +922,30 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 .rise{animation:tcRise .45s both}
 @keyframes tcRise{from{opacity:0;transform:translateY(8px)}}
 #quizcard{margin-top:10px;padding-bottom:14px}
-#hint{position:fixed;left:0;top:0;z-index:90;max-width:min(240px,calc(100vw - 12px));padding:6px 10px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:600;line-height:1.35;text-align:center;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 4px 14px #0005}
-#hint.on{opacity:1;visibility:visible;transition:opacity .12s}
+#hint{position:fixed;left:0;top:0;z-index:90;max-width:min(240px,calc(100vw - 12px));padding:7px 12px;border:1px solid var(--fill);border-radius:10px;background:var(--card);color:var(--fg);font-size:12px;font-weight:700;line-height:1.35;text-align:center;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 0 0 1px var(--soft),0 0 14px -2px var(--fill),0 6px 18px #0006}
+#hint.on{opacity:1;visibility:visible;transition:opacity .12s;animation:hintGlow 1.6s ease-in-out infinite}
+#hint::after{content:"";position:absolute;width:8px;height:8px;background:var(--card);border:solid var(--fill);border-width:0 1px 1px 0}
+#hint[data-side=top]::after{left:var(--ax);bottom:-5px;transform:translateX(-50%) rotate(45deg)}
+#hint[data-side=bottom]::after{left:var(--ax);top:-5px;transform:translateX(-50%) rotate(225deg)}
+#hint[data-side=left]::after{top:var(--ay);right:-5px;transform:translateY(-50%) rotate(-45deg)}
+#hint[data-side=right]::after{top:var(--ay);left:-5px;transform:translateY(-50%) rotate(135deg)}
+#tabs .tnav{position:sticky;left:0;z-index:2;display:flex;flex:none;background:var(--bg);border-right:1px solid var(--bd)}
+#tabs .tnav button{min-width:30px;padding:0 6px;border:0;border-radius:0;background:none;font-size:20px;line-height:1}
+#tabs .tnav button:disabled{opacity:.3}
+.pin{flex:none;width:22px;font-style:normal;font-size:11px;text-align:center}
+.tab.grouped{box-shadow:inset 0 2px 0 hsl(var(--g) 70% 55%)}
+.tgrp{align-self:center;flex:none;margin:0 2px 0 6px;padding:2px 7px;border-radius:6px;background:hsl(var(--g) 60% 45%);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+#tmenu{max-height:70vh;overflow-y:auto}
+.rday{padding:8px 10px 2px;color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+#trailnav{display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:12px}
+#trailnav:empty{display:none}
+#trailnav button{flex:none;min-height:28px;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--ac);font:inherit;cursor:pointer}
+#trailnav i{color:var(--mut);font-style:normal}
+#trailnav b{padding:0 4px;font-weight:700}
+#trailnav .bccopy{color:var(--mut)}
+#info.crumbed #path{display:none}
+@keyframes hintGlow{50%{box-shadow:0 0 0 2px var(--soft),0 0 22px 0 var(--fill),0 6px 18px #0006}}
+button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #kcopen{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0 4px;padding:14px 16px;border:1px solid var(--bd);border-top:3px solid var(--fill);border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);color:var(--fg);text-align:left}
 #kcopen:empty{display:none}
@@ -1187,7 +1209,7 @@ dd.ex b{font-weight:600}
 <div id="paste"><select id="pt"><option value="md">Markdown</option><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option><option value="yaml">YAML</option><option value="xml">XML</option><option value="txt">Text</option></select><textarea id="ta" placeholder="Paste text here"></textarea><button class="p" data-a="pasteok">Open</button></div>
 <main>
 <div id="empty">Loading HIKARI…</div>
-<div id="info"><div id="path" data-a="cpath" title="Tap to copy"></div><div id="meta"><span id="mtx"></span><button type="button" id="vfbtn" data-a="vfind" title="Search in this file (Ctrl+F)">🔍 Search</button></div></div><div id="snav"><div id="mbar"></div><button id="msec" type="button" title="Sections"></button></div>
+<div id="info"><nav id="trailnav" aria-label="Breadcrumb"></nav><div id="path" data-a="cpath" title="Tap to copy"></div><div id="meta"><span id="mtx"></span><button type="button" id="vfbtn" data-a="vfind" title="Search in this file (Ctrl+F)">🔍 Search</button></div></div><div id="snav"><div id="mbar"></div><button id="msec" type="button" title="Sections"></button></div>
 <div id="tools"></div>
 <article id="out"></article>
 </main>
@@ -1752,6 +1774,55 @@ function applyS(){
   if(ed){edLayout();sugMode();paint();sugRun(false)}
 }
 const byId=id=>hist.find(d=>d.id===id);
+/* ===== workspace: when a file was last looked at, pinned tabs and tab groups ===== */
+const WS=(()=>{try{const w=JSON.parse(localStorage.getItem('hv-ws'))||{};return{pins:new Set(w.pins||[]),groups:w.groups||{},seen:w.seen||{}}}catch(e){return{pins:new Set(),groups:{},seen:{}}}})();
+function wsSave(){
+  if(hist.length){const has=new Set(hist.map(d=>d.id));for(const id of WS.pins)if(!has.has(id))WS.pins.delete(id);for(const m of [WS.groups,WS.seen])for(const id in m)if(!has.has(id))delete m[id]}
+  try{localStorage.setItem('hv-ws',JSON.stringify({pins:[...WS.pins],groups:WS.groups,seen:WS.seen}))}catch(e){}
+}
+const seenAt=d=>WS.seen[d.id]||d.time;
+const recent=()=>hist.slice().sort((a,b)=>seenAt(b)-seenAt(a));
+/* pinned tabs first; tabs of one group stay next to each other */
+function arrange(ids){
+  const pinned=ids.filter(x=>WS.pins.has(x)),rest=ids.filter(x=>!WS.pins.has(x)),out=[];
+  for(const id of rest){
+    if(out.includes(id))continue;
+    const g=WS.groups[id];
+    out.push(...(g?rest.filter(x=>WS.groups[x]===g):[id]));
+  }
+  return pinned.concat(out);
+}
+const groupHue=name=>({Work:205,Study:275,Personal:30})[name]??[...name].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0);
+function setPin(id,on){on?WS.pins.add(id):WS.pins.delete(id);wsSave();refresh()}
+function setGroup(id,name){if(name)WS.groups[id]=name.slice(0,18);else delete WS.groups[id];wsSave();refresh()}
+/* ===== back and forward between documents ===== */
+let trail=[],ti=-1;
+function visit(id){
+  WS.seen[id]=Date.now();wsSave();
+  if(trail[ti]===id)return;
+  trail=trail.slice(0,ti+1).concat(id).slice(-50);ti=trail.length-1;
+}
+/* the next place in that direction that still exists, or -1 */
+function navTarget(step){
+  if(step<0&&!active&&byId(trail[ti]))return ti;      // from Home, back returns to the last file
+  for(let j=ti+step;j>=0&&j<trail.length;j+=step)if(trail[j]!==active&&byId(trail[j]))return j;
+  return -1;
+}
+async function navStep(step){
+  const j=navTarget(step);if(j<0)return;
+  const was=ti;ti=j;
+  await openDoc(trail[j]);
+  if(active!==trail[j]){ti=was;refresh()}
+}
+addEventListener('keydown',e=>{
+  if(!e.altKey||e.ctrlKey||e.metaKey||ed||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+  e.preventDefault();navStep(e.key==='ArrowLeft'?-1:1);
+});
+function fromNow(t){
+  const m=Math.floor((Date.now()-t)/60000);
+  return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':ago(t);
+}
+const dayName=t=>{const d=new Date(t).setHours(0,0,0,0),now=new Date().setHours(0,0,0,0);return d===now?'Today':now-d<=864e5+36e5?'Yesterday':'Earlier'};
 let pos={},shown=null;
 function saveState(){try{localStorage.setItem('hv-state',JSON.stringify({open,active,sb:sbOpen,fs,th,thv:3,y:scrollY,pos}))}catch(e){}}
 async function loadSet(id){
@@ -1761,7 +1832,7 @@ async function loadSet(id){
 }
 async function prune(){
   hist.sort((a,b)=>b.time-a.time);
-  while(hist.length>60){const d=hist.pop();open=open.filter(x=>x!==d.id);safe(del('docs',d.id))}
+  while(hist.length>60){const d=recent().reverse().find(x=>!WS.pins.has(x.id))||hist[hist.length-1];hist.splice(hist.indexOf(d),1);open=open.filter(x=>x!==d.id);safe(del('docs',d.id))}
   const used=new Set(hist.map(d=>d.setId));
   for(const s of (await safe(getA('sets')))||[])if(!used.has(s.id)){safe(del('sets',s.id));delete setCache[s.id]}
 }
@@ -1832,20 +1903,28 @@ function parentOf(d){
 }
 function refresh(){
   closeTabMenu();
+  open=arrange(open);
   const T=$('#tabs'),docs=open.map(byId),cnt={};
   docs.forEach(d=>cnt[d.name]=(cnt[d.name]||0)+1);
   const label=d=>esc(d.name)+(cnt[d.name]>1&&parentOf(d)?' <small>· '+esc(parentOf(d))+'</small>':'');
   T.style.display=open.length?'flex':'none';
-  T.innerHTML=docs.map(d=>'<div class="tab'+(d.id===active?' on':'')+(isDirty(d.id)?' dirty':'')+'" data-a="tab" data-id="'+d.id+'">'+fileIc(d.name)+'<span>'+label(d)+'</span><b data-a="close" data-id="'+d.id+'" aria-label="Close tab">×</b></div>').join('');
+  const navBtn=(k,step,mark,name)=>'<button type="button" data-a="'+k+'" aria-label="'+name+'"'+(navTarget(step)<0?' disabled':'')+'>'+mark+'</button>';
+  const pinMark='<em class="pin" aria-label="Pinned">📌</em>';
+  let group='';
+  T.innerHTML='<div class="tnav">'+navBtn('navback',-1,'‹','Back')+navBtn('navfwd',1,'›','Forward')+'</div>'+docs.map(d=>{
+    const pin=WS.pins.has(d.id),g=pin?'':WS.groups[d.id]||'',chip=g&&g!==group?'<span class="tgrp" style="--g:'+groupHue(g)+'">'+esc(g)+'</span>':'';group=g;
+    return chip+'<div class="tab'+(d.id===active?' on':'')+(isDirty(d.id)?' dirty':'')+(pin?' pinned':'')+(g?' grouped':'')+'"'+(g?' style="--g:'+groupHue(g)+'"':'')+' data-a="tab" data-id="'+d.id+'">'+fileIc(d.name)+'<span>'+label(d)+'</span>'+(pin?pinMark:'<b data-a="close" data-id="'+d.id+'" aria-label="Close tab">×</b>')+'</div>'}).join('');
   const on=T.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
-  const row=(d,meta,act)=>item({a:'tab',attr:'data-id="'+d.id+'"',cls:d.id===active?' on':'',icon:fileIc(d.name),name:label(d),meta,x:'<b data-a="'+act+'" data-id="'+d.id+'" aria-label="'+(act==='del'?'Remove from history':'Close')+'">×</b>'});
-  $('#sOpen').innerHTML=docs.length?head('open','OPEN FILES')+'<div'+fc('open')+'>'+docs.map(d=>row(d,'','close')).join('')+'</div>':'';
-  $('#sHist').innerHTML=head('hist','HISTORY','<button data-a="clear">Clear</button>')+'<div'+fc('hist')+'>'+(hist.length?hist.map(d=>row(d,ago(d.time)+' · '+kb(d.size),'del')).join(''):'<div class="none">No files yet</div>')+'</div>';
+  const row=(d,meta,act)=>item({a:'tab',attr:'data-id="'+d.id+'"',cls:d.id===active?' on':'',icon:fileIc(d.name),name:label(d),meta,x:act==='close'&&WS.pins.has(d.id)?pinMark:'<b data-a="'+act+'" data-id="'+d.id+'" aria-label="'+(act==='del'?'Remove from history':'Close')+'">×</b>'});
+  $('#sOpen').innerHTML=docs.length?head('open','OPEN FILES')+'<div'+fc('open')+'>'+docs.map(d=>row(d,WS.groups[d.id]?esc(WS.groups[d.id]):'','close')).join('')+'</div>':'';
+  let day='';
+  const rec=recent().map(d=>{const t=seenAt(d),n=dayName(t),h=n!==day?'<div class="rday">'+n+'</div>':'';day=n;const from=parentOf(d);return h+row(d,fromNow(t)+(from?' · '+esc(from):'')+' · '+kb(d.size),'del')}).join('');
+  $('#sHist').innerHTML=head('hist','RECENT FILES','<button data-a="clear">Clear</button>')+'<div'+fc('hist')+'>'+(rec||'<div class="none">No files yet</div>')+'</div>';
   if(!active)renderHome();
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.43.0';
+const VERSION='1.44.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1862,10 +1941,10 @@ function renderHome(){
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
    +'<div id="kcopen"></div>'
-   +'<div class="stats">'+[['HISTORY',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
+   +'<div class="stats">'+[['RECENT',hist.length,'#3f8cff'],['OPEN TABS',open.length,'#9b7cf6'],['TEXT STORED',kb(size),'var(--fill)'],ROOT.app?['ROOT',ROOT.granted?'Granted':'Denied','var(--okc)','rootbrowse']:['SERVER',srv,'var(--okc)']].map(x=>'<div'+(x[3]?' data-a="'+x[3]+'" role="button" tabindex="0"':'')+'><small>'+x[0]+'</small><b>'+x[1]+'</b><i style="--bar:'+x[2]+'"></i></div>').join('')+'</div>'
    +'<div id="tipcard"></div><div id="quizcard"></div>'
    +(hist.length?'<h2>CONTINUE WHERE YOU LEFT OFF</h2>':'<h2>WHY HIKARI</h2>')
-   +crHtml(hist.length?hist.slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:ago(d.time)+' · '+kb(d.size),img:d.type==='img'?d.text:'',text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,160)}))
+   +crHtml(hist.length?recent().slice(0,9).map(d=>({id:d.id,icon:fileIc(d.name),title:d.name,meta:fromNow(seenAt(d))+' · '+kb(d.size),img:d.type==='img'?d.text:'',text:d.type==='img'||isBin(d.type)?'':(d.text||'').slice(0,600).replace(/<[^>]*>/g,' ').replace(/[#*_`>\[\]|]/g,'').replace(/\s+/g,' ').trim().slice(0,160)}))
      :feat.map(f=>({icon:'<em>'+f[0]+'</em>',title:f[1].replace(/&amp;/g,'&'),text:f[2]})))
    +presetHtml()
    +supHtml()
@@ -2030,7 +2109,18 @@ function pathOf(d){
 function showPath(){
   const d=byId(ed?ed.id:active);if(!d)return;
   const p=pathOf(d);$('#path').textContent=ed?'':p;if(ed)$('#edn').textContent=p;
+  crumbsFor(ed?null:d);
   markOpen();
+}
+/* folders of the open file, each one a step back up; only for files the server can list */
+function crumbsFor(d){
+  const nav=$('#trailnav'),rel=d?srvRel(d):null;
+  $('#info').classList.toggle('crumbed',rel!==null);
+  if(rel===null){nav.textContent='';return}
+  const parts=rel.split('/'),name=parts.pop();let at='';
+  nav.innerHTML=['<button type="button" data-a="bc" data-p="">Root</button>'].concat(parts.map(x=>{at+=(at?'/':'')+x;return '<button type="button" data-a="bc" data-p="'+ea(at)+'">'+esc(x)+'</button>'}),'<b>'+esc(name)+'</b>').join('<i>›</i>')
+    +'<button type="button" class="bccopy" data-a="cpath" aria-label="Copy path">⧉</button>';
+  nav.scrollLeft=nav.scrollWidth;
 }
 function goHome(){
   if(!leave())return;
@@ -2066,12 +2156,13 @@ function uiClick(k,a,id){
 function clearView(){
   VF.close();Chats.forget();
   Reader.close();
-  $('#path').textContent='';$('#mtx').textContent='';$('#msec').textContent='';window.hvBook=null;window.hvZoom=null;jobStop();
+  crumbsFor(null);$('#path').textContent='';$('#mtx').textContent='';$('#msec').textContent='';window.hvBook=null;window.hvZoom=null;jobStop();
   frHide();$('main').style.display='';$('main').className='';
   $('#empty').style.display='';$('#tools').innerHTML='';$('#out').innerHTML='';$('#sOut').innerHTML='';
   $('#edw').classList.remove('on');document.body.classList.remove('editing');shown=null;
 }
 async function closeTab(id){
+  if(WS.pins.has(id))return toast('This tab is pinned. Unpin it to close it');
   if(!await discard([id]))return;
   const i=open.indexOf(id);if(i<0)return;
   open.splice(i,1);
@@ -2081,6 +2172,8 @@ async function closeTab(id){
 }
 /* close several tabs at once; "keep" is the tab to land on */
 async function closeMany(ids,keep){
+  ids=ids.filter(x=>!WS.pins.has(x));
+  if(!ids.length)return;
   if(!await discard(ids))return;
   open=open.filter(x=>!ids.includes(x));
   if(!open.length){active=null;shown=null;clearView();refresh();return}
@@ -2089,7 +2182,10 @@ async function closeMany(ids,keep){
 /* tab menu: tap the tab you are on, long press any tab, or right click */
 function tabMenu(id,el){
   const i=open.indexOf(id);if(i<0)return;
-  const others=open.filter(x=>x!==id),acts=[['Close',()=>closeTab(id),true],['Close Others',()=>closeMany(others,id),others.length],
+  const pinned=WS.pins.has(id),g=WS.groups[id],mates=g?open.filter(x=>WS.groups[x]===g):[];
+  const grouping=pinned?[]:g?[['Remove from group',()=>setGroup(id,''),true],['Close group “'+g+'”',()=>closeMany(mates,id),true]]
+    :[...['Work','Study','Personal'].map(n=>['Group: '+n,()=>setGroup(id,n),true]),['New group…',()=>{const n=(prompt('Group name:')||'').trim();if(n)setGroup(id,n)},true]];
+  const others=open.filter(x=>x!==id),acts=[[pinned?'Unpin tab':'Pin tab',()=>setPin(id,!pinned),true],...grouping,['Close',()=>closeTab(id),!pinned],['Close Others',()=>closeMany(others,id),others.length],
     ['Close to the Left',()=>closeMany(open.slice(0,i),id),i],['Close to the Right',()=>closeMany(open.slice(i+1),id),open.length-1-i],
     ['Close All',()=>closeMany([...open]),true],...splitActs(id),['Copy path',()=>{const d=byId(id);if(d)copyText(pathOf(d)).then(ok=>toast(ok?'Path copied':'Copy failed'))},true]];
   const m=$('#tmenu');
@@ -2140,6 +2236,7 @@ const closeTabMenu=()=>$('#tmenu').classList.remove('on');
 async function delDoc(id){
   const d=byId(id);if(!d)return;
   if(!await discard([id]))return;
+  WS.pins.delete(id);
   hist.splice(hist.indexOf(d),1);safe(del('docs',id));
   if(d.setId&&!hist.some(h=>h.setId===d.setId)){safe(del('sets',d.setId));delete setCache[d.setId]}
   if(open.includes(id))closeTab(id);else refresh();
@@ -2500,6 +2597,7 @@ async function show(id){
   if(shown&&shown===active&&shown!==id)pos[shown]=scrollY;
   shown=null;Extras.close();Reader.close();
   active=id;if(!open.includes(id))open.push(id);
+  visit(id);
   att=await loadSet(d.setId);
   if(active!==id)return;
   refresh();
@@ -3643,11 +3741,14 @@ document.addEventListener('click',e=>{
   else if(k==='stclose')$('#st').classList.remove('on');
   else if(k==='copyall'){const d=byId(active);if(d&&d.text)copyText(d.text).then(ok=>toast(ok?'Copied':'Copy failed'))}
   else if(k==='cards'){const w=$('#out .tw');if(w){w.removeAttribute('data-auto');w.classList.toggle('cards');syncCv()}}
+  else if(k==='navback')navStep(-1);
+  else if(k==='navfwd')navStep(1);
+  else if(k==='bc'){const p=a.dataset.p;setSb(true);if(S.tree&&p){TREE.open.add(p);TREE.shut=false}ls(p)}
   else if(k==='tab'){if(innerWidth<900)setSb(false);openDoc(id)}
   else if(k==='close')closeTab(id);
   else if(k==='del')delDoc(id);
   else if(k==='menu')setSb(!sbOpen);
-  else if(k==='clear'){if(hist.length&&confirm('Remove all files from history?')){leave();[...hist].forEach(d=>{delete EDS[d.id];dropDraft(d.id)});[...hist].forEach(d=>safe(del('docs',d.id)));hist=[];open=[];active=null;safe(getA('sets').then(s=>s.forEach(x=>del('sets',x.id))));Object.keys(setCache).forEach(x=>delete setCache[x]);clearView();refresh()}}
+  else if(k==='clear'){if(hist.length&&confirm('Remove all files from history?')){leave();[...hist].forEach(d=>{delete EDS[d.id];dropDraft(d.id)});[...hist].forEach(d=>safe(del('docs',d.id)));hist=[];open=[];active=null;trail=[];ti=-1;WS.pins.clear();WS.groups={};WS.seen={};wsSave();safe(getA('sets').then(s=>s.forEach(x=>del('sets',x.id))));Object.keys(setCache).forEach(x=>delete setCache[x]);clearView();refresh()}}
   else if(k==='theme'){th={light:'dark',dark:'auto',auto:'light'}[th];applyTh()}
   else if(k==='thset'){th=a.dataset.v;applyTh()}
   else if(k==='paste'){const p=$('#paste');p.style.display=p.style.display==='block'?'none':'block';if(innerWidth<900)setSb(false)}

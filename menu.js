@@ -9,12 +9,11 @@ const Menu = (() => {
   const still = () => !S.menuAnim || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
-  const WHATSNEW = {version: '1.43.0', items: [
-  'Right and wrong answers now get a fresh, random reaction',
-  'A perfect score brings fireworks and a present (try opening it)',
-  'HIKARI design guide in Knowledge Center: palette, components and learning order',
-  'New tagline: Open anything. Edit anything. Learn everything.',
-  '21 more design terms']};
+  const WHATSNEW = {version: '1.44.0', items: [
+  'Pin tabs and group them from the tab menu',
+  'Back and forward between the files you opened',
+  'Breadcrumb over the open file, and a clearer Recent files list',
+  'Tooltips sit further from your finger, follow the theme and stay while you hold']};
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
   /* release notes come from GitHub as Markdown. Headings become subtitles and bullets become lists;
      the other marks are dropped, and everything is added as text, never as HTML. */
