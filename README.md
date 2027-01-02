@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <b>Open anything. View everything.</b><br>
-  Read, write and manage files on your own device.<br>
+  <b>Open anything. Edit anything. Learn everything.</b><br>
+  Read, write and manage files, and learn as you go, on your own device.<br>
   A small Python server, opened in your browser. Android, Windows, Linux, macOS. No account, no upload, no build step.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.42.0-2bee34?style=flat-square" alt="version 1.42.0">
+  <img src="https://img.shields.io/badge/version-1.43.0-2bee34?style=flat-square" alt="version 1.43.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -46,6 +46,13 @@ termux-setup-storage          # to reach your phone's files
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
 > Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
+
+## New in 1.43
+
+- Practice and Quiz For You answer back with random reactions
+- A perfect practice score brings fireworks and a joke present
+- HIKARI design guide in Knowledge Center, also in [docs/DESIGN.md](docs/DESIGN.md)
+- New tagline and 21 more design terms
 
 ## New in 1.42
 

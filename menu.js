@@ -9,15 +9,12 @@ const Menu = (() => {
   const still = () => !S.menuAnim || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
-  const WHATSNEW = {
-    version: '1.42.0',
-    items: [
-      'Glossary: 160 new terms with tips for Design, Web and Motion (1151 in total)',
-      'New web learning categories: HTML, CSS, JavaScript, Web Tools, Accessibility and Performance',
-      'Two new collections: first steps in web, and a website checklist',
-      'The "ab" format button is named Highlight'
-    ]
-  };
+  const WHATSNEW = {version: '1.43.0', items: [
+  'Right and wrong answers now get a fresh, random reaction',
+  'A perfect score brings fireworks and a present (try opening it)',
+  'HIKARI design guide in Knowledge Center: palette, components and learning order',
+  'New tagline: Open anything. Edit anything. Learn everything.',
+  '21 more design terms']};
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
   /* release notes come from GitHub as Markdown. Headings become subtitles and bullets become lists;
      the other marks are dropped, and everything is added as text, never as HTML. */

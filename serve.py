@@ -1013,7 +1013,7 @@ def install():
             os.remove(old)
         cmd = '"%s"' % targets[0].replace('\\', '\\\\').replace('"', '\\"')
         with open(entry, 'w', encoding='utf-8') as f:
-            f.write('[Desktop Entry]\nType=Application\nName=HikariDesk\nComment=Local file viewer and editor\n'
+            f.write('[Desktop Entry]\nType=Application\nName=HikariDesk\nComment=Local files, editor and learning\n'
                     'Exec=%s\nIcon=%s\nTerminal=true\nCategories=Utility;TextEditor;\n' % (cmd, os.path.join(APP, 'icon.svg')))
         print('Installed: ' + entry)
     if bindir not in os.environ.get('PATH', '').split(os.pathsep):

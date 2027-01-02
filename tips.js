@@ -4,7 +4,7 @@
 window.Tips=(()=>{
   const G=window.GLOSSARY;
   const TEXT={
-    id:{label:'TAU GAK?',hint:'Ketuk istilahnya untuk daftar A–Z',more:'Istilah serupa',prev:'Sebelumnya',shuffle:'Acak',next:'Berikutnya',quiz:'Quiz For You',ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',again:'Soal berikutnya',leads:['Pernah menemukan istilah ini?','Apakah kamu tahu?','Sederhananya','Dalam praktiknya'],ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
+    id:{label:'TAU GAK?',hint:'Ketuk istilahnya untuk daftar A–Z',more:'Istilah serupa',prev:'Sebelumnya',shuffle:'Acak',next:'Berikutnya',quiz:'Quiz For You',ask:'Istilah apakah ini?',answer:'Jawabannya',again:'Soal berikutnya',leads:['Pernah menemukan istilah ini?','Apakah kamu tahu?','Sederhananya','Dalam praktiknya'],ex:'Contoh',search:'Cari istilah…',any:'Semua kategori',none:'Tidak ada yang cocok',title:'Glosarium HIKARI',count:n=>n+' istilah',
       say:[
         (t,d)=>[['Apakah kamu tahu? '+d+' Nah, itu namanya '],[t,1],['.']],
         (t,d)=>[['Pernah menemukan istilah '],[t+'?',1],[' Gampangnya gini: '+d]],
@@ -16,7 +16,7 @@ window.Tips=(()=>{
         (t,d)=>[['Yuk kenalan sama '],[t,1],['. '+d]],
         (t,d)=>[['Catat, ya. '],[t,1],[': '+d]],
         (t,d)=>[['Masih asing sama '],[t+'?',1],[' Santai, intinya begini: '+d]]]},
-    en:{label:'DID YOU KNOW?',hint:'Tap the term for the A–Z list',more:'More like this',prev:'Previous',shuffle:'Shuffle',next:'Next',quiz:'Quiz For You',ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',again:'Next question',leads:['Ever come across this one?','Did you know?','Put simply','In practice'],ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
+    en:{label:'DID YOU KNOW?',hint:'Tap the term for the A–Z list',more:'More like this',prev:'Previous',shuffle:'Shuffle',next:'Next',quiz:'Quiz For You',ask:'Which term is this?',answer:'The answer is',again:'Next question',leads:['Ever come across this one?','Did you know?','Put simply','In practice'],ex:'Example',search:'Search terms…',any:'All categories',none:'Nothing matches',title:'HIKARI Glossary',count:n=>n+' terms',
       say:[
         (t,d)=>[['Did you know? '+d+' That is called '],[t,1],['.']],
         (t,d)=>[['Ever come across '],[t+'?',1],[' In short: '+d]],
@@ -199,6 +199,7 @@ window.Tips=(()=>{
     const picks=near.concat(mixed(all.filter(i=>!near.includes(i)))).slice(0,3);
     q={answer,picks:mixed(picks.concat(answer)),chosen:null,lang:lang()};
   }
+  let streak=0;
   function burst(x,y){
     if(calmNow())return;
     for(let i=0;i<22;i++){
@@ -222,7 +223,7 @@ window.Tips=(()=>{
     }
     const verdict=el('p','qz-verdict');verdict.setAttribute('role','status');
     if(q.chosen!==null){
-      verdict.textContent=(q.chosen===i?t.right:t.wrong+' '+term(i)+'.')+' ';
+      verdict.textContent=(q.chosen===i?'✓ ':'✕ ')+q.line+(q.chosen===i?' ':' '+t.answer+' '+term(i)+'. ');
       const n=el('button','',t.again);n.type='button';n.dataset.qz='next';verdict.appendChild(n);
       const wait=el('i','qz-wait'+(q.chosen===i?'':' slow'));wait.setAttribute('aria-hidden','true');verdict.appendChild(wait);
     }
@@ -245,6 +246,7 @@ window.Tips=(()=>{
         if(b.dataset.qz==='next'){newQuiz();drawQuiz(box,true);return}
         if(q.chosen!==null)return;
         q.chosen=+b.dataset.qz;
+        streak=q.chosen===q.answer?streak+1:0;q.line=Cheer.say(q.lang,q.chosen===q.answer,streak);
         const r=b.getBoundingClientRect();
         drawQuiz(box);
         if(q.chosen===q.answer)burst(r.left+r.width/2,r.top+r.height/2);

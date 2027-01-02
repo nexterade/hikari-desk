@@ -10,7 +10,7 @@ val webAssets = layout.projectDirectory.dir("build-input/assets")
 val pySources = layout.projectDirectory.dir("build-input/python")
 delete(webAssets, pySources)
 copy {
-    from(repo) { include("index.html", "reader.js", "extras.js", "panes.js", "music.js", "menu.js", "chats.js", "web.js", "tips.js", "glossary.js", "know.js", "hint.js", "icon.svg", "VERSION", "lib/**") }
+    from(repo) { include("index.html", "reader.js", "extras.js", "panes.js", "music.js", "menu.js", "chats.js", "web.js", "tips.js", "glossary.js", "cheer.js", "know.js", "hint.js", "icon.svg", "VERSION", "lib/**") }
     into(webAssets.dir("web"))
 }
 copy {

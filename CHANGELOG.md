@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.43.0] - 2027-01-02
+
+### Added
+- Random, non-repeating reactions for right answers, winning streaks and wrong answers in practice mode and Quiz For You.
+- Fireworks and a joke present after a perfect practice score; the countdown starts once the present is opened.
+- HIKARI design guide in Knowledge Center (HIKARI Modern Interface System) with the Night Bloom palette, and `docs/DESIGN.md`.
+- 21 design terms.
+
+### Changed
+- Tagline is now "Open anything. Edit anything. Learn everything."
+- The pause before the next question after a right answer is a little longer, so the reaction can be read.
+
 ## [1.42.0] - 2027-01-01
 
 ### Added

@@ -961,9 +961,46 @@ button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:no
 .kc-feed .kc-verdict{margin:0;font-weight:700}
 .kc-feed small{grid-row:2;color:var(--mut);font-size:11px}
 .kc-feed .kc-go{grid-column:2;grid-row:1/3}
-.kc-auto{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--fill);transform-origin:left;animation:qzWait 1.3s linear forwards}
+.kc-auto{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--fill);transform-origin:left;animation:qzWait 1.9s linear forwards}
 .kc-feed.bad .kc-auto{animation-duration:3.5s}
 .kc-feed.hold .kc-auto{animation-play-state:paused}
+.kc-feed .kc-verdict p{margin:0}
+.kc-feed .kc-answer{margin-top:2px!important;font-weight:400;font-size:13px}
+.prize{margin:16px auto 0;max-width:320px;padding:14px;border:1px dashed var(--ac);border-radius:16px;background:var(--card)}
+.prize p{margin:0}
+.prize-head{font-weight:700}
+#kc .prize-box{display:block;margin:10px auto;padding:0;border:0;background:none;font-size:64px;line-height:1.2;cursor:pointer;animation:prizeBob 1.4s ease-in-out infinite}
+#kc .prize-box.shake{animation:prizeShake .18s linear infinite}
+#kc .prize-claim{min-height:40px;padding:0 20px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.prize-zonk{font-size:30px;font-weight:800;color:var(--ac);animation:prizePop .45s cubic-bezier(.2,1.8,.4,1)}
+.prize-why{margin-top:6px!important;color:var(--mut);font-size:13px}
+.party{position:fixed;inset:0;z-index:58;overflow:hidden;pointer-events:none}
+.party i{position:absolute;width:9px;height:9px;border-radius:2px;font-style:normal;font-size:18px;line-height:9px}
+@keyframes prizeBob{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes prizeShake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes prizePop{from{transform:scale(.2);opacity:0}}
+#kc .kc-guide{display:block;width:100%;margin:10px 0 0;padding:12px 14px;text-align:left;border:1px solid var(--ac);border-radius:14px;background:var(--soft);color:var(--fg);font:inherit;cursor:pointer}
+.kc-guide b,.kc-guide small{display:block}
+.kc-guide small{color:var(--mut);font-size:12px}
+.kc-g-top h4{margin:0;font-size:22px;line-height:1.25}
+.kc-g-tag{margin:4px 0 8px;color:var(--ac);font-weight:700;font-size:13px}
+.kc-g-grid,.kc-g-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.kc-g-box,.kc-g-list button{padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;text-align:left}
+.kc-g-list button{cursor:pointer}
+.kc-g-box b,.kc-g-box small,.kc-g-list b,.kc-g-list small{display:block}
+.kc-g-box small,.kc-g-list small{margin-top:4px;color:var(--mut);font-size:12px;line-height:1.45}
+.kc-g-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kc-g-sw figure{margin:0;min-width:0;text-align:center}
+.kc-g-sw i{display:block;height:42px;border:1px solid var(--bd);border-radius:10px}
+.kc-g-sw b,.kc-g-sw small{display:block;font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.kc-g-sw small{color:var(--mut);font-family:var(--mono)}
+.kc-g-demo{padding:16px;border-radius:16px;background:radial-gradient(circle at 80% 0,#c5ee3426,transparent 60%),#101215}
+.kc-g-card{display:grid;gap:8px;padding:16px;border:1px solid #30383b;border-radius:14px;background:#191d20cc;color:#e2e8df}
+.kc-g-card small{color:#a9b5a1;font-size:12px}
+.kc-g-acts{display:flex;flex-wrap:wrap;gap:8px}
+.kc-g-acts span{padding:9px 14px;border:1px solid #30383b;border-radius:9px;font-size:13px;font-weight:700}
+.kc-g-acts .kc-g-main{border-color:#c5ee34;background:#c5ee34;color:#161e00}
+.kc-g-steps{margin:0;padding-left:20px;line-height:1.7}
 .kc-count{margin:16px 0}
 .kc-count p{margin:0 0 8px;font-size:13px;color:var(--mut)}
 .kc-count>b{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 10px;border:4px solid var(--fill);border-radius:50%;font-size:26px;animation:kcTick 1s ease-out 10}
@@ -1114,7 +1151,7 @@ dd.ex b{font-weight:600}
 <div class="mabout" hidden>
 <button type="button" class="mback" data-mn="back">← Menu</button>
 <h2>About HIKARI ./DESK</h2>
-<p>Open anything, view everything. A viewer, editor and file manager that runs on your own device, with no account and no third-party server.</p>
+<p>Open anything, edit anything, learn everything. A viewer, editor, file manager and learning space that runs on your own device, with no account and no third-party server.</p>
 <button type="button" class="mvbtn" data-mn="check">Version <b class="mver"></b><small>Tap to check for updates</small></button>
 <p class="ustat" role="status" aria-live="polite"></p><progress class="ubar" max="100" hidden></progress>
 <button type="button" class="p" data-mn="install" hidden></button>
@@ -1808,7 +1845,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.42.0';
+const VERSION='1.43.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -1820,7 +1857,7 @@ function renderHome(){
     ['🛟','Draft rescue','Unsaved edits are kept, so a closed tab does not lose your writing.']];
   const tipKeep=document.getElementById('tipcard'),quizKeep=document.getElementById('quizcard');
   $('#empty').innerHTML=
-   '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+morphMark(!!SRV)+'<div class="hero-text"><h1 class="hero-title" aria-label="Open Anything. View Everything."><span>Open Anything.</span> <span>View Everything.</span></h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
+   '<div class="px"><i class="o1"></i><i class="o2"></i><i class="o3">'+logo('wm')+'</i><div class="hello">'+morphMark(!!SRV)+'<div class="hero-text"><h1 class="hero-title" aria-label="Open Anything. Edit Anything. Learn Everything."><span>Open Anything.</span> <span>Edit Anything.</span> <span>Learn Everything.</span></h1><p>'+(SRV?'Local server connected · '+(SRV.w?'read and write':'read only'):'No local server · files stay in this browser')+'</p></div></div></div>'
    +'<div class="acts2">'
    +(SRV?'<button class="main" data-a="browse">Browse files</button>':'')
    +'<button data-a="newfile">＋ New file</button><label class="btn'+(SRV?'':' main')+'" for="f">Open file</label><label class="btn" for="fd">Open folder</label><button data-a="paste">Paste text</button></div>'
@@ -4540,8 +4577,8 @@ function markFrame(svg,now){
     el.style.fillOpacity=1-fly*(i%3)*.25;
   });
 }
-/* "Open Anything." breaks into triangles that fly apart and settle as "View Everything." */
-const PHRASES=[['OPEN ','ANYTHING.'],['VIEW ','EVERYTHING.']];
+/* each phrase of the tagline breaks into triangles that fly apart and settle as the next one */
+const PHRASES=[['OPEN ','ANYTHING.'],['EDIT ','ANYTHING.'],['LEARN ','EVERYTHING.']];
 function layoutTitle(cv){
   const h1=cv.parentNode,W=h1.clientWidth;if(!W)return null;
   const cs=getComputedStyle(h1),root=getComputedStyle(R),dpr=Math.min(2,devicePixelRatio||1);
@@ -4576,7 +4613,7 @@ function titleFrame(cv,now){
     if(!L||L.key!==key){L=cv._L=layoutTitle(cv);if(!L)return;cv._still=-1}
     L.checked=now;
   }
-  const HOLD=3000,MOVE=1500,cycle=HOLD+MOVE,at=Math.floor(now/cycle)%2,t=now%cycle,u=t<HOLD?0:(t-HOLD)/MOVE;
+  const HOLD=3000,MOVE=1500,cycle=HOLD+MOVE,at=Math.floor(now/cycle)%PHRASES.length,t=now%cycle,u=t<HOLD?0:(t-HOLD)/MOVE;
   if(!u&&cv._still===at)return;
   cv._still=u?-1:at;
   const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
@@ -4594,7 +4631,7 @@ function titleFrame(cv,now){
     }
   };
   paint(L.layers[at],s=>ease(clamp01((u-s.d)/.45)));
-  paint(L.layers[1-at],s=>1-ease(clamp01((u-.35-s.d*.6)/.45)));
+  paint(L.layers[(at+1)%PHRASES.length],s=>1-ease(clamp01((u-.35-s.d*.6)/.45)));
 }
 /* the card stream: endless, drifting on its own, and draggable */
 let CR={n:0,pos:0,to:0,cards:[],hold:false,quiet:0};
@@ -5434,6 +5471,7 @@ window.hvKeyboard=()=>{
 <script src="web.js"></script>
 <script src="glossary.js"></script>
 <script src="tips.js"></script>
+<script src="cheer.js"></script>
 <script src="know.js"></script>
 <script src="hint.js"></script>
 <script>Tips.apply();Know.paint();setHH()</script>

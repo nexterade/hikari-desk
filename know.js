@@ -27,7 +27,7 @@ window.Know=(()=>{
       learned:(a,b)=>a+' dari '+b+' istilah sudah paham',cards:'Kartu belajar',quiz:'Mode latihan',practice:'Mulai latihan',practiceSub:'10 soal, langsung jalan',topic:'Pilih topik',explore:'Jelajahi',stats:'Statistik',random:'Temukan acak',cols:'Koleksi',data:'Impor / ekspor',topics:'Topik',
       search:'Cari istilah…',none:'Tidak ada yang cocok.',count:n=>n+' istilah',all:'Semua istilah',fresh:'Yang belum paham',source:'Ambil dari',start:'Mulai',
       flip:'Ketuk kartu untuk melihat artinya',front:'Istilah ini artinya apa?',yes:'Paham',no:'Belum',done:'Selesai!',cardsDone:(a,b)=>'Kamu paham '+a+' dari '+b+' kartu.',again:'Ulangi lagi',home:'Ke beranda',
-      ask:'Istilah apakah ini?',right:'Betul!',wrong:'Belum tepat. Jawabannya',next:'Lanjut',score:(a,b)=>'Skor kamu '+a+' dari '+b+'.',
+      ask:'Istilah apakah ini?',answer:'Jawabannya',next:'Lanjut',score:(a,b)=>'Skor kamu '+a+' dari '+b+'.',
       streak:n=>n+' hari beruntun',today:(a,b)=>'Target harian '+a+'/'+b+' XP',goalDone:'Target harian tercapai!',combo:n=>n+' beruntun!',hold:'Tahan layar untuk jeda',
       grade:['Pelan-pelan, pasti bisa','Lumayan, gas lagi','Mantap!','Sempurna!'],sScore:'Skor',sAcc:'Akurasi',sTime:'Waktu',sCombo:'Combo terbaik',sXp:'XP',sAvg:'per soal',
       review:'Perlu diulang',clean:'Tidak ada yang salah. Bersih!',last:'7 latihan terakhir',total:'Sepanjang waktu',sess:'Latihan',answered:'Soal dijawab',noStats:'Belum ada latihan. Mulai satu dulu.',
@@ -40,7 +40,7 @@ window.Know=(()=>{
       learned:(a,b)=>a+' of '+b+' terms learned',cards:'Learning cards',quiz:'Quiz mode',practice:'Start practice',practiceSub:'10 questions, right away',topic:'Pick a topic',explore:'Explore',stats:'Statistics',random:'Random discovery',cols:'Collections',data:'Import / export',topics:'Topics',
       search:'Search terms…',none:'Nothing matches.',count:n=>n+' terms',all:'All terms',fresh:'Not learned yet',source:'Take from',start:'Start',
       flip:'Tap the card to see the meaning',front:'What does this term mean?',yes:'Got it',no:'Not yet',done:'Done!',cardsDone:(a,b)=>'You got '+a+' of '+b+' cards.',again:'Go again',home:'Back to start',
-      ask:'Which term is this?',right:'Correct!',wrong:'Not quite. It is',next:'Next',score:(a,b)=>'You scored '+a+' of '+b+'.',
+      ask:'Which term is this?',answer:'The answer is',next:'Next',score:(a,b)=>'You scored '+a+' of '+b+'.',
       streak:n=>n+'-day streak',today:(a,b)=>'Daily goal '+a+'/'+b+' XP',goalDone:'Daily goal reached!',combo:n=>n+' in a row!',hold:'Press and hold to pause',
       grade:['Slow and steady','Not bad, go again','Great!','Perfect!'],sScore:'Score',sAcc:'Accuracy',sTime:'Time',sCombo:'Best combo',sXp:'XP',sAvg:'per question',
       review:'To review',clean:'No mistakes. Clean sweep!',last:'Last 7 sessions',total:'All time',sess:'Sessions',answered:'Questions answered',noStats:'No practice yet. Start one.',
@@ -212,6 +212,50 @@ window.Know=(()=>{
     return fresh.length>=10?fresh:all;
   };
   const practice=()=>quizRun(practicePool,T().quiz);
+  /* ---- design direction: the HIKARI Modern Interface System (docs/DESIGN.md) ---- */
+  const NIGHT=[['#101215','Background','Latar'],['#191d20','Surface','Permukaan'],['#30383b','Border','Garis'],['#e2e8df','Text','Teks'],['#a9b5a1','Muted','Redup'],['#c5ee34','Lime accent','Aksen lime'],['#a8d6a0','Mint','Mint'],['#e8b879','Amber','Amber'],['#d4b5f0','Violet','Violet'],['#78c9d8','Cyan','Cyan']];
+  const GUIDE={
+    id:{title:'Panduan desain HIKARI',row:'Arah desain, palet, dan urutan belajarnya',name:'HIKARI Modern Interface System',tag:'Minimal • Futuristik • Fungsional • Ekspresif',
+      intro:'Ini arah desain yang dituju, bukan daftar fitur yang wajib ada sekaligus. Pilih yang membantu isi; efek datang belakangan.',
+      pillars:[['Minimal','Buang yang tidak membantu. Ruang kosong itu bagian dari desain.'],['Futuristik','Gelap, garis tipis, aksen lime; secukupnya.'],['Fungsional','Tombol jelas, teks terbaca, nyaman di jari.'],['Ekspresif','Satu sentuhan khas per layar, bukan semuanya.']],
+      palette:'Night Bloom',sample:'Contoh rasa komponen',card:'Kartu proyek',cardText:'Garis tipis, sudut lengkung, jarak mengikuti skala.',main:'Aksi utama',second:'Kedua',
+      scale:'Skala jarak: 4 · 8 · 12 · 16 · 24 · 32. Teks isi sekitar 16px, target sentuh minimal 44px.',order:'Urutan belajar',
+      steps:['Hierarki: tentukan satu hal yang paling penting di layar.','Jarak: kelompokkan yang berhubungan.','Tipografi: sedikit ukuran, konsisten.','Warna: netral dulu, aksen untuk aksi.','Layout: rancang dari layar HP, lalu lebarkan.','Efek: terakhir, dan hormati pengaturan kurangi gerak.']},
+    en:{title:'HIKARI design guide',row:'Design direction, palette and learning order',name:'HIKARI Modern Interface System',tag:'Minimal • Futuristic • Functional • Expressive',
+      intro:'This is the direction to aim for, not a list of things that must all appear at once. Keep what helps the content; effects come last.',
+      pillars:[['Minimal','Drop what does not help. Empty space is part of the design.'],['Futuristic','Dark surfaces, thin lines, a lime accent; in measure.'],['Functional','Clear buttons, readable text, comfortable for fingers.'],['Expressive','One signature touch per screen, not all of them.']],
+      palette:'Night Bloom',sample:'How the components feel',card:'Project card',cardText:'Thin border, rounded corners, gaps from one scale.',main:'Main action',second:'Second',
+      scale:'Spacing scale: 4 · 8 · 12 · 16 · 24 · 32. Body text around 16px, touch targets at least 44px.',order:'Learning order',
+      steps:['Hierarchy: decide the one thing that matters most on the screen.','Spacing: group what belongs together.','Typography: few sizes, used consistently.','Color: neutrals first, the accent for actions.','Layout: design for the phone first, then widen.','Effects: last, and respect the reduced motion setting.']}};
+  const PARTS=[
+    [['Visual language','Bahasa visual'],[['Dark Theme','Abu sangat gelap, bukan hitam pekat di semua tempat.','Very dark gray, not pure black everywhere.'],['Light Theme','Latar off-white, kontras tetap dijaga.','Off-white background, contrast still checked.'],['Night Bloom Color Palette','Satu aksen kuat, warna lain hanya penanda.','One strong accent, other colors only as markers.'],['Clean Typography','Satu atau dua jenis huruf.','One or two typefaces.'],['Subtle Glassmorphism','Hanya di header atau panel melayang.','Headers and floating panels only.'],['Soft Ambient Glow','Opacity rendah di belakang hero.','Low opacity behind the hero.'],['Thin Borders','1px pengganti bayangan tebal.','1px instead of heavy shadows.'],['Rounded Cards','Radius dalam lebih kecil dari luar.','Inner radius smaller than outer.'],['Bento Grid','Ukuran kotak mengikuti tingkat penting.','Tile size follows importance.']]],
+    [['Interaction','Interaksi'],[['Smooth Scrolling','Jangan melawan gulir bawaan HP.','Do not fight the native scroll.'],['Scroll Reveal','Sekali saja, jangan menahan konten.','Once only, never hold content back.'],['Micro-interactions','150 sampai 300 ms.','150 to 300 ms.'],['Magnetic Hover','Khusus mouse, geser beberapa piksel.','Mouse only, a few pixels.'],['Page Transition','Singkat dan searah navigasi.','Short, following the navigation direction.'],['Command Palette','Jalan pintas untuk semua aksi.','A shortcut to every action.']]],
+    [['Layout','Layout'],[['Sticky Navigation','Ramping, tidak memakan layar.','Slim, not eating the screen.'],['Responsive Grid','1 kolom di HP, 2 sampai 4 di layar lebar.','1 column on phones, 2 to 4 on wide screens.'],['Floating Elements','Jangan menutupi konten.','Never cover content.'],['Modular Components','Satu komponen satu tugas.','One component, one job.'],['Adaptive Sidebar','Tetap di desktop, laci di HP.','Fixed on desktop, drawer on phones.'],['Consistent Spacing','Pakai skala, bukan angka acak.','Use the scale, not random numbers.']]]];
+  function guideView(into){
+    const en=lang()==='en',g=GUIDE[lang()];
+    const top=el('div','kc-g-top');top.append(el('h4','',g.name),el('p','kc-g-tag',g.tag),el('p','kc-note',g.intro));
+    const pills=el('div','kc-g-grid');
+    for(const [a,b] of g.pillars){const c=el('div','kc-g-box');c.append(el('b','',a),el('small','',b));pills.appendChild(c)}
+    const sw=el('div','kc-g-sw');
+    for(const [hex,a,b] of NIGHT){const c=el('figure',''),dot=el('i','');dot.style.background=hex;const cap=el('figcaption','');cap.append(el('b','',en?a:b),el('small','',hex));c.append(dot,cap);sw.appendChild(c)}
+    const demo=el('div','kc-g-demo'),card=el('div','kc-g-card'),acts=el('div','kc-g-acts');
+    acts.append(el('span','kc-g-main',g.main),el('span','',g.second));
+    card.append(el('b','',g.card),el('small','',g.cardText),acts);demo.appendChild(card);
+    into.append(top,pills,el('h3','',g.palette),sw,el('h3','',g.sample),demo);
+    for(const [heads,items] of PARTS){
+      const list=el('div','kc-g-list');
+      for(const [name,id,eng] of items){
+        const i=find(name),b=el('button','');b.type='button';b.append(el('b','',name),el('small','',en?eng:id));
+        if(i>=0)b.addEventListener('click',()=>go(termView(i)));else b.disabled=true;
+        list.appendChild(b);
+      }
+      into.append(el('h3','',heads[en?0:1]),list);
+    }
+    const ol=el('ol','kc-g-steps');for(const s of g.steps)ol.appendChild(el('li','',s));
+    into.append(el('h3','',g.order),ol,el('p','kc-note',g.scale));
+    return g.title;
+  }
+
   function home(into){
     const t=T(),all=usable(),done=learnedIn(all);
     const hero=el('div','kc-hero'),start=btn('',()=>go(practice()),'main kc-practice');
@@ -237,7 +281,8 @@ window.Know=(()=>{
       const ids=inGroup(cats);if(!ids.length)continue;
       topics.appendChild(row(gname(k),t.count(ids.length),()=>go(group(k,cats)),learnedIn(ids),ids.length));
     }
-    into.append(hero,acts,sum,el('h3','',t.topics),find_,results,topics);
+    const guide=btn('',()=>go(guideView),'kc-guide');guide.append(el('b','','✦ '+GUIDE[lang()].title),el('small','',GUIDE[lang()].row));
+    into.append(hero,acts,guide,sum,el('h3','',t.topics),find_,results,topics);
     return t.title;
   }
   const group=(k,cats)=>into=>{
@@ -348,7 +393,7 @@ window.Know=(()=>{
   /* ---- practice: ten questions; the next one comes by itself, then a report and a countdown ---- */
   function quizRun(ids,label){
     const deck=mixed(ids()).slice(0,10);
-    let at=0,score=0,chosen=null,picks=null,combo=0,top=0,xp=0,ms=0,shown=0,saved=false,stopped=false;
+    let at=0,score=0,chosen=null,picks=null,combo=0,top=0,xp=0,ms=0,shown=0,saved=false,stopped=false,line='',gift='',partied=false;
     const misses=[];
     const restart=()=>swap(quizRun(ids,label));
     const next=()=>{if(chosen===null)return;at++;chosen=null;picks=null;draw()};
@@ -358,6 +403,7 @@ window.Know=(()=>{
       const i=deck[at];
       if(k===i){score++;combo++;top=Math.max(top,combo);xp+=combo>=3?15:10;setKnown(i,true)}
       else{combo=0;misses.push(i)}
+      line=Cheer.say(lang(),k===i,combo);
       redraw();
       const n=body.querySelector('.kc-go');if(n)n.focus({preventScroll:true});
     }
@@ -375,18 +421,24 @@ window.Know=(()=>{
       record();
       const box=el('div','kc-end');
       box.append(el('h4','',t.grade[acc===100?3:acc>=70?2:acc>=40?1:0]),el('p','',t.score(score,deck.length)));
-      const count=el('div','kc-count');
-      if(stopped)count.appendChild(el('p','kc-note',t.stopped));
-      else{
+      const count=el('div','kc-count'),perfect=score===deck.length&&deck.length>=5;
+      const countdown=()=>{
+        if(stopped){count.appendChild(el('p','kc-note',t.stopped));return}
         let left=10;
-        const ring=el('b','',left),line=el('p','',t.auto);
+        const ring=el('b','',left),note=el('p','',t.auto);
         const halt=()=>{if(stopped)return;stopped=true;count.textContent='';count.appendChild(el('p','kc-note',t.stopped))};
         ring.addEventListener('animationiteration',()=>{ring.textContent=--left});
         ring.addEventListener('animationend',()=>{if(!stopped&&!document.hidden)restart()});
-        count.append(line,ring,btn(t.wait,halt,'kc-wait'));
+        count.append(note,ring,btn(t.wait,halt,'kc-wait'));
         /* reading the report stops the countdown */
         for(const ev of ['pointerdown','wheel','keydown'])into.addEventListener(ev,e=>{if(!e.target.closest('.kc-now'))halt()},{passive:true});
+      };
+      /* a perfect run gets its "present" first; the countdown waits until it was opened */
+      if(perfect){
+        box.appendChild(Cheer.prize(lang(),gift,text=>{gift=text;countdown()}));
+        if(!partied){partied=true;Cheer.party()}
       }
+      if(!perfect||gift)countdown();
       const acts=el('div','kc-btns');
       acts.appendChild(btn(t.now,restart,'main kc-now'));
       if(misses.length){const list=misses.slice();acts.appendChild(btn(t.wrongOnly,()=>swap(quizRun(()=>list,label))))}
@@ -418,7 +470,9 @@ window.Know=(()=>{
       into.appendChild(opts);
       if(chosen!==null){
         const ok=chosen===i,panel=el('div','kc-feed '+(ok?'good':'bad'));
-        const v=el('p','kc-verdict',ok?'✓ '+t.right:'✕ '+t.wrong+' '+term(i)+'.');v.setAttribute('role','status');
+        const v=el('div','kc-verdict');v.setAttribute('role','status');
+        v.appendChild(el('p','',(ok?'✓ ':'✕ ')+line));
+        if(!ok)v.appendChild(el('p','kc-answer',t.answer+' '+term(i)+'.'));
         const auto=el('i','kc-auto');auto.setAttribute('aria-hidden','true');
         auto.addEventListener('animationend',next);
         panel.append(v,el('small','',t.hold),btn(t.next,next,'main kc-go'),auto);
