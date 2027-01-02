@@ -9,10 +9,12 @@ const Menu = (() => {
   const still = () => !S.menuAnim || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
-  const WHATSNEW = {version: '1.45.0', items: [
-  'Right click, the pad Right button or a two finger tap opens a fuller context menu',
-  'The touchpad surface stays a touchpad: its cut and copy strip moved into that menu',
-  'Fixed: Home no longer lags while the “Tau gak?” list is open']};
+  const WHATSNEW = {version: '1.46.0', items: [
+    'Brackets: strings and comments are skipped, the surrounding pair is marked and a lone bracket turns red.',
+    'Fold view: fold code by brackets, indentation or Markdown headings.',
+    'Diff: two versions side by side, with the changed characters marked.',
+    'Recovery: unsaved changes are offered again after a crash or a closed app.'
+  ]};
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
   /* release notes come from GitHub as Markdown. Headings become subtitles and bullets become lists;
      the other marks are dropped, and everything is added as text, never as HTML. */

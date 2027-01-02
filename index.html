@@ -357,10 +357,6 @@ body[data-cs=nord] :is(#edbox,:is(#out,.bk-flow) pre:not(.mermaid),:is(#out,.bk-
 .pvh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--mut)}
 #pvb{flex:1;overflow:auto;padding:12px 16px}
 #pvb iframe{width:100%;height:100%;border:0;background:#fff}
-.diff{font:12px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.diff i{display:inline-block;width:3.5em;font-style:normal;color:var(--mut);user-select:none}
-.diff .add{background:#22c55e26}.diff .del{background:#ef444426}.diff .gap{color:var(--mut);text-align:center}
-::highlight(hv-br){background:#3b82f655}
 #zx{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:20;opacity:.6;font-size:11px;padding:4px 8px}
 body.zen :is(#top,#edbar,#edbar2,#fmtbar,#edsug .hd){display:none}
 body.zen #zx{display:block}
@@ -953,6 +949,45 @@ body.kb #edbar .acts{padding:4px 8px}body.kb #edsug{padding:3px 8px}body.kb #edb
 #ctx .cx-fmt{grid-template-columns:repeat(5,1fr)}
 #ctx .cx-fmt button{text-align:center;padding:6px 2px}
 @media (prefers-reduced-motion:reduce){#ctx,#ctx.on{transition:none;transform:none}}
+::highlight(hv-br){background:var(--soft);color:var(--ac);text-decoration:underline 2px}
+::highlight(hv-brx){background:#e5484d55;text-decoration:underline wavy #e5484d}
+#edbrk{margin-right:8px;color:var(--ac);font:11px var(--mono);white-space:nowrap}#edbrk:empty{display:none}#edbrk.bad{color:#e5484d}
+#foldbtn{margin-right:6px}
+#edbar .meta #edn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#edbar .meta #edbrk,#edbar .meta #edst{flex:none}
+#md .edx-note{margin:0 0 10px}
+#edx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);opacity:0;visibility:hidden;transform:scale(.97);transition:opacity .16s,transform .16s,visibility 0s .16s}
+#edx.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .2s ease-out}
+.edx-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--bd)}
+.edx-head h2{flex:1;min-width:0;margin:0;font:700 15px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edx-tools{order:3;display:flex;gap:6px;width:100%}
+.edx-head button{min-height:36px;padding:4px 12px}
+@media (min-width:700px){.edx-tools{order:0;width:auto}}
+.edx-body{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:30px}
+.edx-note{margin:8px 12px;color:var(--mut);font-size:12px}.edx-note .plus{color:#2a9d50}.edx-note .minus{color:#e5484d}
+.fv{font:var(--efs,13px)/1.6 var(--mono)}
+.fv-row{display:grid;grid-template-columns:28px 40px minmax(0,1fr);align-items:start}
+.fv-row[hidden]{display:none}
+.fv-row i{padding-right:8px;color:var(--mut);font-style:normal;text-align:right;user-select:none}
+.fv .fv-t{min-height:0;padding:0;border:0;background:none;color:var(--ac);font:inherit;text-align:center}
+.fv .fv-c{display:block;min-height:0;width:100%;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.fv-row.shut{background:var(--soft)}
+.fv-row .fv-c[data-more]:not([data-more=""])::after{content:" ⋯ " attr(data-more);color:var(--ac);font-size:.85em}
+.df{display:grid;grid-template-columns:minmax(0,1fr);font:12px/1.55 var(--mono)}
+.df.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.df-h{position:sticky;top:0;z-index:1;padding:4px 8px;background:var(--card);border-bottom:1px solid var(--bd);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.df-c{display:grid;grid-template-columns:34px minmax(0,1fr);align-content:start}
+.df.split>:nth-child(even){border-left:1px solid var(--bd)}
+.df-c i{padding-right:6px;color:var(--mut);font-style:normal;text-align:right;user-select:none}
+.df-c span{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:4px}
+.df-c.add{background:#2a9d5026}.df-c.del{background:#e5484d26}.df-c.none{background:var(--rail)}
+.df-c.add mark{background:#2a9d5066;color:inherit}.df-c.del mark{background:#e5484d66;color:inherit}
+.rcv{display:flex;flex-direction:column;gap:8px}
+.rcv-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;border:1px solid var(--bd);border-radius:12px}
+.rcv-row>div{grid-column:1/-1;overflow-wrap:anywhere}
+.rcv-row small{display:block;color:var(--mut);font-size:12px}
+.rcv-row button.go{background:var(--fill);border-color:var(--fill);color:var(--ink);font-weight:700}
+.rcv-row button{padding:8px 4px}
+@media (prefers-reduced-motion:reduce){#edx,#edx.on{transition:none;transform:none}}
 @keyframes hintGlow{50%{box-shadow:0 0 0 2px var(--soft),0 0 22px 0 var(--fill),0 6px 18px #0006}}
 button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 button,label.btn,[role=button]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1218,14 +1253,14 @@ dd.ex b{font-weight:600}
 <div id="paste"><select id="pt"><option value="md">Markdown</option><option value="csv">CSV</option><option value="json">JSON</option><option value="html">HTML</option><option value="yaml">YAML</option><option value="xml">XML</option><option value="txt">Text</option></select><textarea id="ta" placeholder="Paste text here"></textarea><button class="p" data-a="pasteok">Open</button></div>
 <main>
 <div id="empty">Loading HIKARI…</div>
-<div id="info"><nav id="trailnav" aria-label="Breadcrumb"></nav><div id="path" data-a="cpath" title="Tap to copy"></div><div id="meta"><span id="mtx"></span><button type="button" id="vfbtn" data-a="vfind" title="Search in this file (Ctrl+F)">🔍 Search</button></div></div><div id="snav"><div id="mbar"></div><button id="msec" type="button" title="Sections"></button></div>
+<div id="info"><nav id="trailnav" aria-label="Breadcrumb"></nav><div id="path" data-a="cpath" title="Tap to copy"></div><div id="meta"><span id="mtx"></span><button type="button" id="foldbtn" data-a="foldv" title="Fold view" hidden>⊟ Fold</button><button type="button" id="vfbtn" data-a="vfind" title="Search in this file (Ctrl+F)">🔍 Search</button></div></div><div id="snav"><div id="mbar"></div><button id="msec" type="button" title="Sections"></button></div>
 <div id="tools"></div>
 <article id="out"></article>
 </main>
 <div id="frw" class="webui"><div id="hbar" class="wbar"><button data-a="src">View source</button><span id="webnote"></span></div><div class="wstage"><iframe id="fr" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe></div><div class="weblog"></div><pre id="src"></pre></div>
 <div id="rootfs" role="dialog" aria-label="Root files"><div class="box"><div class="rh"><button type="button" id="rootup" aria-label="Up one folder">↑</button><b id="rootat">/</b><button type="button" data-a="rootclose" aria-label="Close">✕</button></div><div class="rq" id="rootq"></div><input id="rootf" placeholder="Filter this folder" autocapitalize="off" autocomplete="off"><div id="rootl"></div></div></div>
 <div id="edw">
-<div id="edbar"><div class="acts"><button data-a="esave">Save</button><button data-a="esaveas">Save As</button><button data-a="ereload">Reload</button><button id="edc" data-a="ecancel">Cancel</button><button data-a="preview">👀 Preview</button></div><div class="meta"><span id="edn" data-a="cpath" title="Tap to copy"></span><span id="edst"></span></div></div>
+<div id="edbar"><div class="acts"><button data-a="esave">Save</button><button data-a="esaveas">Save As</button><button data-a="ereload">Reload</button><button id="edc" data-a="ecancel">Cancel</button><button data-a="preview">👀 Preview</button></div><div class="meta"><span id="edn" data-a="cpath" title="Tap to copy"></span><span id="edbrk" aria-live="polite"></span><span id="edst"></span></div></div>
 <div id="find">
 <div class="r"><input id="fnd" placeholder="Find" enterkeyhint="search" autocapitalize="off" autocomplete="off"><span id="fcount"></span><button data-a="fprev" aria-label="Previous match">↑</button><button data-a="fnext" aria-label="Next match">↓</button><button data-a="fclose" aria-label="Close search">×</button></div>
 <div class="r"><input id="rpl" placeholder="Replace with" autocapitalize="off" autocomplete="off"><button data-a="rone">Replace</button><button data-a="rall">Replace all</button></div>
@@ -1237,7 +1272,7 @@ dd.ex b{font-weight:600}
 <div id="fmtbar" role="toolbar" aria-label="Markdown tools"><div class="ls"></div></div>
 <div id="ctrlrow"><button type="button" data-ck="a">All <b>A</b></button><button type="button" data-ck="c">Copy <b>C</b></button><button type="button" data-ck="x">Cut <b>X</b></button><button type="button" data-ck="v">Paste <b>V</b></button><button type="button" data-ck="z">Undo <b>Z</b></button><button type="button" data-ck="y">Redo <b>Y</b></button><button type="button" data-ck="s">Save <b>S</b></button><button type="button" data-ck="f">Find <b>F</b></button><button type="button" data-ck="d">Duplicate <b>D</b></button><button type="button" data-ck="g">Go to line <b>G</b></button><button type="button" data-ck="/">Comment <b>/</b></button></div>
 <div id="modbar"><button type="button" data-mod="shift" aria-pressed="false">Shift</button><button type="button" data-mod="ctrl" aria-pressed="false">Ctrl</button><button type="button" class="ar" data-ar="h,-1" aria-label="Left">←</button><button type="button" class="ar" data-ar="v,-1" aria-label="Up">↑</button><button type="button" class="ar" data-ar="v,1" aria-label="Down">↓</button><button type="button" class="ar" data-ar="h,1" aria-label="Right">→</button><button type="button" data-ed="cut">Cut</button><button type="button" data-ed="copy">Copy</button><button type="button" data-ed="paste">Paste</button><button type="button" data-ed="all" title="Select all">All</button><button type="button" data-mod="alt" aria-pressed="false">Alt</button><button type="button" data-ed="f2" title="UPPER / lower / Title">F2</button><button type="button" data-ed="md" aria-pressed="true" title="Markdown / format tools">MD</button></div>
-<div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button type="button" data-ed="pad" aria-pressed="false" aria-label="Touchpad" title="Touchpad: floating, docked, closed">🖱 Touchpad</button></div>
+<div id="edbar2"><span class="ur2"><button data-a="undo">⤾ Undo</button><button data-a="redo">Redo ⤿</button></span><button data-a="fopen">🔍 Find</button><button data-a="foldv">⊟ Fold</button><button data-a="diffv">⇆ Diff</button><button data-a="palette">⌘ Cmd</button><button data-a="goline">Go to line</button><button class="wbtn" data-a="wrap">→ Unwrap</button><button id="sgm" data-a="sugmode">⧉ Float</button><button type="button" data-ed="pad" aria-pressed="false" aria-label="Touchpad" title="Touchpad: floating, docked, closed">🖱 Touchpad</button></div>
 </div>
 </div>
 </div>
@@ -1933,7 +1968,7 @@ function refresh(){
   setHH();saveState();if(window.hvSplit)hvSplit();
 }
 /* home dashboard */
-const VERSION='1.45.0';
+const VERSION='1.46.0';
 function renderHome(){
   const size=hist.reduce((n,d)=>n+(d.type==='img'||isBin(d.type)?0:d.size||0),0);
   const srv=SRV?(SRV.w?'Read/write':'Read-only'):'Off';
@@ -2121,10 +2156,12 @@ function pathOf(d){
   if(d.src)return d.src;
   return d.name+' · saved in this browser only';
 }
+const foldable=d=>(d.type==='code'||d.type==='json')&&!!d.text;
 function showPath(){
   const d=byId(ed?ed.id:active);if(!d)return;
   const p=pathOf(d);$('#path').textContent=ed?'':p;if(ed)$('#edn').textContent=p;
   crumbsFor(ed?null:d);
+  $('#foldbtn').hidden=!!ed||!foldable(d);
   markOpen();
 }
 /* folders of the open file, each one a step back up; only for files the server can list */
@@ -2171,7 +2208,7 @@ function uiClick(k,a,id){
 function clearView(){
   VF.close();Chats.forget();
   Reader.close();
-  crumbsFor(null);$('#path').textContent='';$('#mtx').textContent='';$('#msec').textContent='';window.hvBook=null;window.hvZoom=null;jobStop();
+  crumbsFor(null);$('#foldbtn').hidden=true;$('#path').textContent='';$('#mtx').textContent='';$('#msec').textContent='';window.hvBook=null;window.hvZoom=null;jobStop();
   frHide();$('main').style.display='';$('main').className='';
   $('#empty').style.display='';$('#tools').innerHTML='';$('#out').innerHTML='';$('#sOut').innerHTML='';
   $('#edw').classList.remove('on');document.body.classList.remove('editing');shown=null;
@@ -2200,7 +2237,9 @@ function tabMenu(id,el){
   const pinned=WS.pins.has(id),g=WS.groups[id],mates=g?open.filter(x=>WS.groups[x]===g):[];
   const grouping=pinned?[]:g?[['Remove from group',()=>setGroup(id,''),true],['Close group “'+g+'”',()=>closeMany(mates,id),true]]
     :[...['Work','Study','Personal'].map(n=>['Group: '+n,()=>setGroup(id,n),true]),['New group…',()=>{const n=(prompt('Group name:')||'').trim();if(n)setGroup(id,n)},true]];
-  const others=open.filter(x=>x!==id),acts=[[pinned?'Unpin tab':'Pin tab',()=>setPin(id,!pinned),true],...grouping,['Close',()=>closeTab(id),!pinned],['Close Others',()=>closeMany(others,id),others.length],
+  const plain=x=>{const d=byId(x);return d&&d.type!=='img'&&!isBin(d.type)};
+  const versus=active&&active!==id&&plain(id)&&plain(active)?[['Compare with current',()=>HvTools.compareTabs(id,active),true]]:[];
+  const others=open.filter(x=>x!==id),acts=[...versus,[pinned?'Unpin tab':'Pin tab',()=>setPin(id,!pinned),true],...grouping,['Close',()=>closeTab(id),!pinned],['Close Others',()=>closeMany(others,id),others.length],
     ['Close to the Left',()=>closeMany(open.slice(0,i),id),i],['Close to the Right',()=>closeMany(open.slice(i+1),id),open.length-1-i],
     ['Close All',()=>closeMany([...open]),true],...splitActs(id),['Copy path',()=>{const d=byId(id);if(d)copyText(pathOf(d)).then(ok=>toast(ok?'Path copied':'Copy failed'))},true]];
   const m=$('#tmenu');
@@ -2962,10 +3001,19 @@ const edText=()=>{const v=$('#edta').value;return ed.crlf?v.replace(/\n/g,'\r\n'
 /* leaving the editor keeps the text with its tab */
 function leave(){park();return true}
 const draftKey=id=>'hv-draft-'+id;
-const dropDraft=id=>{try{localStorage.removeItem(draftKey(id))}catch(e){}};
+function draftTime(id,t){
+  let all={};try{all=JSON.parse(localStorage.getItem('hv-drafts'))||{}}catch(e){}
+  if(t)all[id]=t;else delete all[id];
+  try{localStorage.setItem('hv-drafts',JSON.stringify(all))}catch(e){}
+}
+const dropDraft=id=>{try{localStorage.removeItem(draftKey(id))}catch(e){}draftTime(id,0)};
+let draftFull=false;
 function saveDraft(){
   if(!ed)return;clearTimeout(ed.dt);
-  try{ed.dirty?localStorage.setItem(draftKey(ed.id),$('#edta').value):localStorage.removeItem(draftKey(ed.id))}catch(e){}
+  ed.ds=Date.now();
+  if(!ed.dirty)return dropDraft(ed.id);
+  try{localStorage.setItem(draftKey(ed.id),$('#edta').value);draftTime(ed.id,ed.ds);draftFull=false}
+  catch(e){if(!draftFull){draftFull=true;toast('No room for a recovery copy. Save often.')}}
 }
 function endEdit(keep){
   panelClose();clearTimeout(asT);
@@ -3019,7 +3067,7 @@ function startEdit(){
   $('#edw').classList.add('on');document.body.classList.add('editing');
   showPath();edLayout();edSet(d.text);
   if(draft!==null&&draft!==ed.orig){
-    if(confirm('There is an unsaved draft of this file. Restore it?')){$('#edta').value=draft;ed.dirty=true;ed.prev=draft;edUi();countWords();paint()}
+    if(window.hvRestore===d.id||confirm('There is an unsaved draft of this file. Restore it?')){$('#edta').value=draft;ed.dirty=true;ed.prev=draft;edUi();countWords();paint()}
     else dropDraft(d.id);
   }
   if(kept&&kept.dirty){
@@ -3700,7 +3748,8 @@ function edInput(e){
   }
   ed.prev=ta.value;paintSoon();revealCaret();
   if($('#find').classList.contains('on')){clearTimeout(ed.ft);ed.ft=setTimeout(()=>findRun(),150)}
-  clearTimeout(ed.dt);ed.dt=setTimeout(saveDraft,600);
+  clearTimeout(ed.dt);
+  if(Date.now()-(ed.ds||0)>4000)saveDraft();else ed.dt=setTimeout(saveDraft,600);          // steady typing must not postpone it forever
   sugLater();
 }
 function sugLater(){
@@ -3756,6 +3805,8 @@ document.addEventListener('click',e=>{
   else if(k==='stclose')$('#st').classList.remove('on');
   else if(k==='copyall'){const d=byId(active);if(d&&d.text)copyText(d.text).then(ok=>toast(ok?'Copied':'Copy failed'))}
   else if(k==='cards'){const w=$('#out .tw');if(w){w.removeAttribute('data-auto');w.classList.toggle('cards');syncCv()}}
+  else if(k==='foldv')HvTools.foldView();
+  else if(k==='diffv')compare();
   else if(k==='navback')navStep(-1);
   else if(k==='navfwd')navStep(1);
   else if(k==='bc'){const p=a.dataset.p;setSb(true);if(S.tree&&p){TREE.open.add(p);TREE.shut=false}ls(p)}
@@ -4067,19 +4118,24 @@ function pairAfter(ta,ch){
   ed.busy=true;ins(ta,PAIRS[ch],p,p);ed.busy=false;ta.setSelectionRange(p,p);ed.pc=(ed.pc||0)+1;
 }
 function bracketPaint(){
-  if(!window.CSS||!CSS.highlights)return;CSS.highlights.delete('hv-br');
-  if(!ed||!$('#edwrap').classList.contains('hl'))return;
-  const ta=$('#edta'),t=ta.value,c=ta.selectionStart;if(c!==ta.selectionEnd||t.length>100000)return;
-  const O='([{',C=')]}';
-  const i=[c-1,c].find(k=>k>=0&&t[k]&&(O+C).includes(t[k]));if(i===undefined)return;
-  const o=O.indexOf(t[i]),dir=o>=0?1:-1,x=t[i],y=o>=0?C[o]:O[C.indexOf(x)];
-  let depth=0;
-  for(let k=i;k>=0&&k<t.length;k+=dir){
-    if(t[k]===x)depth++;else if(t[k]===y&&!--depth){
-      const s=lineStarts(),rs=[rangeFor(s,[i,i+1]),rangeFor(s,[k,k+1])].filter(Boolean);
-      CSS.highlights.set('hv-br',new Highlight(...rs));return;
-    }
+  if(!ed||!window.HvTools)return;
+  const ta=$('#edta'),mark=$('#edbrk');
+  const live=ta.selectionStart===ta.selectionEnd&&ta.value.length<=200000,h=live?HvTools.bracketAt():null;
+  /* the partner's line, worth saying when it is not next to this one */
+  let say='';
+  if(h&&h.loose!==undefined)say='No partner bracket';
+  else if(h){
+    const line=p=>{let n=1;for(let i=ta.value.indexOf('\n');i>=0&&i<p;i=ta.value.indexOf('\n',i+1))n++;return n};
+    const l1=line(h.a),l2=line(h.b);
+    if(l2>l1)say=ta.value[h.a]+ta.value[h.b]+' line '+l1+'–'+l2;
   }
+  mark.textContent=say;mark.classList.toggle('bad',!!h&&h.loose!==undefined);
+  if(!window.CSS||!CSS.highlights)return;
+  CSS.highlights.delete('hv-br');CSS.highlights.delete('hv-brx');
+  if(!h||!$('#edwrap').classList.contains('hl'))return;
+  const s=lineStarts(),at=ps=>ps.map(p=>rangeFor(s,[p,p+1])).filter(Boolean);
+  const rs=at(h.loose!==undefined?[h.loose]:[h.a,h.b]);
+  if(rs.length)CSS.highlights.set(h.loose!==undefined?'hv-brx':'hv-br',new Highlight(...rs));
 }
 /* ===== preview and compare ===== */
 let pvKb=false;
@@ -4165,18 +4221,7 @@ function diffLines(a,b){
   for(let k=0;k<Math.min(3,e);k++)out.push([' ',b[b.length-e+k],b.length-e+k+1]);
   return out;
 }
-function compare(){
-  if(!ed)return;
-  const a=ed.orig,b=$('#edta').value;if(a===b)return toast('No changes since the last save');
-  const d=diffLines(a.split('\n'),b.split('\n'));if(!d)return toast('Too many changes to compare');
-  panelOpen('Changes since last save');
-  const near=d.map((x,i)=>d.slice(Math.max(0,i-3),i+4).some(y=>y[0]!==' '));
-  let gap=false;
-  $('#pvb').innerHTML='<div class="diff">'+d.map((x,i)=>{
-    if(!near[i]){if(gap)return '';gap=true;return '<div class="gap">⋯</div>'}
-    gap=false;return '<div class="'+(x[0]==='+'?'add':x[0]==='-'?'del':'')+'"><i>'+x[2]+'</i>'+x[0]+' '+esc(x[1])+'</div>';
-  }).join('')+'</div>';
-}
+function compare(){if(!ed)return;if(ed.orig===$('#edta').value)return toast('No changes since the last save');HvTools.compareSaved()}
 function zen(on){
   on=on===undefined?!document.body.classList.contains('zen'):on;
   document.body.classList.toggle('zen',on);if(on&&innerWidth<900)setSb(false);setHH();edSize();
@@ -4424,6 +4469,7 @@ function backNav(){
   if(VF.close())return true;
   if(window.Know&&Know.back())return true;
   if(window.Tips&&Tips.close())return true;
+  if(window.HvTools&&HvTools.close())return true;
   const on=id=>$(id).classList.contains('on');
   if(on('#md')){mdClose(false);return true}
   if(window.Menu&&Menu.close())return true;
@@ -4943,7 +4989,7 @@ function commands(){
     add('File: Save',edSave,'Ctrl+S');add('File: Save as',edSaveAs);add('File: Reload',edReload);
     add('Edit: Find',findOpen,'Ctrl+F');add('Edit: Replace',()=>{findOpen();$('#rpl').focus()},'Ctrl+H');
     add('Go: Line…',()=>gotoLine(),'Ctrl+G');add('Go: Heading / function…',goSymbol,'Ctrl+R');
-    add('View: Preview (Markdown / HTML)',preview);add('View: Compare with saved',compare);
+    add('View: Preview (Markdown / HTML)',preview);add('View: Compare with saved',compare);add('View: Fold view',()=>HvTools.foldView());add('Go to matching bracket',()=>HvTools.matchJump());add('Select inside brackets',()=>HvTools.selectInside());
     add('Line: Duplicate',dupLines,'Shift+Alt+↓');add('Line: Delete',delLines,'Ctrl+Shift+K');
     add('Line: Move up',()=>moveLines(-1),'Alt+↑');add('Line: Move down',()=>moveLines(1),'Alt+↓');
     add('Line: Indent',()=>indent(1),'Ctrl+]');add('Line: Outdent',()=>indent(-1),'Ctrl+[');
@@ -5437,6 +5483,8 @@ window.hvKeyboard=()=>{
     group('Edit','',[['Undo',press('#edbar2 [data-a="undo"]')],['Redo',press('#edbar2 [data-a="redo"]')],
       ['Duplicate line',keep(dupLines)],['Delete line',keep(delLines)],['Move up',keep(()=>moveLines(-1))],['Move down',keep(()=>moveLines(1))],
       ['Indent',keep(()=>indent(1))],['Outdent',keep(()=>indent(-1))],['Comment',keep(toggleComment)]]);
+    group('Structure','',[['Match bracket',()=>HvTools.matchJump()],['Select inside',()=>HvTools.selectInside()],
+      ['Fold view',()=>HvTools.foldView()],['Compare saved',()=>compare()]]);
     group('File','',[['Find',press('#edbar2 [data-a="fopen"]')],['Go to line',()=>gotoLine()],['Save',()=>edSave()]]);
     placeMenu(at);
     ctx.scrollTop=0;ctx.classList.add('on');
@@ -5648,6 +5696,7 @@ window.hvKeyboard=()=>{
   booted=true;window.hikariOpen();
 })();
 </script>
+<script src="edtools.js"></script>
 <script src="extras.js"></script>
 <script src="panes.js"></script>
 <script src="music.js"></script>

@@ -2,6 +2,19 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.46.0] - 2027-01-02
+
+### Added
+- Fold view for code and Markdown files, from the viewer and the editor.
+- Side by side and unified diff with changed characters marked; "Compare with current" in the tab menu.
+- Startup list of unsaved changes with Restore, Compare, Discard and Later.
+- Go to matching bracket and Select inside brackets.
+
+### Changed
+- Bracket matching ignores strings and comments, marks the enclosing pair and unmatched brackets, and shows the pair's lines.
+- The recovery copy is written at least every 4 seconds while typing, and a warning appears when storage is full.
+- The old one column "compare with saved" panel is replaced by the new diff view.
+
 ## [1.45.0] - 2027-01-02
 
 ### Added

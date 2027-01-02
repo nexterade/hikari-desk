@@ -98,7 +98,7 @@ class ServerTest(unittest.TestCase):
             serve.clipboard_get, serve.TOKEN = None, ''
 
     def test_viewer_files_have_script_types(self):
-        for path in ('/reader.js', '/panes.js', '/music.js', '/menu.js', '/chats.js', '/web.js', '/tips.js', '/glossary.js', '/cheer.js', '/know.js', '/hint.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
+        for path in ('/reader.js', '/panes.js', '/music.js', '/menu.js', '/chats.js', '/web.js', '/tips.js', '/glossary.js', '/cheer.js', '/edtools.js', '/know.js', '/hint.js', '/lib/pdfjs/pdf.min.mjs', '/lib/pdfjs/pdf.worker.min.mjs'):
             status, r, _ = self.req('GET', path)
             self.assertEqual(status, 200)
             self.assertTrue(r.getheader('Content-Type').startswith('text/javascript'), path)
