@@ -2,6 +2,18 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [1.45.0] - 2027-01-02
+
+### Added
+- Editor context menu: clipboard, selection, formatting, line actions, find, go to line and save.
+
+### Changed
+- The Cut, Copy, Paste, Word, Line and All buttons no longer cover the touchpad; they are in the context menu.
+
+### Fixed
+- Lag while the "Tau gak?" list was open: every term was rendered at once. The list now renders in slices and is emptied when closed.
+- Home animations pause while they are off screen.
+
 ## [1.44.0] - 2027-01-02
 
 ### Added

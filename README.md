@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.44.0-2bee34?style=flat-square" alt="version 1.44.0">
+  <img src="https://img.shields.io/badge/version-1.45.0-2bee34?style=flat-square" alt="version 1.45.0">
   <img src="https://img.shields.io/badge/license-MIT-2dd4bf?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/badge/python-3%20stdlib-4c8bf5?style=flat-square" alt="Python 3 standard library">
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-9b7bf7?style=flat-square" alt="Android, Windows, Linux, macOS">
@@ -46,6 +46,11 @@ termux-setup-storage          # to reach your phone's files
 With Termux:Widget the installer also adds a home-screen shortcut. On Windows, tick "Add python.exe to PATH" when installing Python. If macOS blocks a downloaded `.command` file, run `sh start-mac.command` in Terminal. Run the installer again if you move the folder.
 
 > Formerly **HIKARI ./VIEWER**. Your settings and your history stay the same.
+
+## New in 1.45
+
+- Editor context menu (right click, the pad's Right button, two finger tap)
+- Smoother Home while the glossary card is open
 
 ## New in 1.44
 

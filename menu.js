@@ -9,11 +9,10 @@ const Menu = (() => {
   const still = () => !S.menuAnim || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let found = null, busy = false;
   /* what this version brought, shown in About; a test keeps it in step with VERSION and the changelog */
-  const WHATSNEW = {version: '1.44.0', items: [
-  'Pin tabs and group them from the tab menu',
-  'Back and forward between the files you opened',
-  'Breadcrumb over the open file, and a clearer Recent files list',
-  'Tooltips sit further from your finger, follow the theme and stay while you hold']};
+  const WHATSNEW = {version: '1.45.0', items: [
+  'Right click, the pad Right button or a two finger tap opens a fuller context menu',
+  'The touchpad surface stays a touchpad: its cut and copy strip moved into that menu',
+  'Fixed: Home no longer lags while the “Tau gak?” list is open']};
   const list = (into, lines) => { into.textContent = ''; for (const t of lines) into.appendChild(document.createElement('li')).textContent = t; };
   /* release notes come from GitHub as Markdown. Headings become subtitles and bullets become lists;
      the other marks are dropped, and everything is added as text, never as HTML. */

@@ -175,6 +175,7 @@ window.Tips=(()=>{
     const card=document.getElementById('tipcard');if(!card)return;
     if(!cardOpen)return openCard('');
     cardOpen=false;card.classList.remove('open');card.querySelector('.tc-head').setAttribute('aria-expanded',false);
+    const done=cardList;setTimeout(()=>{if(!cardOpen&&done)done.stop()},360);           // after the closing slide
   }
   function swipe(e_){
     let x=null,y=0;
@@ -275,36 +276,63 @@ window.Tips=(()=>{
   function maker(into){
     into.innerHTML='<div class="gls-find"><input type="search" autocomplete="off"><select aria-label="Category"></select></div><div class="gls-az"></div><p class="gls-count"></p><dl></dl>';
     const q=into.querySelector('input'),pick=into.querySelector('select'),az=into.querySelector('.gls-az'),dl=into.querySelector('dl');
-    let heads={},mine=null;
-    /* scroll the list so that el sits just under the sticky letter */
-    const goto=(el,l)=>{dl.scrollTop=el.offsetTop-(heads[l]?heads[l].offsetHeight:0)};
-    function fill(){
-      const s=q.value.trim().toLowerCase(),c=pick.value,found=usable().filter(i=>(c===''||G.items[i][0]===+c)&&(!s||(term(i)+' '+def(i)+' '+example(i)).toLowerCase().includes(s)));
-      found.sort((a,b)=>(letter(a)==='#'?0:1)-(letter(b)==='#'?0:1)||order.compare(key(a),key(b)));
-      into.querySelector('.gls-count').textContent=found.length?T().count(found.length):T().none;
-      const all=document.createDocumentFragment();heads={};az.textContent='';
-      for(const i of found){
-        const l=letter(i);
-        if(!heads[l]){
-          const h=heads[l]=document.createElement('h3');h.className='az';h.textContent=l;all.appendChild(h);
-          const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.l=l;az.appendChild(b);
-        }
+    /* only a slice of the list is in the page (found[from..to]); more is added as the reader scrolls.
+       All 1,100+ entries at once made every frame of the Home screen slow. */
+    const CHUNK=40;
+    let found=[],from=0,to=0,s='',mine=null;
+    const first=l=>found.findIndex(i=>letter(i)===l);
+    function entries(a,b){
+      const all=document.createDocumentFragment();
+      for(let k=a;k<b;k++){
+        const i=found[k],l=letter(i);
+        if(k===a||letter(found[k-1])!==l){const h=document.createElement('h3');h.className='az';h.textContent=l;h.dataset.l=l;all.appendChild(h)}
         const dt=document.createElement('dt'),dd=document.createElement('dd'),tag=document.createElement('small');
         const name=document.createElement('button');name.type='button';name.className='gls-term';name.dataset.know=term(i);name.textContent=term(i);
         tag.textContent=cat(i);dt.append(name,tag);lit(dd,def(i),[s]);
         if(i===mine)dt.className='now';
         all.append(dt,dd);
         if(example(i)){
-          const ex=document.createElement('dd'),b=document.createElement('b'),text=document.createElement('span');
+          const ex=document.createElement('dd'),head_=document.createElement('b'),text=document.createElement('span');
           const [head,rest]=exampleParts(example(i));
-          ex.className='ex';b.textContent=head;lit(text,rest,[s]);ex.append(b,text);all.appendChild(ex);
+          ex.className='ex';head_.textContent=head;lit(text,rest,[s]);ex.append(head_,text);all.appendChild(ex);
         }
       }
-      dl.textContent='';dl.appendChild(all);
-      dl.scrollTop=0;
+      return all;
+    }
+    function render(at){
+      from=Math.max(0,at);to=Math.min(found.length,from+CHUNK);
+      dl.textContent='';dl.appendChild(entries(from,to));dl.scrollTop=0;
+    }
+    function down(){
+      if(to>=found.length)return;
+      const a=to,part=entries(a,to=Math.min(found.length,to+CHUNK));
+      if(a>from&&letter(found[a-1])===letter(found[a]))part.firstChild.remove();      // same letter goes on
+      dl.appendChild(part);
+    }
+    function up(){
+      if(from<=0)return;
+      const b=from,part=entries(from=Math.max(0,from-CHUNK),b),before=dl.scrollHeight,at=dl.scrollTop;
+      if(letter(found[b-1])===letter(found[b]))dl.firstChild.remove();
+      dl.insertBefore(part,dl.firstChild);
+      dl.scrollTop=at+dl.scrollHeight-before;
+    }
+    dl.addEventListener('scroll',()=>{
+      if(!dl.clientHeight)return;
+      if(dl.scrollTop+dl.clientHeight>dl.scrollHeight-500)down();
+      else if(dl.scrollTop<160)up();
+    },{passive:true});
+    function fill(){
+      s=q.value.trim().toLowerCase();
+      const c=pick.value;
+      found=usable().filter(i=>(c===''||G.items[i][0]===+c)&&(!s||(term(i)+' '+def(i)+' '+example(i)).toLowerCase().includes(s)));
+      found.sort((a,b)=>(letter(a)==='#'?0:1)-(letter(b)==='#'?0:1)||order.compare(key(a),key(b)));
+      into.querySelector('.gls-count').textContent=found.length?T().count(found.length):T().none;
+      az.textContent='';
+      for(const l of new Set(found.map(letter))){const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.l=l;az.appendChild(b)}
+      render(0);
     }
     az.addEventListener('click',e=>{
-      const l=e.target.dataset.l;if(l&&heads[l])goto(heads[l].nextElementSibling,l);
+      const l=e.target.dataset.l;if(l)render(first(l));
     });
     q.addEventListener('input',()=>{if(q.value)pick.value='';fill()});
     q.addEventListener('keydown',e=>e.stopPropagation());
@@ -315,8 +343,15 @@ window.Tips=(()=>{
       G.cats.map((c,i)=>[c,i]).filter(([,i])=>usable().some(k=>G.items[k][0]===i)).sort((a,b)=>order.compare(a[0],b[0])).forEach(([c,i])=>pick.add(new Option(c,i)));
       if(c)pick.value=c;
       mine=at==null?cur:at;fill();
-      const now=dl.querySelector('.now');if(now)goto(now,letter(mine));
-    }};
+      const k=found.indexOf(mine);
+      if(k>0){
+        render(k);
+        const now=dl.querySelector('.now'),h=dl.querySelector('h3.az');
+        if(now&&h)dl.scrollTop=now.offsetTop-h.offsetHeight;
+      }
+    },
+    /* throw the entries away while the list is not on screen */
+    stop(){dl.textContent='';found=[];from=to=0}};
   }
 
   /* ---- the ticker ---- */
@@ -332,7 +367,7 @@ window.Tips=(()=>{
   document.body.appendChild(list);
   const page=maker(list.querySelector('.gls-body'));
   function open(){list.querySelector('h2').textContent=T().title;list.classList.add('on');page.start()}
-  function close(){if(!list.classList.contains('on'))return false;list.classList.remove('on');return true}
+  function close(){if(!list.classList.contains('on'))return false;list.classList.remove('on');page.stop();return true}
   list.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
   document.addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest('[data-tip]');if(!b)return;
